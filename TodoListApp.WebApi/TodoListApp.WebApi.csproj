@@ -30,6 +30,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TodoListApp.DatabaseAccess\TodoListApp.DatabaseAccess.csproj" />
+    <ProjectReference Include="..\TodoListApp.WebApi.Services.Interfaces\TodoListApp.WebApi.Services.Interfaces.csproj" />
+    <ProjectReference Include="..\TodoListApp.WebApi.Services\TodoListApp.WebApi.Services.csproj" />
   </ItemGroup>
 
 </Project>

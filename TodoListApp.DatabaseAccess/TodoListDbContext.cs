@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using TodoListApp.DatabaseAccess.Entities;
 
 namespace TodoListApp.DatabaseAccess;
 public class TodoListDbContext : DbContext
@@ -13,4 +15,14 @@ public class TodoListDbContext : DbContext
     {
     }
 
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        Assembly contextAssembly = Assembly.GetExecutingAssembly();
+
+        modelBuilder.ApplyConfigurationsFromAssembly(contextAssembly);
+    }
+
+    public DbSet<TodoListEntity> TodoLists { get; set; }
 }

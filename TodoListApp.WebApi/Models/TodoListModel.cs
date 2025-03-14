@@ -1,0 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace TodoListApp.WebApi.Models;
+
+public class TodoListModel
+{
+    public int? Id { get; set; }
+
+    [MaxLength(200)] [Required] public string Title { get; set; } = default!;
+
+    [MaxLength(1024)] [Required] public string Description { get; set; } = default!;
+}
