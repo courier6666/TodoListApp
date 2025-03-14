@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace TodoListApp.Shared.Paging;
 
 public class PagingInfo<TModel>
@@ -27,7 +29,9 @@ public class PagingInfo<TModel>
 
     public int Pages { get; init; } = default!;
 
+    [JsonIgnore]
     public bool HasPreviousPage => this.Page > 1;
 
+    [JsonIgnore]
     public bool HasNextPage => this.Page < this.Pages;
 }

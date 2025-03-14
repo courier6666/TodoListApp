@@ -6,15 +6,15 @@ namespace TodoListApp.WebApp.Services.Interfaces;
 public interface ICrudWebApiService<TModel>
     where TModel : ServiceModel
 {
-    Task AddAsync(TModel model);
+    Task<Result> AddAsync(TModel model);
 
-    Task DeleteAsync(long id);
+    Task<Result> DeleteAsync(long id);
 
-    Task UpdateAsync(TModel model);
+    Task<Result> UpdateAsync(TModel model);
 
-    Task<TModel> GetByIdAsync(long id);
+    Task<Result<TModel>> GetByIdAsync(long id);
 
-    Task<IEnumerable<TModel>> GetAsync();
+    Task<Result<IEnumerable<TModel>>> GetAsync();
 
-    Task<PagingInfo<TModel>> GetAtPage(int page, int pageLength);
+    Task<Result<PagingInfo<TModel>>> GetAtPage(int page, int pageLength);
 }

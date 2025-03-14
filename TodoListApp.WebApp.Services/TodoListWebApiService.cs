@@ -1,6 +1,9 @@
+using System.Net;
 using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using TodoListApp.Shared;
 using TodoListApp.Shared.Paging;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Models.Api;
@@ -18,7 +21,123 @@ namespace TodoListApp.WebApp.Services
             this.httpClient = clientFactory.CreateClient("TodoListAppWebApi");
         }
 
-        public async Task AddAsync(TodoList model)
+        public async Task<Result> AddAsync(TodoList model)
+        {
+            var apiModel = new TodoListWebApiModel()
+            {
+                Id = model.Id,
+                Title = model.Title,
+                Description = model.Description,
+            };
+
+            using StringContent jsonContent =
+                new StringContent(
+                    JsonSerializer.Serialize(apiModel),
+                    Encoding.UTF8,
+                    "application/json");
+
+            using HttpResponseMessage response = await this.httpClient.PostAsync($"{BaseUrl}", jsonContent);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return Result.Success((int)response.StatusCode);
+            }
+
+            return Result.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        public async Task<Result> DeleteAsync(long id)
+        {
+            using HttpResponseMessage response = await this.httpClient.DeleteAsync($"{BaseUrl}/{id}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                return Result.Success((int)response.StatusCode);
+            }
+
+            return Result.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        public async Task<Result<IEnumerable<TodoList>>> GetAsync()
+        {
+            using HttpResponseMessage response =
+                await this.httpClient.GetAsync($"{BaseUrl}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return Result<IEnumerable<TodoList>>.Failure((int)response.StatusCode, response.ToString());
+            }
+
+            var todoListWebApiModels = await response.Content.
+                ReadFromJsonAsync<IEnumerable<TodoListWebApiModel>>();
+
+            if (todoListWebApiModels is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a collection of todo lists");
+            }
+
+            return Result<IEnumerable<TodoList>>.Success(todoListWebApiModels.Select(t => new TodoList()
+            {
+                Id = t.Id,
+                Title = t.Title,
+                Description = t.Description,
+            }), (int)response.StatusCode);
+        }
+
+        public async Task<Result<PagingInfo<TodoList>>> GetAtPage(int page, int pageLength)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+            using HttpResponseMessage response =
+                await this.httpClient.GetAsync($"{BaseUrl}?page={page}&pageLength={pageLength}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return Result<PagingInfo<TodoList>>.Failure((int)response.StatusCode, response.ToString());
+            }
+
+            var pagedTodoLists = await response.Content.ReadFromJsonAsync<PagingInfo<TodoListWebApiModel>>();
+
+            if (pagedTodoLists is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a paged collection of todo lists");
+            }
+
+            return Result<PagingInfo<TodoList>>.Success(pagedTodoLists.MapTo<TodoListWebApiModel, TodoList>(t => new TodoList()
+            {
+                Id = t.Id,
+                Title = t.Title,
+                Description = t.Description,
+            }), (int)response.StatusCode);
+        }
+
+        public async Task<Result<TodoList>> GetByIdAsync(long id)
+        {
+            using HttpResponseMessage response =
+                await this.httpClient.GetAsync($"{BaseUrl}");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return Result<TodoList>.Failure((int)response.StatusCode, response.ToString());
+            }
+
+            var todoListWebApiModel = await response.Content.ReadFromJsonAsync<TodoListWebApiModel>();
+
+            if (todoListWebApiModel is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a todo list!");
+            }
+
+            return Result<TodoList>.Success(new TodoList()
+            {
+                Id = todoListWebApiModel.Id,
+                Title = todoListWebApiModel.Title,
+                Description = todoListWebApiModel.Description,
+            }, (int)response.StatusCode);
+        }
+
+        public async Task<Result> UpdateAsync(TodoList model)
         {
             var apiModel = new TodoListWebApiModel()
             {
@@ -31,32 +150,14 @@ namespace TodoListApp.WebApp.Services
                     Encoding.UTF8,
                     "application/json");
 
-            using HttpResponseMessage response = await this.httpClient.PostAsync($"{BaseUrl}", jsonContent);
-        }
+            using HttpResponseMessage response = await this.httpClient.PutAsync($"{BaseUrl}/{apiModel.Id}", jsonContent);
 
-        public Task DeleteAsync(long id)
-        {
-            throw new NotImplementedException();
-        }
+            if (response.IsSuccessStatusCode)
+            {
+                return Result.Success((int)response.StatusCode);
+            }
 
-        public Task<IEnumerable<TodoList>> GetAsync()
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<PagingInfo<TodoList>> GetAtPage(int page, int pageLength)
-        {
-            throw new NotImplementedException();
-        }
-
-        public async Task<TodoList> GetByIdAsync(long id)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task UpdateAsync(TodoList model)
-        {
-            throw new NotImplementedException();
+            return Result.Failure((int)response.StatusCode, response.ToString());
         }
     }
 }

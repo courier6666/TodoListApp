@@ -7,22 +7,14 @@ namespace TodoListApp.WebApp.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
-    private readonly ITodoListWebApiService _todoListWebApiService;
 
-    public HomeController(ILogger<HomeController> logger, ITodoListWebApiService todoListWebApiService)
+    public HomeController(ILogger<HomeController> logger)
     {
         _logger = logger;
-        this._todoListWebApiService = todoListWebApiService;
     }
 
     public async Task<IActionResult> Index()
     {
-        await this._todoListWebApiService.AddAsync(new TodoList()
-        {
-            Title = "s",
-            Description = "xcxc",
-        });
-
         return View();
     }
 
