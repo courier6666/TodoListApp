@@ -5,7 +5,7 @@ using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 
 namespace TodoListApp.WebApi.Controllers;
-[Route("api/[controller]")]
+[Route("api/todolists")]
 [ApiController]
 public class TodoListController : ControllerBase
 {
@@ -38,7 +38,7 @@ public class TodoListController : ControllerBase
 
             await this.todoListService.SaveAsync();
 
-            this.logger.LogInformation("Request handled successfully at '{route}'.", this.Request.Path.Value);
+            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
             return await Task.
                 FromResult(this.NoContent());
@@ -51,7 +51,7 @@ public class TodoListController : ControllerBase
         }
     }
 
-    [HttpDelete("/{id:long}")]
+    [HttpDelete("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -69,7 +69,7 @@ public class TodoListController : ControllerBase
 
             if (result)
             {
-                this.logger.LogInformation("Request handled successfully at '{route}'.", this.Request.Path.Value);
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
                 return await Task.FromResult(this.NoContent());
             }
 
@@ -83,7 +83,7 @@ public class TodoListController : ControllerBase
         }
     }
 
-    [HttpPut("/{id:long}")]
+    [HttpPut("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -107,7 +107,7 @@ public class TodoListController : ControllerBase
 
             if (result)
             {
-                this.logger.LogInformation("Request handled successfully at '{route}'.", this.Request.Path.Value);
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
                 return await Task.FromResult(this.NoContent());
             }
 
@@ -150,14 +150,14 @@ public class TodoListController : ControllerBase
         {
             if (page != null && pageLength != null)
             {
-                this.logger.LogInformation("Request handled successfully at '{route}'.", this.Request.Path.Value);
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
                 return this.Ok(await this.todoListService.
                     GetAtPageAsync(page.Value, pageLength.Value));
             }
             else
             {
-                this.logger.LogInformation("Request handled successfully at '{route}'.", this.Request.Path.Value);
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
                 return this.Ok(await this.todoListService.
                     GetAllAsync());
@@ -181,7 +181,7 @@ public class TodoListController : ControllerBase
             return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
         }
 
-        this.logger.LogInformation("Request handled successfully at '{route}'.", this.Request.Path.Value);
+        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
         return this.Ok(await this.todoListService.GetByIdAsync(id));
     }

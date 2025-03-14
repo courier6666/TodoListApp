@@ -1,19 +1,28 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApp.Models;
+using TodoListApp.WebApp.Services.Interfaces;
 
 namespace TodoListApp.WebApp.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
+    private readonly ITodoListWebApiService _todoListWebApiService;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(ILogger<HomeController> logger, ITodoListWebApiService todoListWebApiService)
     {
         _logger = logger;
+        this._todoListWebApiService = todoListWebApiService;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
+        await this._todoListWebApiService.AddAsync(new TodoList()
+        {
+            Title = "s",
+            Description = "xcxc",
+        });
+
         return View();
     }
 
