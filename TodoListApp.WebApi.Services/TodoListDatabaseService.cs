@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.DatabaseAccess.Entities;
+using TodoListApp.Shared.Paging;
 using TodoListApp.WebApi.Services.Interfaces;
-using TodoListApp.WebApi.Services.Models;
+using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.WebApi.Services
 {
@@ -56,21 +57,27 @@ namespace TodoListApp.WebApi.Services
                 }).ToListAsync(token ?? CancellationToken.None);
         }
 
-        public async Task<IEnumerable<TodoList>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
+        public async Task<PagingInfo<TodoList>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
-            return await this.dbContext.TodoLists.
-                Skip((page - 1) * pageLength).
-                Take(pageLength).
-                Select(t => new TodoList()
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                }).
-                ToListAsync(token ?? CancellationToken.None);
+            return new PagingInfo<TodoList>()
+            {
+                Items = await this.dbContext.TodoLists.
+                    Skip((page - 1) * pageLength).
+                    Take(pageLength).
+                    Select(t => new TodoList()
+                    {
+                        Id = t.Id,
+                        Title = t.Title,
+                        Description = t.Description,
+                    }).
+                    ToListAsync(token ?? CancellationToken.None),
+                Page = page,
+                PageLength = pageLength,
+                TotalCount = this.dbContext.TodoLists.Count(),
+            };
         }
 
         public async Task<TodoList?> GetByIdAsync(long id, CancellationToken? token = null)

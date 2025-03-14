@@ -1,4 +1,4 @@
-using TodoListApp.WebApi.Services.Models;
+using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.WebApi.Services.Interfaces
 {

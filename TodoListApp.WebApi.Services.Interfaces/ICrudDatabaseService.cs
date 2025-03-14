@@ -1,4 +1,5 @@
-using TodoListApp.WebApi.Services.Models;
+using TodoListApp.Shared.Paging;
+using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.WebApi.Services.Interfaces;
 public interface ICrudDatabaseService<TModel>
@@ -16,7 +17,7 @@ public interface ICrudDatabaseService<TModel>
 
     Task<IEnumerable<TModel>> GetAllAsync(CancellationToken? token = default!);
 
-    Task<IEnumerable<TModel>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = default!);
+    Task<PagingInfo<TModel>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = default!);
 
     Task SaveAsync(CancellationToken? token = default!);
 

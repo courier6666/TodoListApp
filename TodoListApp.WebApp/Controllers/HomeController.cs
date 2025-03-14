@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using TodoList.WebApp.Models;
+using TodoListApp.WebApp.Models;
 
-namespace TodoList.WebApp.Controllers;
+namespace TodoListApp.WebApp.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;

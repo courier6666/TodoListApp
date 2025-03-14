@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
-using TodoListApp.WebApi.Services.Models;
 
 namespace TodoListApp.WebApi.Controllers;
 [Route("api/[controller]")]
@@ -32,21 +31,21 @@ public class TodoListController : ControllerBase
 
         try
         {
-            this.todoListService.Add(new TodoList()
+            await this.todoListService.AddAsync(new TodoList()
             {
                 Id = todoList.Id ?? 0, Title = todoList.Title, Description = todoList.Description,
             });
 
-            this.todoListService.Save();
+            await this.todoListService.SaveAsync();
 
             this.logger.LogInformation("Request handled successfully at '{route}'.", this.Request.Path.Value);
 
             return await Task.
                 FromResult(this.NoContent());
         }
-        catch(DbUpdateException ex)
+        catch (DbUpdateException ex)
         {
-            this.logger.LogError(ex.Message);
+            this.logger.LogError(ex.Message, ex);
             return await Task.
                 FromResult(this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo list!"));
         }
@@ -78,7 +77,7 @@ public class TodoListController : ControllerBase
         }
         catch(DbUpdateException ex)
         {
-            this.logger.LogError(ex.Message);
+            this.logger.LogError(ex.Message, ex);
             return await Task.
                 FromResult(this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while deleting a todo list!"));
         }
@@ -125,7 +124,7 @@ public class TodoListController : ControllerBase
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetMultiple([FromQuery]int? page, [FromQuery]int? pageLength)
+    public async Task<IActionResult> GetMultiple([FromQuery] int? page, [FromQuery] int? pageLength)
     {
         if (page == null ^ pageLength == null)
         {

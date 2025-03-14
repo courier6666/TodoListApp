@@ -4,8 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TodoListApp.WebApi.Services.Models;
-public abstract class ServiceModel
+namespace TodoListApp.WebApp.Models.Api
 {
-    public long Id { get; set; }
+    public class ApiModel
+    {
+        public int Id { get; set; }
+    }
 }
