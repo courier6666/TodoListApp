@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using TodoListApp.Shared;
+using TodoListApp.SharedFeatures;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.ViewModel;

@@ -18,10 +18,13 @@ public class TodoListEntityConfiguration : IEntityTypeConfiguration<TodoListEnti
 
         builder.Property(e => e.Title).
             HasMaxLength(200).
-            IsRequired(true);
+            IsRequired();
 
         builder.Property(e => e.Description).
             HasMaxLength(1024).
-            IsRequired(true);
+            IsRequired();
+
+        builder.HasMany(e => e.Tasks).
+            WithOne(t => t.TodoList);
     }
 }

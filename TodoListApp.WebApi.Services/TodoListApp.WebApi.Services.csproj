@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TodoListApp.DatabaseAccess\TodoListApp.DatabaseAccess.csproj" />
-    <ProjectReference Include="..\TodoListApp.Shared\TodoListApp.Shared.csproj" />
+    <ProjectReference Include="..\TodoListApp.SharedFeatures\TodoListApp.SharedFeatures.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Services.Interfaces\TodoListApp.WebApi.Services.Interfaces.csproj" />
   </ItemGroup>

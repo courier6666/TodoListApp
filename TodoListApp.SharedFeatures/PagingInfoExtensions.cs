@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using TodoListApp.Shared.Paging;
+using TodoListApp.SharedFeatures.Paging;
 
-namespace TodoListApp.Shared
+namespace TodoListApp.SharedFeatures
 {
     public static class PagingInfoExtensions
     {

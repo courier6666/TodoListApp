@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.DatabaseAccess.Entities;
-using TodoListApp.Shared.Paging;
+using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Models;
 
@@ -82,7 +82,10 @@ namespace TodoListApp.WebApi.Services
 
         public async Task<TodoList?> GetByIdAsync(long id, CancellationToken? token = null)
         {
-            var foundTodolist = await this.dbContext.TodoLists.FirstOrDefaultAsync(t => t.Id == id);
+            var foundTodolist = await this.dbContext.TodoLists.
+                Include(t => t.Tasks).
+                    ThenInclude(t => t.Status).
+                FirstOrDefaultAsync(t => t.Id == id);
 
             if (foundTodolist == null)
             {
@@ -94,6 +97,23 @@ namespace TodoListApp.WebApi.Services
                 Id = foundTodolist.Id,
                 Title = foundTodolist.Title,
                 Description = foundTodolist.Description,
+                Tasks = foundTodolist.Tasks.Select(t => new TodoTask()
+                {
+                    Id = t.Id,
+                    Title = t.Title,
+                    Description = t.Description,
+                    AssigneeId = t.AssigneeId,
+                    CreatedDate = t.CreatedDate,
+                    TaskDueDate = t.TaskDueDate,
+                    StatusId = t.StatusId,
+                    TodoListId = t.TodoListId,
+                    Status = new TodoTaskStatus()
+                    {
+                        Id = t.Status.Id,
+                        Status = t.Status.StatusName,
+                    }
+
+                }).ToList(),
             };
         }
 

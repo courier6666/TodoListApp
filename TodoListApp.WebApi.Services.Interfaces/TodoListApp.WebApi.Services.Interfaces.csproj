@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TodoListApp.Shared\TodoListApp.Shared.csproj" />
+    <ProjectReference Include="..\TodoListApp.SharedFeatures\TodoListApp.SharedFeatures.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj" />
   </ItemGroup>
 

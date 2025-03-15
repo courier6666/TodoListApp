@@ -22,7 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TodoListApp.Shared\TodoListApp.Shared.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApp.Models\TodoListApp.WebApp.Models.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApp.Services.Interfaces\TodoListApp.WebApp.Services.Interfaces.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApp.Services\TodoListApp.WebApp.Services.csproj" />

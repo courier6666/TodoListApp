@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -30,7 +30,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TodoListApp.DatabaseAccess\TodoListApp.DatabaseAccess.csproj" />
-    <ProjectReference Include="..\TodoListApp.Shared\TodoListApp.Shared.csproj" />
+    <ProjectReference Include="..\TodoListApp.SharedFeatures\TodoListApp.SharedFeatures.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Services.Interfaces\TodoListApp.WebApi.Services.Interfaces.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Services\TodoListApp.WebApi.Services.csproj" />

@@ -8,5 +8,8 @@ namespace TodoListApp.WebApi.Models;
 public class TodoList : ServiceModel
 {
     public string Title { get; set; } = default!;
+
     public string Description { get; set; } = default!;
+
+    public virtual ICollection<TodoTask> Tasks { get; set; } = default!;
 }

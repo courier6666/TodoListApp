@@ -15,4 +15,6 @@ public class TodoListEntity : Entity
     public string Title { get; set; } = default!;
 
     public string Description { get; set; } = default!;
+
+    public virtual ICollection<TodoTaskEntity> Tasks { get; set; } = default!;
 }

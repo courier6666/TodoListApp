@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Text.Json.Serialization;
 
-namespace TodoListApp.Shared.Paging;
+namespace TodoListApp.SharedFeatures.Paging;
 
 public class PagingInfo<TModel>
     where TModel : class

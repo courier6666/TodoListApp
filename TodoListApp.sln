@@ -21,17 +21,17 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TodoListApp.DatabaseAccess"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TodoListApp.WebApi.Services.Interfaces", "TodoListApp.WebApi.Services.Interfaces\TodoListApp.WebApi.Services.Interfaces.csproj", "{E666C094-E864-49A9-A8EE-402277A8B74C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApp.Services", "TodoListApp.WebApp.Services\TodoListApp.WebApp.Services.csproj", "{63365F91-FDC1-4CD9-AED0-096F5E735063}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TodoListApp.WebApp.Services", "TodoListApp.WebApp.Services\TodoListApp.WebApp.Services.csproj", "{63365F91-FDC1-4CD9-AED0-096F5E735063}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApp.Services.Interfaces", "TodoListApp.WebApp.Services.Interfaces\TodoListApp.WebApp.Services.Interfaces.csproj", "{689376A5-067C-4688-93FB-4A8B12523146}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TodoListApp.WebApp.Services.Interfaces", "TodoListApp.WebApp.Services.Interfaces\TodoListApp.WebApp.Services.Interfaces.csproj", "{689376A5-067C-4688-93FB-4A8B12523146}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApp", "TodoListApp.WebApp\TodoListApp.WebApp.csproj", "{6EBD8E9C-EB0E-4305-B407-EEC5EC15CF47}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TodoListApp.WebApp", "TodoListApp.WebApp\TodoListApp.WebApp.csproj", "{6EBD8E9C-EB0E-4305-B407-EEC5EC15CF47}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApi.Models", "TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj", "{50B50169-A801-4353-9988-5E3B826F1F6E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TodoListApp.WebApi.Models", "TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj", "{50B50169-A801-4353-9988-5E3B826F1F6E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.WebApp.Models", "TodoListApp.WebApp.Models\TodoListApp.WebApp.Models.csproj", "{D60B0804-DA15-4F67-90D8-E1C96B63441F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TodoListApp.WebApp.Models", "TodoListApp.WebApp.Models\TodoListApp.WebApp.Models.csproj", "{D60B0804-DA15-4F67-90D8-E1C96B63441F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TodoListApp.Shared", "TodoListApp.Shared\TodoListApp.Shared.csproj", "{E7966CFC-97F1-464A-B169-67C48B41F1D7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TodoListApp.SharedFeatures", "TodoListApp.SharedFeatures\TodoListApp.SharedFeatures.csproj", "{18089094-FA5F-4E9E-B6DA-417D87A38204}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -75,10 +75,10 @@ Global
 		{D60B0804-DA15-4F67-90D8-E1C96B63441F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D60B0804-DA15-4F67-90D8-E1C96B63441F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D60B0804-DA15-4F67-90D8-E1C96B63441F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{E7966CFC-97F1-464A-B169-67C48B41F1D7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{E7966CFC-97F1-464A-B169-67C48B41F1D7}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{E7966CFC-97F1-464A-B169-67C48B41F1D7}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{E7966CFC-97F1-464A-B169-67C48B41F1D7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{18089094-FA5F-4E9E-B6DA-417D87A38204}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{18089094-FA5F-4E9E-B6DA-417D87A38204}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{18089094-FA5F-4E9E-B6DA-417D87A38204}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{18089094-FA5F-4E9E-B6DA-417D87A38204}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

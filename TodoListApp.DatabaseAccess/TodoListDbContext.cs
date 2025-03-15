@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using Azure.Core.Pipeline;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess.Entities;
 
@@ -25,4 +26,8 @@ public class TodoListDbContext : DbContext
     }
 
     public DbSet<TodoListEntity> TodoLists { get; set; }
+
+    public DbSet<TodoTaskEntity> TodoTasks { get; set; }
+
+    public DbSet<TodoTaskStatusEntity> TodoTasksStatuses { get; set; }
 }
