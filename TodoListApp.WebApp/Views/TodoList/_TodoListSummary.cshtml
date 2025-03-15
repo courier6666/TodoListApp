@@ -1,0 +1,18 @@
+@model TodoListModel
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">
+            @Model.Title
+        </h5>
+        <p class="card-text">
+            @Model.Description
+        </p>
+    </div>
+    <div class="card-footer">
+        <div class="d-flex flex-row justify-content-start gap-3">
+            <a class="btn btn-dark" asp-action="Edit" asp-controller="TodoList" asp-route-id="@Model.Id">Edit</a>
+            <a class="btn btn-dark" asp-action="Delete" asp-controller="TodoList" asp-route-id="@Model.Id">Delete</a>
+        </div>
+    </div>
+</div>

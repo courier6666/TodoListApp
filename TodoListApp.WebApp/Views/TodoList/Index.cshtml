@@ -1,5 +1,32 @@
-@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
 @{
+    ViewData["Title"] = "Todo Lists";
 }
+
+@model TodoListApp.WebApp.ViewModel.TodoListsIndexPageViewModel
+
+<div class="container">
+    <div class="d-grid gap-3">
+        @foreach (var todolist in Model.PagedTodoLists)
+        {
+            <partial name="_TodoListSummary" model="todolist"/>
+        }
+    </div>
+
+
+    <div class="m-1 text-center">
+        <a class="btn btn-primary" asp-controller="TodoList" asp-action="Create">Create New Todo List</a>
+    </div>
+
+    @if (Model.PagedTodoLists.Any())
+    {
+        <div page-model="@Model.PagingInfo"
+             page-action="Index"
+             page-arrow-class="btn"
+             page-class="btn p-1"
+             page-selected-class="btn bg-black text-white p-1"
+             class="d-flex flex-row shadow-sm m-2"
+             number-of-pages-from-selected-page-visible="3"
+             page-left-symbol="fa-solid fa-angle-left black"
+             page-right-symbol="fa-solid fa-angle-right"></div>
+    }
+</div>

@@ -55,7 +55,7 @@ public class TodoListController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> Add(int id)
+    public async Task<IActionResult> Delete(int id)
     {
         if (!this.ModelState.IsValid)
         {
@@ -87,7 +87,7 @@ public class TodoListController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> Add(int id, [FromBody]TodoListModel todolist)
+    public async Task<IActionResult> Update(int id, [FromBody]TodoListModel todolist)
     {
         if (!this.ModelState.IsValid)
         {

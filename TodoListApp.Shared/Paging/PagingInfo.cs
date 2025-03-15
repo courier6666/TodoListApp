@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text.Json.Serialization;
 
 namespace TodoListApp.Shared.Paging;
@@ -7,7 +8,7 @@ public class PagingInfo<TModel>
 {
     public PagingInfo(IEnumerable<TModel> pagedItems, int totalCount, int page, int pageLength)
     {
-        this.Items = pagedItems;
+        this.Items = pagedItems.ToList();
         this.TotalCount = totalCount;
         this.Page = page;
         this.PageLength = pageLength;
@@ -19,15 +20,15 @@ public class PagingInfo<TModel>
 
     }
 
-    public IEnumerable<TModel> Items { get; init; } = default!;
+    public List<TModel> Items { get; set; } = new();
 
-    public int Page { get; init; } = default!;
+    public int Page { get; set; } = default!;
 
-    public int PageLength { get; init; } = default!;
+    public int PageLength { get; set; } = default!;
 
-    public int TotalCount { get; init; } = default!;
+    public int TotalCount { get; set; } = default!;
 
-    public int Pages { get; init; } = default!;
+    public int Pages { get; set; } = default!;
 
     [JsonIgnore]
     public bool HasPreviousPage => this.Page > 1;

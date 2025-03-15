@@ -5,5 +5,7 @@ namespace TodoListApp.WebApp.ViewModel;
 
 public class TodoListsIndexPageViewModel
 {
-    public PagingInfo<TodoListModel> PagedTodoLists { get; set; }
+    public IEnumerable<TodoListModel> PagedTodoLists { get; set; }
+
+    public PagingInfoModel PagingInfo { get; set; }
 }

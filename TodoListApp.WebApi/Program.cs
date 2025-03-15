@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
+using TodoListApp.WebApi.Data;
 using TodoListApp.WebApi.Services;
 using TodoListApp.WebApi.Services.Interfaces;
 
@@ -38,5 +39,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.EnsureDbPopulated();
 
 await app.RunAsync();

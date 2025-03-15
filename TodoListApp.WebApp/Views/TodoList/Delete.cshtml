@@ -1,0 +1,8 @@
+@model TodoListModel
+
+<partial name="_TodoListEditor" model='new TodoListEditorViewModel(){TodoList = Model, Action = "Delete", Title = "Delete", ButtonActionName = "Delete", AllReadonly = true}' />
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

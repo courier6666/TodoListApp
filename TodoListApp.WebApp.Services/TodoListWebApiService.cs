@@ -115,7 +115,7 @@ namespace TodoListApp.WebApp.Services
         public async Task<Result<TodoList>> GetByIdAsync(long id)
         {
             using HttpResponseMessage response =
-                await this.httpClient.GetAsync($"{BaseUrl}");
+                await this.httpClient.GetAsync($"{BaseUrl}/{id}");
 
             if (!response.IsSuccessStatusCode)
             {
