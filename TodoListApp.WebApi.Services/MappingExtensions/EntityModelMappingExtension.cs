@@ -50,6 +50,7 @@ public static class EntityModelMappingExtension
             TaskDueDate = entity.TaskDueDate,
             Title = entity.Title,
             TodoListId = entity.Id,
+            IsOverDue = entity.TaskDueDate <= DateTime.Now,
         };
     }
 

@@ -24,4 +24,6 @@ public class TodoTask : ServiceModel
     public long TodoListId { get; set; }
 
     public TodoList TodoList { get; set; } = default!;
+
+    public bool IsOverDue { get; set; }
 }
