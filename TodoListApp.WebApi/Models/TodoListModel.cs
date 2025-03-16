@@ -10,5 +10,5 @@ public class TodoListModel
 
     [MaxLength(1024)] [Required] public string Description { get; set; } = default!;
 
-    public IEnumerable<TodoTaskModel> TodoTasks { get; set; } = default!;
+    public IEnumerable<TodoTaskModel> Tasks { get; set; } = default!;
 }

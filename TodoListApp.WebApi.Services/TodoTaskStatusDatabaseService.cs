@@ -38,7 +38,7 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
             StatusName = entity.Status,
         };
 
-        await this.dbContext.AddAsync(newStatus);
+        await this.dbContext.AddAsync(newStatus, token ?? CancellationToken.None);
     }
 
     public bool DeleteById(long id)
@@ -58,7 +58,7 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
         return await this.dbContext.TodoTasksStatuses
             .AsNoTracking()
             .Select(s => new TodoTaskStatus() { Id = s.Id, Status = s.StatusName, })
-            .ToListAsync();
+            .ToListAsync(token ?? CancellationToken.None);
     }
 
     public async Task<TodoTaskStatus?> GetByIdAsync(long id, CancellationToken? token = null)
@@ -66,7 +66,7 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
         return await this.dbContext.TodoTasksStatuses
             .AsNoTracking()
             .Select(s => new TodoTaskStatus() { Id = s.Id, Status = s.StatusName, })
-            .FirstOrDefaultAsync(s => s.Id == id);
+            .FirstOrDefaultAsync(s => s.Id == id, token ?? CancellationToken.None);
     }
 
     public void Save()
@@ -76,7 +76,7 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
 
     public async Task SaveAsync(CancellationToken? token = null)
     {
-        await this.dbContext.SaveChangesAsync();
+        await this.dbContext.SaveChangesAsync(token ?? CancellationToken.None);
     }
 
     public bool Update(TodoTaskStatus entity)

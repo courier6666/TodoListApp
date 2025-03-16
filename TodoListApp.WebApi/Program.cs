@@ -25,7 +25,7 @@ builder.Services.AddDbContext<TodoListDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("TodoListDb"), b => b.MigrationsAssembly("TodoListApp.WebApi"));
 });
 
-builder.Services.AddScoped<ITodoListDatabaseDatabaseService, TodoListDatabaseService>();
+builder.Services.AddScoped<ITodoListDatabaseService, TodoListDatabaseService>();
 builder.Services.AddScoped<ITodoTaskDatabaseService, TodoTaskDatabaseService>();
 builder.Services.AddScoped<ITodoTaskStatusDatabaseService, TodoTaskStatusDatabaseService>();
 

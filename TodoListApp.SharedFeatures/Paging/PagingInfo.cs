@@ -15,12 +15,7 @@ public class PagingInfo<TModel>
         this.Pages = (int)Math.Ceiling((float)this.TotalCount / this.PageLength);
     }
 
-    public PagingInfo()
-    {
-
-    }
-
-    public List<TModel> Items { get; set; } = new();
+    public List<TModel> Items { get; set; }
 
     public int Page { get; set; } = default!;
 

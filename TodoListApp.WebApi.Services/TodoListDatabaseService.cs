@@ -60,25 +60,19 @@ namespace TodoListApp.WebApi.Services
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
-            return new PagingInfo<TodoList>()
-            {
-                Items = await this.dbContext.TodoLists.
-                    AsNoTracking().
-                    Skip((page - 1) * pageLength).
-                    Take(pageLength).
-                    Select(t => t.MapToTodoList()).
-                    ToListAsync(token ?? CancellationToken.None),
-                Page = page,
-                PageLength = pageLength,
-                TotalCount = this.dbContext.TodoLists.Count(),
-            };
+            var items = this.dbContext.TodoLists.AsNoTracking();
+            var totalCount =  items.Count();
+            var pagedItems = await items.Skip((page - 1) * pageLength).Take(pageLength)
+                .Select(t => t.MapToTodoList()).ToListAsync(token ?? CancellationToken.None);
+
+            return new PagingInfo<TodoList>(pagedItems, totalCount, page, pageLength);
         }
 
         public async Task<TodoList?> GetByIdAsync(long id, CancellationToken? token = null)
         {
             var foundTodolist = await this.dbContext.TodoLists.
                 AsNoTracking().
-                FirstOrDefaultAsync(t => t.Id == id);
+                FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None);
 
             if (foundTodolist == null)
             {
@@ -94,7 +88,7 @@ namespace TodoListApp.WebApi.Services
                 AsNoTracking().
                 Include(t => t.Tasks).
                 ThenInclude(t => t.Status).
-                FirstOrDefaultAsync(t => t.Id == id);
+                FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None);
 
             if (foundTodolist == null)
             {

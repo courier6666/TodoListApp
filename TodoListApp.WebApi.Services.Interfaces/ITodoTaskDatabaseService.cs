@@ -17,7 +17,7 @@ public interface ITodoTaskDatabaseService : ICrudDatabaseService<TodoTask>, IPag
 
     Task<PagingInfo<TodoTask>?> GetAllTasksForTodoListPaginatedAsync(long todoListId, int page, int pageLength, CancellationToken? token = null);
 
-    Task<PagingInfo<TodoTask>?> GetAllAssignedTasksAsync(long assigneeId, CancellationToken? token = null);
+    Task<IEnumerable<TodoTask>> GetAllAssignedTasksAsync(long assigneeId, CancellationToken? token = null);
 
-    Task<PagingInfo<TodoTask>?> GetAllAssignedTasksPaginatedAsync(long assigneeId, int page, int pageLength, CancellationToken? token = null);
+    Task<PagingInfo<TodoTask>> GetAllAssignedTasksPaginatedAsync(long assigneeId, int page, int pageLength, CancellationToken? token = null);
 }

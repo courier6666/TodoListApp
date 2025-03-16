@@ -261,7 +261,7 @@ public class TodoListController : ControllerBase
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-                var pagedTodoTasksForTodoList = await this.todoTaskDatabaseService.GetAllTasksForTodoListPaginated(id, page.Value, pageLength.Value);
+                var pagedTodoTasksForTodoList = await this.todoTaskDatabaseService.GetAllTasksForTodoListPaginatedAsync(id, page.Value, pageLength.Value);
 
                 if (pagedTodoTasksForTodoList == null)
                 {
@@ -274,7 +274,7 @@ public class TodoListController : ControllerBase
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-                var todoTasksForTodoList = await this.todoTaskDatabaseService.GetAllTasksForTodoList(id);
+                var todoTasksForTodoList = await this.todoTaskDatabaseService.GetAllTasksForTodoListAsync(id);
 
                 if (todoTasksForTodoList == null)
                 {
