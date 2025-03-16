@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TodoListApp.SharedFeatures;
 using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
@@ -164,5 +165,79 @@ public class TodoTaskController : ControllerBase
 
         this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
         return this.NoContent();
+    }
+
+    [HttpPatch("{id:long}/status")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ChangeTaskStatusById(long id, [FromBody]TodoTaskStatusModel todoTaskStatusModel)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+        }
+
+        var result = await this.todoTaskDatabaseService.ChangeTaskStatusAsync(id, todoTaskStatusModel.Status);
+
+        if (!result)
+        {
+            return this.NotFound($"Todo task by id '{id}' could not be found or status of task by name '{todoTaskStatusModel.Status}' could not be found!");
+        }
+
+        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+        return this.NoContent();
+    }
+
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMultiple([FromQuery] int? page, [FromQuery] int? pageLength)
+    {
+        if (page == null ^ pageLength == null)
+        {
+            this.ModelState.AddModelError("Not full page details.", "Page details must be full or empty!");
+        }
+
+        if (page <= 0)
+        {
+            this.ModelState.AddModelError("Page number incorrect.", "Page number is less than or equal zero!");
+        }
+
+        if (pageLength <= 0)
+        {
+            this.ModelState.AddModelError("Page length incorrect.", "Page length is less than or equal zero!");
+        }
+
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+        }
+
+        try
+        {
+            if (page != null && pageLength != null)
+            {
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+
+                var pagedTodoTasks = await this.todoTaskDatabaseService.GetAtPageAsync(page.Value, pageLength.Value);
+
+                return this.Ok(pagedTodoTasks.MapTo(t => t.MapToTodoTaskModel()));
+            }
+            else
+            {
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+
+                var todoTasks = await this.todoTaskDatabaseService.GetAllAsync();
+
+                return this.Ok(todoTasks.Select(t => t.MapToTodoTaskModel()));
+            }
+        }
+        catch (ArgumentException ex)
+        {
+            this.logger.LogError(ex.Message);
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
+                "Provided invalid page details!"));
+        }
     }
 }

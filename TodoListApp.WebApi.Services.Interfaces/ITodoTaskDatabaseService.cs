@@ -13,7 +13,7 @@ public interface ITodoTaskDatabaseService : ICrudDatabaseService<TodoTask>, IPag
 
     Task<bool> ChangeTaskStatusAsync(long taskId, long statusId, CancellationToken? token = null);
 
-    Task<IEnumerable<TodoTask>> GetAllTasksForTodoList(long todoListId, CancellationToken? token = null);
+    Task<IEnumerable<TodoTask>?> GetAllTasksForTodoList(long todoListId, CancellationToken? token = null);
 
-    Task<PagingInfo<TodoTask>> GetAllTasksForTodoListPaginated(long todoListId, int page, int pageLength, CancellationToken? token = null);
+    Task<PagingInfo<TodoTask>?> GetAllTasksForTodoListPaginated(long todoListId, int page, int pageLength, CancellationToken? token = null);
 }

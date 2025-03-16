@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TodoListApp.SharedFeatures;
 using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
@@ -10,12 +11,15 @@ namespace TodoListApp.WebApi.Controllers;
 [ApiController]
 public class TodoListController : ControllerBase
 {
-    private readonly ITodoListDatabaseDatabaseService todoListService;
+    private readonly ITodoListDatabaseService todoListService;
+    private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
     private readonly ILogger<TodoListController> logger;
-    public TodoListController(ITodoListDatabaseDatabaseService todoListService,
+    public TodoListController(ITodoListDatabaseService todoListService,
+        ITodoTaskDatabaseService todoTaskDatabaseService,
         ILogger<TodoListController> logger)
     {
         this.todoListService = todoListService;
+        this.todoTaskDatabaseService = todoTaskDatabaseService;
         this.logger = logger;
     }
 
@@ -153,15 +157,17 @@ public class TodoListController : ControllerBase
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-                return this.Ok(await this.todoListService.
-                    GetAtPageAsync(page.Value, pageLength.Value));
+                var pagedTodoLists = await this.todoListService.GetAtPageAsync(page.Value, pageLength.Value);
+
+                return this.Ok(pagedTodoLists.MapTo(t => t.MapToTodoListModel()));
             }
             else
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-                return this.Ok(await this.todoListService.
-                    GetAllAsync());
+                var todoLists = await this.todoListService.GetAllAsync();
+
+                return this.Ok(todoLists.Select(t => t.MapToTodoListModel()));
             }
         }
         catch (ArgumentException ex)
@@ -194,12 +200,50 @@ public class TodoListController : ControllerBase
         return this.Ok(foundTodoList.MapToTodoListModel());
     }
 
+    [HttpGet("{id:long}/with-tasks")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetWithTasksById(int id)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+        }
+
+        var foundTodoList = await this.todoListService.GetByIdIncludingTasksAsync(id);
+
+        if (foundTodoList == null)
+        {
+            return this.NotFound($"Todo list by id '{id}' not found.");
+        }
+
+        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+        return this.Ok(foundTodoList.MapToTodoListModel());
+    }
+
     [HttpGet("{id:long}/todotasks")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetTaskOfTodoListById(int id)
+    public async Task<IActionResult> GetTasksOfTodoListById(int id, [FromQuery] int? page, [FromQuery] int? pageLength)
     {
+        if (page == null ^ pageLength == null)
+        {
+            this.ModelState.AddModelError("Not full page details.", "Page details must be full or empty!");
+        }
+
+        if (page <= 0)
+        {
+            this.ModelState.AddModelError("Page number incorrect.", "Page number is less than or equal zero!");
+        }
+
+        if (pageLength <= 0)
+        {
+            this.ModelState.AddModelError("Page length incorrect.", "Page length is less than or equal zero!");
+        }
+
+
         if (!this.ModelState.IsValid)
         {
             return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
@@ -211,7 +255,40 @@ public class TodoListController : ControllerBase
             return this.NotFound($"Todo list by id '{id}' not found.");
         }
 
-        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-        return this.Ok(foundTodoList.Tasks);
+        try
+        {
+            if (page != null && pageLength != null)
+            {
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+
+                var pagedTodoTasksForTodoList = await this.todoTaskDatabaseService.GetAllTasksForTodoListPaginated(id, page.Value, pageLength.Value);
+
+                if (pagedTodoTasksForTodoList == null)
+                {
+                    return this.NotFound($"Todo list by id '{id}' not found.");
+                }
+
+                return this.Ok(pagedTodoTasksForTodoList.MapTo(t => t.MapToTodoTaskModel()));
+            }
+            else
+            {
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+
+                var todoTasksForTodoList = await this.todoTaskDatabaseService.GetAllTasksForTodoList(id);
+
+                if (todoTasksForTodoList == null)
+                {
+                    return this.NotFound($"Todo list by id '{id}' not found.");
+                }
+
+                return this.Ok(todoTasksForTodoList.Select(t => t.MapToTodoTaskModel()));
+            }
+        }
+        catch (ArgumentException ex)
+        {
+            this.logger.LogError(ex.Message);
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
+                "Provided invalid page details!"));
+        }
     }
 }

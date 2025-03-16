@@ -8,7 +8,7 @@ using TodoListApp.WebApi.Services.MappingExtensions;
 
 namespace TodoListApp.WebApi.Services
 {
-    public class TodoListDatabaseService : ITodoListDatabaseDatabaseService
+    public class TodoListDatabaseService : ITodoListDatabaseService
     {
         private readonly TodoListDbContext dbContext;
 
@@ -78,8 +78,22 @@ namespace TodoListApp.WebApi.Services
         {
             var foundTodolist = await this.dbContext.TodoLists.
                 AsNoTracking().
+                FirstOrDefaultAsync(t => t.Id == id);
+
+            if (foundTodolist == null)
+            {
+                return null;
+            }
+
+            return foundTodolist.MapToTodoList();
+        }
+
+        public async Task<TodoList?> GetByIdIncludingTasksAsync(long id, CancellationToken? token = null)
+        {
+            var foundTodolist = await this.dbContext.TodoLists.
+                AsNoTracking().
                 Include(t => t.Tasks).
-                    ThenInclude(t => t.Status).
+                ThenInclude(t => t.Status).
                 FirstOrDefaultAsync(t => t.Id == id);
 
             if (foundTodolist == null)

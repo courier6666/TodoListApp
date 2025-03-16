@@ -109,8 +109,15 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             ToListAsync(token ?? CancellationToken.None);
     }
 
-    public async Task<IEnumerable<TodoTask>> GetAllTasksForTodoList(long todoListId, CancellationToken? token = null)
+    public async Task<IEnumerable<TodoTask>?> GetAllTasksForTodoList(long todoListId, CancellationToken? token = null)
     {
+        var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
+
+        if (foundTodoList == null)
+        {
+            return null;
+        }
+
         return await this.dbContext.TodoTasks
             .Include(t => t.Status)
             .AsNoTracking()
@@ -120,10 +127,17 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             .ToListAsync(token ?? CancellationToken.None);
     }
 
-    public async Task<PagingInfo<TodoTask>> GetAllTasksForTodoListPaginated(long todoListId, int page, int pageLength, CancellationToken? token = null)
+    public async Task<PagingInfo<TodoTask>?> GetAllTasksForTodoListPaginated(long todoListId, int page, int pageLength, CancellationToken? token = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+        var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
+
+        if (foundTodoList == null)
+        {
+            return null;
+        }
 
         return new PagingInfo<TodoTask>()
         {
