@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 
@@ -173,6 +174,7 @@ public class TodoListController : ControllerBase
 
     [HttpGet("{id:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetById(int id)
     {
@@ -181,8 +183,35 @@ public class TodoListController : ControllerBase
             return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
         }
 
-        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+        var foundTodoList = await this.todoListService.GetByIdAsync(id);
 
-        return this.Ok(await this.todoListService.GetByIdAsync(id));
+        if (foundTodoList == null)
+        {
+            return this.NotFound($"Todo list by id '{id}' not found.");
+        }
+
+        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+        return this.Ok(foundTodoList.MapToTodoListModel());
+    }
+
+    [HttpGet("{id:long}/todotasks")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetTaskOfTodoListById(int id)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+        }
+
+        var foundTodoList = await this.todoListService.GetByIdAsync(id);
+        if (foundTodoList == null)
+        {
+            return this.NotFound($"Todo list by id '{id}' not found.");
+        }
+
+        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+        return this.Ok(foundTodoList.Tasks);
     }
 }

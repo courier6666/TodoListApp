@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
+using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 
@@ -19,41 +21,73 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
     }
     public void Add(TodoTaskStatus entity)
     {
-        throw new NotImplementedException();
+        var newStatus = new TodoTaskStatusEntity()
+        {
+            Id = entity.Id,
+            StatusName = entity.Status,
+        };
+
+        this.dbContext.Add(newStatus);
     }
 
-    public Task AddAsync(TodoTaskStatus entity, CancellationToken? token = null)
+    public async Task AddAsync(TodoTaskStatus entity, CancellationToken? token = null)
     {
-        throw new NotImplementedException();
+        var newStatus = new TodoTaskStatusEntity()
+        {
+            Id = entity.Id,
+            StatusName = entity.Status,
+        };
+
+        await this.dbContext.AddAsync(newStatus);
     }
 
     public bool DeleteById(long id)
     {
-        throw new NotImplementedException();
+        var foundStatus = this.dbContext.TodoTasksStatuses.Find(id);
+        if (foundStatus == null)
+        {
+            return false;
+        }
+
+        this.dbContext.TodoTasksStatuses.Remove(foundStatus);
+        return true;
     }
 
-    public Task<IEnumerable<TodoTaskStatus>> GetAllAsync(CancellationToken? token = null)
+    public async Task<IEnumerable<TodoTaskStatus>> GetAllAsync(CancellationToken? token = null)
     {
-        throw new NotImplementedException();
+        return await this.dbContext.TodoTasksStatuses
+            .AsNoTracking()
+            .Select(s => new TodoTaskStatus() { Id = s.Id, Status = s.StatusName, })
+            .ToListAsync();
     }
 
-    public Task<TodoTaskStatus?> GetByIdAsync(long id, CancellationToken? token = null)
+    public async Task<TodoTaskStatus?> GetByIdAsync(long id, CancellationToken? token = null)
     {
-        throw new NotImplementedException();
+        return await this.dbContext.TodoTasksStatuses
+            .AsNoTracking()
+            .Select(s => new TodoTaskStatus() { Id = s.Id, Status = s.StatusName, })
+            .FirstOrDefaultAsync(s => s.Id == id);
     }
 
     public void Save()
     {
-        throw new NotImplementedException();
+        this.dbContext.SaveChanges();
     }
 
-    public Task SaveAsync(CancellationToken? token = null)
+    public async Task SaveAsync(CancellationToken? token = null)
     {
-        throw new NotImplementedException();
+        await this.dbContext.SaveChangesAsync();
     }
 
     public bool Update(TodoTaskStatus entity)
     {
-        throw new NotImplementedException();
+        var foundStatus = this.dbContext.TodoTasksStatuses.Find(entity.Id);
+        if (foundStatus == null)
+        {
+            return false;
+        }
+
+        foundStatus.StatusName = entity.Status;
+        return true;
     }
 }

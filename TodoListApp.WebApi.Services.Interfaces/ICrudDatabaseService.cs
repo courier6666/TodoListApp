@@ -17,8 +17,6 @@ public interface ICrudDatabaseService<TModel>
 
     Task<IEnumerable<TModel>> GetAllAsync(CancellationToken? token = default!);
 
-    Task<PagingInfo<TModel>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = default!);
-
     Task SaveAsync(CancellationToken? token = default!);
 
     void Save();

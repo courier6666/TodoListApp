@@ -4,6 +4,7 @@ using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Services.MappingExtensions;
 
 namespace TodoListApp.WebApi.Services
 {
@@ -22,7 +23,7 @@ namespace TodoListApp.WebApi.Services
         {
             ArgumentNullException.ThrowIfNull(entity);
 
-            var newEntity = new TodoListEntity(entity.Id) { Title = entity.Title, Description = entity.Description, };
+            var newEntity = entity.MapToTodoListEntity();
             this.dbContext.TodoLists.Add(newEntity);
         }
 
@@ -30,7 +31,7 @@ namespace TodoListApp.WebApi.Services
         {
             ArgumentNullException.ThrowIfNull(entity);
 
-            var newEntity = new TodoListEntity(entity.Id) { Title = entity.Title, Description = entity.Description, };
+            var newEntity = entity.MapToTodoListEntity();
             await this.dbContext.TodoLists.AddAsync(newEntity, token ?? CancellationToken.None);
         }
 
@@ -49,12 +50,9 @@ namespace TodoListApp.WebApi.Services
         public async Task<IEnumerable<TodoList>> GetAllAsync(CancellationToken? token = null)
         {
             return await this.dbContext.TodoLists.
-                Select(t => new TodoList()
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                }).ToListAsync(token ?? CancellationToken.None);
+                AsNoTracking().
+                Select(t => t.MapToTodoList()).
+                ToListAsync(token ?? CancellationToken.None);
         }
 
         public async Task<PagingInfo<TodoList>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
@@ -65,14 +63,10 @@ namespace TodoListApp.WebApi.Services
             return new PagingInfo<TodoList>()
             {
                 Items = await this.dbContext.TodoLists.
+                    AsNoTracking().
                     Skip((page - 1) * pageLength).
                     Take(pageLength).
-                    Select(t => new TodoList()
-                    {
-                        Id = t.Id,
-                        Title = t.Title,
-                        Description = t.Description,
-                    }).
+                    Select(t => t.MapToTodoList()).
                     ToListAsync(token ?? CancellationToken.None),
                 Page = page,
                 PageLength = pageLength,
@@ -83,6 +77,7 @@ namespace TodoListApp.WebApi.Services
         public async Task<TodoList?> GetByIdAsync(long id, CancellationToken? token = null)
         {
             var foundTodolist = await this.dbContext.TodoLists.
+                AsNoTracking().
                 Include(t => t.Tasks).
                     ThenInclude(t => t.Status).
                 FirstOrDefaultAsync(t => t.Id == id);
@@ -92,29 +87,7 @@ namespace TodoListApp.WebApi.Services
                 return null;
             }
 
-            return new TodoList()
-            {
-                Id = foundTodolist.Id,
-                Title = foundTodolist.Title,
-                Description = foundTodolist.Description,
-                Tasks = foundTodolist.Tasks.Select(t => new TodoTask()
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    AssigneeId = t.AssigneeId,
-                    CreatedDate = t.CreatedDate,
-                    TaskDueDate = t.TaskDueDate,
-                    StatusId = t.StatusId,
-                    TodoListId = t.TodoListId,
-                    Status = new TodoTaskStatus()
-                    {
-                        Id = t.Status.Id,
-                        Status = t.Status.StatusName,
-                    }
-
-                }).ToList(),
-            };
+            return foundTodolist.MapToTodoList();
         }
 
         public void Save()
@@ -137,8 +110,7 @@ namespace TodoListApp.WebApi.Services
                 return false;
             }
 
-            foundTodolist.Description = entity.Description;
-            foundTodolist.Title = entity.Title;
+            entity.MapToExistingTodoListEntity(foundTodolist);
 
             this.dbContext.Update(foundTodolist);
             return true;
