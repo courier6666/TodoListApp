@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
@@ -37,5 +36,4 @@ public class TodoTaskStatusController : ControllerBase
 
         return this.Ok(taskStatuses);
     }
-
 }

@@ -9,13 +9,13 @@ using System.Threading.Tasks;
 namespace TodoListApp.SharedFeatures.Validation.Attributes;
 
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
-public class DueDateBiggerThanCreatedDateAttribute : ValidationAttribute
+public class DueDateGreaterOrEqualThanCreatedDateAttribute : ValidationAttribute
 {
     private readonly string createDatePropertyName;
 
     private readonly string dueDatePropertyName;
 
-    public DueDateBiggerThanCreatedDateAttribute(string createdDatePropertyName, string dueDatePropertyName)
+    public DueDateGreaterOrEqualThanCreatedDateAttribute(string createdDatePropertyName, string dueDatePropertyName)
     {
         ArgumentNullException.ThrowIfNull(createdDatePropertyName);
         ArgumentNullException.ThrowIfNull(dueDatePropertyName);

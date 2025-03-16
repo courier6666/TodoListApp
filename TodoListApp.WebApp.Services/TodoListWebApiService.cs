@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -13,8 +11,9 @@ namespace TodoListApp.WebApp.Services
 {
     public class TodoListWebApiService : ITodoListWebApiService
     {
-        private readonly HttpClient httpClient;
         private const string BaseUrl = "todolists";
+
+        private readonly HttpClient httpClient;
 
         public TodoListWebApiService(IHttpClientFactory clientFactory)
         {
@@ -104,7 +103,7 @@ namespace TodoListApp.WebApp.Services
                 throw new InvalidOperationException("Failed to deserialize a paged collection of todo lists");
             }
 
-            return Result<PagingInfo<TodoList>>.Success(pagedTodoLists.MapTo<TodoListWebApiModel, TodoList>(t => new TodoList()
+            return Result<PagingInfo<TodoList>>.Success(pagedTodoLists.MapTo(t => new TodoList()
             {
                 Id = t.Id,
                 Title = t.Title,
@@ -141,7 +140,9 @@ namespace TodoListApp.WebApp.Services
         {
             var apiModel = new TodoListWebApiModel()
             {
-                Id = model.Id, Title = model.Title, Description = model.Description,
+                Id = model.Id,
+                Title = model.Title,
+                Description = model.Description,
             };
 
             using StringContent jsonContent =

@@ -1,12 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Models.Enums;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
 using InvalidOperationException = System.InvalidOperationException;
@@ -15,10 +11,12 @@ namespace TodoListApp.WebApi.Services;
 public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 {
     private readonly TodoListDbContext dbContext;
+
     public TodoTaskDatabaseService(TodoListDbContext dbContext)
     {
         this.dbContext = dbContext;
     }
+
     public void Add(TodoTask entity)
     {
         if (!this.dbContext.TodoTasksStatuses.Any(s => s.Id == entity.StatusId))
@@ -41,16 +39,16 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
     }
 
-    public async Task<bool> ChangeTaskStatusAsync(long taskId, string status, CancellationToken? token = null)
+    public async Task<ChangeTaskStatusResult> ChangeAssignedTaskStatusAsync(long assigneeId, long taskId, string status, CancellationToken? token = null)
     {
-        var foundTodoTask = await this.dbContext.TodoTasks.FindAsync(taskId, token ?? CancellationToken.None);
+        var foundTodoTask = await this.dbContext.TodoTasks.FirstOrDefaultAsync(t => t.AssigneeId == assigneeId && t.Id == taskId, token ?? CancellationToken.None);
 
         if (foundTodoTask == null)
         {
-            return false;
+            return ChangeTaskStatusResult.TaskNotFound;
         }
 
-        //formating status name
+        // formating status name
         status = status.Trim();
 
         var foundStatus = await this.dbContext.TodoTasksStatuses.
@@ -58,33 +56,80 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         if (foundStatus == null)
         {
-            return false;
+            return ChangeTaskStatusResult.StatusNotFound;
         }
 
         foundTodoTask.StatusId = foundStatus.Id;
 
-        return true;
+        return ChangeTaskStatusResult.Success;
     }
 
-    public async Task<bool> ChangeTaskStatusAsync(long taskId, long statusId, CancellationToken? token = null)
+    public async Task<ChangeTaskStatusResult> ChangeAssignedTaskStatusAsync(long assigneeId, long taskId, long statusId, CancellationToken? token = null)
     {
-        var foundTodoTask = await this.dbContext.TodoTasks.FindAsync(taskId, token ?? CancellationToken.None);
+        var foundTodoTask = await this.dbContext.TodoTasks.
+            FirstOrDefaultAsync(t => t.AssigneeId == assigneeId && t.Id == taskId, token ?? CancellationToken.None);
 
         if (foundTodoTask == null)
         {
-            return false;
+            return ChangeTaskStatusResult.TaskNotFound;
         }
 
         var foundStatus = await this.dbContext.TodoTasksStatuses.FindAsync(statusId, token ?? CancellationToken.None);
 
         if (foundStatus == null)
         {
-            return false;
+            return ChangeTaskStatusResult.StatusNotFound;
         }
 
         foundTodoTask.StatusId = foundStatus.Id;
 
-        return true;
+        return ChangeTaskStatusResult.Success;
+    }
+
+    public async Task<ChangeTaskStatusResult> ChangeTaskStatusAsync(long taskId, string status, CancellationToken? token = null)
+    {
+        var foundTodoTask = await this.dbContext.TodoTasks.FindAsync(taskId, token ?? CancellationToken.None);
+
+        if (foundTodoTask == null)
+        {
+            return ChangeTaskStatusResult.TaskNotFound;
+        }
+
+        // formating status name
+        status = status.Trim();
+
+        var foundStatus = await this.dbContext.TodoTasksStatuses.
+            FirstOrDefaultAsync(s => s.StatusName == status, token ?? CancellationToken.None);
+
+        if (foundStatus == null)
+        {
+            return ChangeTaskStatusResult.StatusNotFound;
+        }
+
+        foundTodoTask.StatusId = foundStatus.Id;
+
+        return ChangeTaskStatusResult.Success;
+    }
+
+    public async Task<ChangeTaskStatusResult> ChangeTaskStatusAsync(long taskId, long statusId, CancellationToken? token = null)
+    {
+        var foundTodoTask = await this.dbContext.TodoTasks.FindAsync(taskId, token ?? CancellationToken.None);
+
+        if (foundTodoTask == null)
+        {
+            return ChangeTaskStatusResult.TaskNotFound;
+        }
+
+        var foundStatus = await this.dbContext.TodoTasksStatuses.FindAsync(statusId, token ?? CancellationToken.None);
+
+        if (foundStatus == null)
+        {
+            return ChangeTaskStatusResult.StatusNotFound;
+        }
+
+        foundTodoTask.StatusId = foundStatus.Id;
+
+        return ChangeTaskStatusResult.Success;
     }
 
     public bool DeleteById(long id)
@@ -109,15 +154,16 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
     public async Task<PagingInfo<TodoTask>> GetAllAssignedTasksPaginatedAsync(long assigneeId, int page, int pageLength, CancellationToken? token = null)
     {
-        var items = this.dbContext.TodoTasks.AsNoTracking()
+        var query = this.dbContext.TodoTasks.AsNoTracking()
             .Include(t => t.Status)
             .Where(t => t.AssigneeId == assigneeId);
-        var totalCount = items.Count();
-        var pagedItems = await items.Skip((page - 1) * pageLength)
+
+        var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+
+        var pagedItems = await query.Skip((page - 1) * pageLength)
             .Take(pageLength)
             .Select(t => t.MapToTodoTask())
             .ToListAsync(token ?? CancellationToken.None);
-
 
         return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
     }
@@ -165,10 +211,12 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             return null;
         }
 
-        var items = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status)
+        var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status)
             .Where(t => t.TodoListId == todoListId);
-        var totalCount = items.Count();
-        var pagedItems = await items.Skip((page - 1) * pageLength).Take(pageLength)
+
+        var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+
+        var pagedItems = await query.Skip((page - 1) * pageLength).Take(pageLength)
             .Select(t => t.MapToTodoTask())
             .ToListAsync(token ?? CancellationToken.None);
 
@@ -180,9 +228,9 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
-        var items = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status);
-        var totalCount = items.Count();
-        var pagedItems = await items.Skip((page - 1) * pageLength)
+        var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status);
+        var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+        var pagedItems = await query.Skip((page - 1) * pageLength)
             .Take(pageLength).Select(t => t.MapToTodoTask())
             .ToListAsync(token ?? CancellationToken.None);
 

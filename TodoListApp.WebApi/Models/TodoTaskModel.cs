@@ -34,4 +34,6 @@ public class TodoTaskModel
     public long TodoListId { get; set; }
 
     public TodoListModel TodoList { get; set; } = default!;
+
+    public bool IsOverDue { get; set; }
 }

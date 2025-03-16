@@ -1,9 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
-using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Paging;
-using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
 
 namespace TodoListApp.WebApi.Services
@@ -60,9 +59,11 @@ namespace TodoListApp.WebApi.Services
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
-            var items = this.dbContext.TodoLists.AsNoTracking();
-            var totalCount =  items.Count();
-            var pagedItems = await items.Skip((page - 1) * pageLength).Take(pageLength)
+            var query = this.dbContext.TodoLists.AsNoTracking();
+
+            var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+
+            var pagedItems = await query.Skip((page - 1) * pageLength).Take(pageLength)
                 .Select(t => t.MapToTodoList()).ToListAsync(token ?? CancellationToken.None);
 
             return new PagingInfo<TodoList>(pagedItems, totalCount, page, pageLength);

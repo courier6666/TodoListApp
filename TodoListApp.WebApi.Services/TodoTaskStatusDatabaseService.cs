@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.DatabaseAccess.Entities;
@@ -13,12 +8,14 @@ namespace TodoListApp.WebApi.Services;
 public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
 {
     private readonly TodoListDbContext dbContext;
+
     public TodoTaskStatusDatabaseService(TodoListDbContext dbContext)
     {
         ArgumentNullException.ThrowIfNull(dbContext);
 
         this.dbContext = dbContext;
     }
+
     public void Add(TodoTaskStatus entity)
     {
         var newStatus = new TodoTaskStatusEntity()

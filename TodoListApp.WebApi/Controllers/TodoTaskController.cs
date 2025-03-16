@@ -1,12 +1,13 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
 using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Models.Enums;
 using TodoListApp.WebApi.Services.Interfaces;
 
 namespace TodoListApp.WebApi.Controllers;
+
 [Route("api/todotask")]
 [ApiController]
 public class TodoTaskController : ControllerBase
@@ -29,7 +30,8 @@ public class TodoTaskController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
         }
 
         try
@@ -44,14 +46,14 @@ public class TodoTaskController : ControllerBase
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.
-                FromResult(this.StatusCode(StatusCodes.Status400BadRequest, $"Status not found by id '{todoList.StatusId}'!"));
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
+                $"Status not found by id '{todoList.StatusId}'!"));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.
-                FromResult(this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo list!"));
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
+                "An error occured while adding a new todo list!"));
         }
     }
 
@@ -63,7 +65,8 @@ public class TodoTaskController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
         }
 
         try
@@ -82,8 +85,8 @@ public class TodoTaskController : ControllerBase
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.
-                FromResult(this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while deleting a todo list!"));
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
+                "An error occured while deleting a todo list!"));
         }
     }
 
@@ -95,7 +98,8 @@ public class TodoTaskController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
         }
 
         try
@@ -118,8 +122,8 @@ public class TodoTaskController : ControllerBase
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.
-                FromResult(this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while updating a todo task!"));
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
+                "An error occured while updating a todo task!"));
         }
     }
 
@@ -131,7 +135,8 @@ public class TodoTaskController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
         }
 
         var foundTodoTask = await this.todoTaskDatabaseService.GetByIdAsync(id);
@@ -153,40 +158,75 @@ public class TodoTaskController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
         }
 
-        var result = await this.todoTaskDatabaseService.ChangeTaskStatusAsync(id, statusId);
-
-        if (!result)
+        try
         {
-            return this.NotFound($"Todo task by id '{id}' could not be found or status of task by id '{statusId}' could not be found!");
-        }
+            var result = await this.todoTaskDatabaseService.ChangeTaskStatusAsync(id, statusId);
 
-        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-        return this.NoContent();
+            if (result == ChangeTaskStatusResult.TaskNotFound)
+            {
+                return this.NotFound($"Todo task by id '{id}' could not be found!");
+            }
+
+            if (result == ChangeTaskStatusResult.StatusNotFound)
+            {
+                return this.NotFound($"Todo task status '{id}' could not be found!");
+            }
+
+            await this.todoTaskDatabaseService.SaveAsync();
+
+            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+            return this.NoContent();
+        }
+        catch (DbUpdateException ex)
+        {
+            this.logger.LogError(ex.Message);
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
+                $"An error occured while changing task '{id}' status id to '{statusId}'!"));
+        }
     }
 
     [HttpPatch("{id:long}/status")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ChangeTaskStatusById(long id, [FromBody]TodoTaskStatusModel todoTaskStatusModel)
+    public async Task<IActionResult> ChangeTaskStatusById(long id, [FromBody] TodoTaskStatusModel todoTaskStatusModel)
     {
+
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
         }
 
-        var result = await this.todoTaskDatabaseService.ChangeTaskStatusAsync(id, todoTaskStatusModel.Status);
-
-        if (!result)
+        try
         {
-            return this.NotFound($"Todo task by id '{id}' could not be found or status of task by name '{todoTaskStatusModel.Status}' could not be found!");
-        }
+            var result = await this.todoTaskDatabaseService.ChangeTaskStatusAsync(id, todoTaskStatusModel.Status);
 
-        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-        return this.NoContent();
+            if (result == ChangeTaskStatusResult.TaskNotFound)
+            {
+                return this.NotFound($"Todo task by id '{id}' could not be found!");
+            }
+
+            if (result == ChangeTaskStatusResult.StatusNotFound)
+            {
+                return this.NotFound($"Todo task status '{id}' could not be found!");
+            }
+
+            await this.todoTaskDatabaseService.SaveAsync();
+
+            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+            return this.NoContent();
+        }
+        catch (DbUpdateException ex)
+        {
+            this.logger.LogError(ex.Message);
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
+                $"An error occured while changing task '{id}' status to '{todoTaskStatusModel.Status}'!"));
+        }
     }
 
     [HttpGet]
@@ -211,7 +251,8 @@ public class TodoTaskController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
         }
 
         try
@@ -238,6 +279,88 @@ public class TodoTaskController : ControllerBase
             this.logger.LogError(ex.Message);
             return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
                 "Provided invalid page details!"));
+        }
+    }
+
+    [HttpPatch("assigned/{assigneeId:long}/{taskId:long}/status")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ChangeAssignedTaskStatus(long assigneeId, long taskId,
+        [FromBody] TodoTaskStatusModel todoTaskStatusModel)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
+        }
+
+        try
+        {
+            var result =
+                await this.todoTaskDatabaseService.ChangeAssignedTaskStatusAsync(assigneeId, taskId,
+                    todoTaskStatusModel.Status);
+
+            if (result == ChangeTaskStatusResult.TaskNotFound)
+            {
+                return this.NotFound($"Todo task by id '{taskId}' of assignee by id'{assigneeId}' could not be found!");
+            }
+
+            if (result == ChangeTaskStatusResult.StatusNotFound)
+            {
+                return this.NotFound($"Todo task status by name '{todoTaskStatusModel.Status}' could not be found!");
+            }
+
+            await this.todoTaskDatabaseService.SaveAsync();
+
+            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+            return this.NoContent();
+        }
+        catch (DbUpdateException ex)
+        {
+            this.logger.LogError(ex.Message);
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
+                $"An error occured while changing assignee's '{assigneeId}' task '{taskId}' status to '{todoTaskStatusModel.Status}'!"));
+        }
+    }
+
+    [HttpPatch("assigned/{assigneeId:long}/{taskId:long}/status/{statusId:long}")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ChangeAssignedTaskStatus(long assigneeId, long taskId, long statusId)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
+        }
+
+        try
+        {
+            var result =
+                await this.todoTaskDatabaseService.ChangeAssignedTaskStatusAsync(assigneeId, taskId, statusId);
+
+            if (result == ChangeTaskStatusResult.TaskNotFound)
+            {
+                return this.NotFound($"Todo task by id '{taskId}' of assignee by id'{assigneeId}' could not be found!");
+            }
+
+            if (result == ChangeTaskStatusResult.StatusNotFound)
+            {
+                return this.NotFound($"Todo task status by id '{statusId}' could not be found!");
+            }
+
+            await this.todoTaskDatabaseService.SaveAsync();
+
+            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+            return this.NoContent();
+        }
+        catch (DbUpdateException ex)
+        {
+            this.logger.LogError(ex.Message);
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
+                $"An error occured while changing assignee's '{assigneeId}' task '{taskId}' status id to '{statusId}'!"));
         }
     }
 }

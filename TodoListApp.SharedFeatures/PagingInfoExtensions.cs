@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using TodoListApp.SharedFeatures.Paging;
 
 namespace TodoListApp.SharedFeatures
@@ -13,8 +8,10 @@ namespace TodoListApp.SharedFeatures
             where TModelFrom : class
             where TModelTo : class
         {
-            return new PagingInfo<TModelTo>(pagingInfo.Items.Select(selector), pagingInfo.TotalCount, pagingInfo.Page,
-                pagingInfo.PageLength);
+            ArgumentNullException.ThrowIfNull(pagingInfo);
+            ArgumentNullException.ThrowIfNull(selector);
+
+            return new PagingInfo<TModelTo>(pagingInfo.Items.Select(selector), pagingInfo.TotalCount, pagingInfo.Page, pagingInfo.PageLength);
         }
     }
 }
