@@ -1,11 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.Paging;
+using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.Models;
-using TodoListApp.WebApi.Models.Enums;
 
 namespace TodoListApp.WebApi.Services.Interfaces;
 public interface ITodoTaskDatabaseService : ICrudDatabaseService<TodoTask>, IPaginatedDatabaseService<TodoTask>
@@ -27,5 +23,6 @@ public interface ITodoTaskDatabaseService : ICrudDatabaseService<TodoTask>, IPag
     Task<PagingInfo<TodoTask>> GetAllAssignedTasksPaginatedAsync(long assigneeId, int page, int pageLength, CancellationToken? token = null);
 
     Task<PagingInfo<TodoTask>> GetAllFilteredAssignedTasksPaginatedAsync(long assigneeId, TodoTaskFilter? todoTaskFilter, int page, int pageLength, CancellationToken? token = null);
+
     Task<IEnumerable<TodoTask>> GetAllFilteredAssignedTasksAsync(long assigneeId, TodoTaskFilter? todoTaskFilter, CancellationToken? token = null);
 }

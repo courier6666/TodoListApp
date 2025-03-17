@@ -1,16 +1,22 @@
+using System.Text.Json.Serialization;
+using System.Text.Json;
 using TodoListApp.WebApp.Services;
 using TodoListApp.WebApp.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 builder.Services.AddHttpClient("TodoListAppWebApi", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration.GetValue<string>("WebApiHostUrl"));
 });
 builder.Services.AddScoped<ITodoListWebApiService, TodoListWebApiService>();
-
 
 var app = builder.Build();
 

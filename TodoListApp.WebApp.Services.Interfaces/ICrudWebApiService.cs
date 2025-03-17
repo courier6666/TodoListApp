@@ -1,4 +1,3 @@
-using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApp.Models;
 
 namespace TodoListApp.WebApp.Services.Interfaces;
@@ -15,6 +14,4 @@ public interface ICrudWebApiService<TModel>
     Task<Result<TModel>> GetByIdAsync(long id);
 
     Task<Result<IEnumerable<TModel>>> GetAsync();
-
-    Task<Result<PagingInfo<TModel>>> GetAtPage(int page, int pageLength);
 }

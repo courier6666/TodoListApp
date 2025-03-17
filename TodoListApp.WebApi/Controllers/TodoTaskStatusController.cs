@@ -3,7 +3,7 @@ using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 
 namespace TodoListApp.WebApi.Controllers;
-[Route("api/todotaskstatus")]
+[Route("api/todotaskstatuses")]
 [ApiController]
 public class TodoTaskStatusController : ControllerBase
 {
@@ -20,7 +20,7 @@ public class TodoTaskStatusController : ControllerBase
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll()
+    public async Task<ActionResult<IEnumerable<TodoTaskStatusModel>>> GetAll()
     {
         if (!this.ModelState.IsValid)
         {

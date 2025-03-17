@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Validation.Attributes;
 
 namespace TodoListApp.WebApi.Models;
@@ -26,14 +25,14 @@ public class TodoTaskModel
     [Required]
     public long StatusId { get; set; }
 
-    public TodoTaskStatusModel Status { get; set; }
+    public TodoTaskStatusModel? Status { get; set; }
 
     public long? AssigneeId { get; set; }
 
     [Required]
     public long TodoListId { get; set; }
 
-    public TodoListModel TodoList { get; set; } = default!;
+    public TodoListModel? TodoList { get; set; } = default!;
 
     public bool IsOverDue { get; set; }
 }

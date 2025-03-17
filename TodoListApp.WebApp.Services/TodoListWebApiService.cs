@@ -6,6 +6,7 @@ using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Models.Api;
 using TodoListApp.WebApp.Services.Interfaces;
+using TodoListApp.WebApp.Services.MappingExtensions;
 
 namespace TodoListApp.WebApp.Services
 {
@@ -22,12 +23,7 @@ namespace TodoListApp.WebApp.Services
 
         public async Task<Result> AddAsync(TodoList model)
         {
-            var apiModel = new TodoListWebApiModel()
-            {
-                Id = model.Id,
-                Title = model.Title,
-                Description = model.Description,
-            };
+            var apiModel = model.MapToTodoListWebApiModel();
 
             using StringContent jsonContent =
                 new StringContent(
@@ -75,15 +71,12 @@ namespace TodoListApp.WebApp.Services
                 throw new InvalidOperationException("Failed to deserialize a collection of todo lists");
             }
 
-            return Result<IEnumerable<TodoList>>.Success(todoListWebApiModels.Select(t => new TodoList()
-            {
-                Id = t.Id,
-                Title = t.Title,
-                Description = t.Description,
-            }), (int)response.StatusCode);
+            return Result<IEnumerable<TodoList>>.Success(
+                todoListWebApiModels.Select(t => t.MapToTodoList()),
+                (int)response.StatusCode);
         }
 
-        public async Task<Result<PagingInfo<TodoList>>> GetAtPage(int page, int pageLength)
+        public async Task<Result<PagingInfo<TodoList>>> GetAtPageAsync(int page, int pageLength)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
@@ -103,12 +96,9 @@ namespace TodoListApp.WebApp.Services
                 throw new InvalidOperationException("Failed to deserialize a paged collection of todo lists");
             }
 
-            return Result<PagingInfo<TodoList>>.Success(pagedTodoLists.MapTo(t => new TodoList()
-            {
-                Id = t.Id,
-                Title = t.Title,
-                Description = t.Description,
-            }), (int)response.StatusCode);
+            return Result<PagingInfo<TodoList>>.Success(
+                pagedTodoLists.MapTo(t => t.MapToTodoList()),
+                (int)response.StatusCode);
         }
 
         public async Task<Result<TodoList>> GetByIdAsync(long id)
@@ -128,22 +118,61 @@ namespace TodoListApp.WebApp.Services
                 throw new InvalidOperationException("Failed to deserialize a todo list!");
             }
 
-            return Result<TodoList>.Success(new TodoList()
+            return Result<TodoList>.Success(todoListWebApiModel.MapToTodoList(), (int)response.StatusCode);
+        }
+
+        public async Task<Result<PagingInfo<TodoTask>>> GetPaginatedTodoTasksOfTodoListByIdAsync(long todoListId, int page, int pageLength)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+            using HttpResponseMessage response =
+                await this.httpClient.GetAsync($"{BaseUrl}/{todoListId}/todotasks?page={page}&pageLength={pageLength}");
+
+            if (!response.IsSuccessStatusCode)
             {
-                Id = todoListWebApiModel.Id,
-                Title = todoListWebApiModel.Title,
-                Description = todoListWebApiModel.Description,
-            }, (int)response.StatusCode);
+                return Result<PagingInfo<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+            }
+
+            var pagedTodoTaskWebApiModels = await response.Content.
+                ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>();
+
+            if (pagedTodoTaskWebApiModels is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a collection of todo task of a list!");
+            }
+
+            return Result<PagingInfo<TodoTask>>.Success(
+                pagedTodoTaskWebApiModels.MapTo(t => t.MapToTodoTask()),
+                (int)response.StatusCode);
+        }
+
+        public async Task<Result<IEnumerable<TodoTask>>> GetTodoTasksOfTodoListByIdAsync(long todoListId)
+        {
+            using HttpResponseMessage response =
+                await this.httpClient.GetAsync($"{BaseUrl}/{todoListId}/todotasks");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return Result<IEnumerable<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+            }
+
+            var todoTaskWebApiModels = await response.Content.
+                ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>();
+
+            if (todoTaskWebApiModels is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a collection of todo task of todo list!");
+            }
+
+            return Result<IEnumerable<TodoTask>>.Success(
+                todoTaskWebApiModels.Select(t => t.MapToTodoTask()),
+                (int)response.StatusCode);
         }
 
         public async Task<Result> UpdateAsync(TodoList model)
         {
-            var apiModel = new TodoListWebApiModel()
-            {
-                Id = model.Id,
-                Title = model.Title,
-                Description = model.Description,
-            };
+            var apiModel = model.MapToTodoListWebApiModel();
 
             using StringContent jsonContent =
                 new StringContent(

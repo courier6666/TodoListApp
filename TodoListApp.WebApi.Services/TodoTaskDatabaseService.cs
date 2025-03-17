@@ -2,9 +2,10 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.DatabaseAccess.Entities;
+using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.Paging;
+using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.Models;
-using TodoListApp.WebApi.Models.Enums;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
 using InvalidOperationException = System.InvalidOperationException;
@@ -240,7 +241,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             AsNoTracking().
             Where(t => t.AssigneeId == assigneeId);
 
-        if (todoTaskFilter == null)
+        if (todoTaskFilter != null)
         {
 
             var filterExpression = BuildTodoTaskFilterExpression(todoTaskFilter);
@@ -384,7 +385,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             AsNoTracking().
             Where(t => t.AssigneeId == assigneeId);
 
-        if (todoTaskFilter == null)
+        if (todoTaskFilter != null)
         {
             var filterExpression = BuildTodoTaskFilterExpression(todoTaskFilter);
 

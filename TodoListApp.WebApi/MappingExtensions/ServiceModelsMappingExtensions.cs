@@ -6,6 +6,8 @@ public static class ServiceModelsMappingExtensions
 {
     public static TodoListModel MapToTodoListModel(this TodoList todoList)
     {
+        ArgumentNullException.ThrowIfNull(todoList);
+
         return new TodoListModel()
         {
             Id = todoList.Id,
@@ -17,6 +19,8 @@ public static class ServiceModelsMappingExtensions
 
     public static TodoTaskModel MapToTodoTaskModel(this TodoTask todoTask)
     {
+        ArgumentNullException.ThrowIfNull(todoTask);
+
         return new TodoTaskModel()
         {
             Id = todoTask.Id,
@@ -32,6 +36,8 @@ public static class ServiceModelsMappingExtensions
 
     public static TodoTask MapToTodoTask(this TodoTaskModel todoTaskModel)
     {
+        ArgumentNullException.ThrowIfNull(todoTaskModel);
+
         return new TodoTask()
         {
             Id = todoTaskModel.Id ?? 0,
@@ -47,6 +53,8 @@ public static class ServiceModelsMappingExtensions
 
     public static TodoList MapToTodoTask(this TodoListModel todoListModel)
     {
+        ArgumentNullException.ThrowIfNull(todoListModel);
+
         return new TodoList()
         {
             Id = todoListModel.Id ?? 0,

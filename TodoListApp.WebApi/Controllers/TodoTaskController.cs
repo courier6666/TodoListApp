@@ -1,14 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
+using TodoListApp.SharedFeatures.Enums;
+using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
-using TodoListApp.WebApi.Models.Enums;
 using TodoListApp.WebApi.Services.Interfaces;
 
 namespace TodoListApp.WebApi.Controllers;
 
-[Route("api/todotask")]
+[Route("api/todotasks")]
 [ApiController]
 public class TodoTaskController : ControllerBase
 {
@@ -131,7 +132,7 @@ public class TodoTaskController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetById(int id)
+    public async Task<ActionResult<TodoTaskModel>> GetById(int id)
     {
         if (!this.ModelState.IsValid)
         {
@@ -367,7 +368,7 @@ public class TodoTaskController : ControllerBase
     [HttpGet("assigned/{assigneeId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetMultipleAssignedTasksWithFilter(long assigneeId, [FromBody] TodoTaskFilter? todoTaskFilter, [FromQuery] int? page, [FromQuery] int? pageLength)
+    public async Task<IActionResult> GetMultipleAssignedTasksWithFilter(long assigneeId, [FromQuery, Bind(Prefix = "")] TodoTaskFilter? todoTaskFilter, [FromQuery] int? page, [FromQuery] int? pageLength)
     {
         if (page == null ^ pageLength == null)
         {

@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.WebApi.Models;
 
@@ -54,7 +49,7 @@ public static class EntityModelMappingExtension
         };
     }
 
-    public static void MapToExistingTodoTaskEntity(this TodoTask todoTask, TodoTaskEntity entity,  bool ignoreStatusProperty = true)
+    public static void MapToExistingTodoTaskEntity(this TodoTask todoTask, TodoTaskEntity entity, bool ignoreStatusProperty = true)
     {
         entity.Id = todoTask.Id;
         entity.AssigneeId = todoTask.AssigneeId;

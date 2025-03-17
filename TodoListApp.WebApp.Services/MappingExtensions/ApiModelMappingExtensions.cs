@@ -1,0 +1,76 @@
+using TodoListApp.WebApp.Models;
+using TodoListApp.WebApp.Models.Api;
+
+namespace TodoListApp.WebApp.Services.MappingExtensions;
+public static class ApiModelMappingExtensions
+{
+    public static TodoList MapToTodoList(this TodoListWebApiModel todoListWebApiModel)
+    {
+        ArgumentNullException.ThrowIfNull(todoListWebApiModel);
+
+        return new TodoList()
+        {
+            Id = todoListWebApiModel.Id ?? 0,
+            Title = todoListWebApiModel.Title,
+            Description = todoListWebApiModel.Description,
+            Tasks = todoListWebApiModel?.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoListWebApiModel MapToTodoListWebApiModel(this TodoList todoList)
+    {
+        ArgumentNullException.ThrowIfNull(todoList);
+
+        return new TodoListWebApiModel()
+        {
+            Id = todoList.Id,
+            Title = todoList.Title,
+            Description = todoList.Description,
+            Tasks = todoList?.Tasks.Select(t => t.MapToTodoTaskWebApiModel()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTask MapToTodoTask(this TodoTaskWebApiModel todoTaskWebApiModel)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskWebApiModel);
+
+        return new TodoTask()
+        {
+            Id = todoTaskWebApiModel.Id ?? 0,
+            Title = todoTaskWebApiModel.Title,
+            Description = todoTaskWebApiModel.Description,
+            AssigneeId = todoTaskWebApiModel.AssigneeId,
+            CreatedDate = todoTaskWebApiModel.CreatedDate,
+            TaskDueDate = todoTaskWebApiModel.TaskDueDate,
+            StatusId = todoTaskWebApiModel.StatusId,
+            Status = (todoTaskWebApiModel == null || todoTaskWebApiModel.Status == null) ? null! : new TodoTaskStatus()
+            {
+                Id = todoTaskWebApiModel.Id ?? 0,
+                Status = todoTaskWebApiModel.Status.Status,
+            },
+            TodoListId = todoTaskWebApiModel.TodoListId,
+        };
+    }
+
+    public static TodoTaskWebApiModel MapToTodoTaskWebApiModel(this TodoTask todoTask)
+    {
+        ArgumentNullException.ThrowIfNull(todoTask);
+
+        return new TodoTaskWebApiModel()
+        {
+            Id = todoTask.Id,
+            Title = todoTask.Title,
+            Description = todoTask.Description,
+            AssigneeId = todoTask.AssigneeId,
+            CreatedDate = todoTask.CreatedDate,
+            TaskDueDate = todoTask.TaskDueDate,
+            StatusId = todoTask.StatusId,
+            Status = (todoTask == null) ? null! : new TodoTaskStatusWebApiModel()
+            {
+                Id = todoTask.Id,
+                Status = todoTask.Status.Status,
+            },
+            TodoListId = todoTask.TodoListId,
+        };
+    }
+}

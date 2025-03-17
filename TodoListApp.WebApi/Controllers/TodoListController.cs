@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
@@ -38,7 +37,9 @@ public class TodoListController : ControllerBase
         {
             await this.todoListService.AddAsync(new TodoList()
             {
-                Id = todoList.Id ?? 0, Title = todoList.Title, Description = todoList.Description,
+                Id = todoList.Id ?? 0,
+                Title = todoList.Title,
+                Description = todoList.Description,
             });
 
             await this.todoListService.SaveAsync();
@@ -80,7 +81,7 @@ public class TodoListController : ControllerBase
 
             return await Task.FromResult(this.NotFound());
         }
-        catch(DbUpdateException ex)
+        catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
             return await Task.
@@ -92,7 +93,7 @@ public class TodoListController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> Update(int id, [FromBody]TodoListModel todolist)
+    public async Task<IActionResult> Update(int id, [FromBody] TodoListModel todolist)
     {
         if (!this.ModelState.IsValid)
         {
@@ -182,7 +183,7 @@ public class TodoListController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetById(int id)
+    public async Task<ActionResult<TodoListModel>> GetById(int id)
     {
         if (!this.ModelState.IsValid)
         {
@@ -204,7 +205,7 @@ public class TodoListController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetWithTasksById(int id)
+    public async Task<ActionResult<TodoListModel>> GetWithTasksById(int id)
     {
         if (!this.ModelState.IsValid)
         {

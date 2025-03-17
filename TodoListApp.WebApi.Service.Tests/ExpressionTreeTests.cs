@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using TodoListApp.DatabaseAccess.Entities;
-using TodoListApp.WebApi.Models;
+using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.Services;
 
 namespace TodoListApp.WebApi.Service.Tests;

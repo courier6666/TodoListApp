@@ -1,0 +1,321 @@
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using TodoListApp.SharedFeatures;
+using TodoListApp.SharedFeatures.Enums;
+using TodoListApp.SharedFeatures.Paging;
+using TodoListApp.SharedFeatures.QueryFilters;
+using TodoListApp.WebApp.Models;
+using TodoListApp.WebApp.Models.Api;
+using TodoListApp.WebApp.Services.Interfaces;
+using TodoListApp.WebApp.Services.MappingExtensions;
+
+namespace TodoListApp.WebApp.Services;
+public class TodoTaskWebApiService : ITodoTaskWebApiService
+{
+    private const string BaseUrl = "todotasks";
+
+    private readonly HttpClient httpClient;
+
+
+
+    public TodoTaskWebApiService(IHttpClientFactory httpClientFactory)
+    {
+        ArgumentNullException.ThrowIfNull(httpClientFactory);
+
+        this.httpClient = httpClientFactory.CreateClient("TodoListAppWebApi");
+    }
+
+    public async Task<Result> AddAsync(TodoTask model)
+    {
+        var apiModel = model.MapToTodoTaskWebApiModel();
+
+        using StringContent jsonContent =
+            new StringContent(
+                JsonSerializer.Serialize(apiModel),
+                Encoding.UTF8,
+                "application/json");
+
+        using HttpResponseMessage response = await this.httpClient.PostAsync($"{BaseUrl}", jsonContent);
+
+        if (response.IsSuccessStatusCode)
+        {
+            return Result.Success((int)response.StatusCode);
+        }
+
+        return Result.Failure((int)response.StatusCode, response.ToString());
+    }
+
+    public async Task<Result> ChangeAssignedTaskStatusWithStatusIdAsync(long assigneeId, long taskId, long statusId)
+    {
+        using StringContent content = new StringContent(string.Empty);
+
+        using HttpResponseMessage response =
+            await this.httpClient.PatchAsync(
+                $"{BaseUrl}/assigned/{assigneeId}/{taskId}/status/{statusId}",
+                content);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        return Result.Success((int)response.StatusCode);
+    }
+
+    public async Task<Result> ChangeAssignedTaskStatusWithStatusNameAsync(long assigneeId, long taskId, string statusName)
+    {
+        using StringContent jsonContent =
+            new StringContent(
+                JsonSerializer.Serialize(new TodoTaskStatusWebApiModel() { Status = statusName }),
+                Encoding.UTF8,
+                "application/json");
+
+        using HttpResponseMessage response =
+            await this.httpClient.PatchAsync(
+                $"{BaseUrl}/assigned/{assigneeId}/{taskId}/status",
+                jsonContent);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        return Result.Success((int)response.StatusCode);
+    }
+
+    public async Task<Result> ChangeTaskStatusWithStatusIdAsync(long taskId, long statusId)
+    {
+        using StringContent jsonContent =
+            new StringContent(string.Empty);
+
+        using HttpResponseMessage response =
+            await this.httpClient.PatchAsync(
+                $"{BaseUrl}/{taskId}/status/{statusId}",
+                jsonContent);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        return Result.Success((int)response.StatusCode);
+    }
+
+    public async Task<Result> ChangeTaskStatusWithStatusNameAsync(long taskId, string statusName)
+    {
+        using StringContent jsonContent =
+        new StringContent(
+            JsonSerializer.Serialize(new TodoTaskStatusWebApiModel() { Status = statusName }),
+            Encoding.UTF8,
+            "application/json");
+
+        using HttpResponseMessage response =
+            await this.httpClient.PatchAsync(
+                $"{BaseUrl}/{taskId}/status",
+                jsonContent);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        return Result.Success((int)response.StatusCode);
+    }
+
+    public async Task<Result> DeleteAsync(long id)
+    {
+        using HttpResponseMessage response = await this.httpClient.DeleteAsync($"{BaseUrl}/{id}");
+
+        if (response.IsSuccessStatusCode)
+        {
+            return Result.Success((int)response.StatusCode);
+        }
+
+        return Result.Failure((int)response.StatusCode, response.ToString());
+    }
+
+    public async Task<Result<IEnumerable<TodoTask>>> GetAllFilteredAssignedTasksAsync(long assigneedId, TodoTaskFilter? todoTaskFilter)
+    {
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{BaseUrl}/assigned/{assigneedId}{GetQueryStringFromTodoTaskFilter(todoTaskFilter)}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<IEnumerable<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>();
+
+        if (todoTaskWebApiModels is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task collection!");
+        }
+
+        return Result<IEnumerable<TodoTask>>.
+            Success(todoTaskWebApiModels.Select(t => t.MapToTodoTask()), (int)response.StatusCode);
+    }
+
+    public async Task<Result<PagingInfo<TodoTask>>> GetAllFilteredAssignedTasksPaginatedAsync(long assigneedId, TodoTaskFilter? todoTaskFilter, int page, int pageLength)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{BaseUrl}/assigned/{assigneedId}{GetQueryStringFromTodoTaskFilter(todoTaskFilter)}&page={page}&pageLength={pageLength}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<PagingInfo<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>();
+
+        if (pagedTodoTaskWebApiModels is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task collection!");
+        }
+
+        return Result<PagingInfo<TodoTask>>.
+            Success(pagedTodoTaskWebApiModels.MapTo(t => t.MapToTodoTask()), (int)response.StatusCode);
+    }
+
+    public async Task<Result<IEnumerable<TodoTask>>> GetAsync()
+    {
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{BaseUrl}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<IEnumerable<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>();
+
+        if (todoTaskWebApiModels is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task collection!");
+        }
+
+        return Result<IEnumerable<TodoTask>>.
+            Success(todoTaskWebApiModels.Select(t => t.MapToTodoTask()).ToList(), (int)response.StatusCode);
+    }
+
+    public async Task<Result<PagingInfo<TodoTask>>> GetAtPageAsync(int page, int pageLength)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{BaseUrl}?page={page}&pageLength={pageLength}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<PagingInfo<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>();
+
+        if (pagedTodoTaskWebApiModels is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task collection!");
+        }
+
+        return Result<PagingInfo<TodoTask>>.
+            Success(pagedTodoTaskWebApiModels.MapTo(t => t.MapToTodoTask()), (int)response.StatusCode);
+    }
+
+    public async Task<Result<TodoTask>> GetByIdAsync(long id)
+    {
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{BaseUrl}/{id}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<TodoTask>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var todoTaskWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskWebApiModel>();
+
+        if (todoTaskWebApiModel is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task!");
+        }
+
+        return Result<TodoTask>.Success(todoTaskWebApiModel.MapToTodoTask(), (int)response.StatusCode);
+    }
+
+    public async Task<Result> UpdateAsync(TodoTask model)
+    {
+        var apiModel = model.MapToTodoTaskWebApiModel();
+
+        using StringContent jsonContent =
+            new StringContent(
+                JsonSerializer.Serialize(apiModel),
+                Encoding.UTF8,
+                "application/json");
+
+        using HttpResponseMessage response = await this.httpClient.PutAsync($"{BaseUrl}/{apiModel.Id}", jsonContent);
+
+        if (response.IsSuccessStatusCode)
+        {
+            return Result.Success((int)response.StatusCode);
+        }
+
+        return Result.Failure((int)response.StatusCode, response.ToString());
+    }
+
+    private static string GetQueryStringFromTodoTaskFilter(TodoTaskFilter? todoTaskFilter, bool includePrefix = true)
+    {
+        if (todoTaskFilter == null)
+        {
+            return string.Empty;
+        }
+
+        List<string> queryParams = new List<string>();
+
+        if (todoTaskFilter.MaxDueDate != null)
+        {
+            queryParams.Add($"{nameof(TodoTaskFilter.MaxDueDate)}={todoTaskFilter.MaxDueDate}");
+        }
+
+        if (todoTaskFilter.MinDueDate != null)
+        {
+            queryParams.Add($"{nameof(TodoTaskFilter.MinDueDate)}={todoTaskFilter.MinDueDate}");
+        }
+
+        if (todoTaskFilter.MaxCreateDate != null)
+        {
+            queryParams.Add($"{nameof(TodoTaskFilter.MaxCreateDate)}={todoTaskFilter.MaxCreateDate}");
+        }
+
+        if (todoTaskFilter.MinCreateDate != null)
+        {
+            queryParams.Add($"{nameof(TodoTaskFilter.MinCreateDate)}={todoTaskFilter.MinCreateDate}");
+        }
+
+        if (todoTaskFilter.Status != null)
+        {
+            queryParams.Add($"{nameof(TodoTaskFilter.Status)}={todoTaskFilter.Status}");
+        }
+
+        if (todoTaskFilter.SortDirection != null)
+        {
+            string enumString = Enum.GetName(typeof(SortDirection), todoTaskFilter.SortDirection) ?? string.Empty;
+            queryParams.Add($"{nameof(TodoTaskFilter.SortDirection)}={enumString}");
+        }
+
+        if (todoTaskFilter.OrderBy != null)
+        {
+            string enumString = Enum.GetName(typeof(TodoTaskFilterOrderBy), todoTaskFilter.OrderBy) ?? string.Empty;
+            queryParams.Add($"{nameof(TodoTaskFilter.OrderBy)}={enumString}");
+        }
+
+        if (queryParams.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        return includePrefix ? "?" : string.Empty + string.Join("&", queryParams);
+    }
+}

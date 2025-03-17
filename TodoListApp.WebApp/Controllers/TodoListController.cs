@@ -18,7 +18,7 @@ public class TodoListController : Controller
 
     public async Task<IActionResult> Index([FromQuery] int page = 1)
     {
-        var result = await this.todoListWebApiService.GetAtPage(page, this.pageSize);
+        var result = await this.todoListWebApiService.GetAtPageAsync(page, this.pageSize);
 
         if (result.Failed)
         {
