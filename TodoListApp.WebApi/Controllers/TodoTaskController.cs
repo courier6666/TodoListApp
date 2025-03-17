@@ -363,4 +363,57 @@ public class TodoTaskController : ControllerBase
                 $"An error occured while changing assignee's '{assigneeId}' task '{taskId}' status id to '{statusId}'!"));
         }
     }
+
+    [HttpGet("assigned/{assigneeId:long}")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMultipleAssignedTasksWithFilter(long assigneeId, [FromBody] TodoTaskFilter? todoTaskFilter, [FromQuery] int? page, [FromQuery] int? pageLength)
+    {
+        if (page == null ^ pageLength == null)
+        {
+            this.ModelState.AddModelError("Not full page details.", "Page details must be full or empty!");
+        }
+
+        if (page <= 0)
+        {
+            this.ModelState.AddModelError("Page number incorrect.", "Page number is less than or equal zero!");
+        }
+
+        if (pageLength <= 0)
+        {
+            this.ModelState.AddModelError("Page length incorrect.", "Page length is less than or equal zero!");
+        }
+
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
+        }
+
+        try
+        {
+            if (page != null && pageLength != null)
+            {
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+
+                var pagedTodoTasks = await this.todoTaskDatabaseService.GetAllFilteredAssignedTasksPaginatedAsync(assigneeId, todoTaskFilter, page.Value, pageLength.Value);
+
+                return this.Ok(pagedTodoTasks.MapTo(t => t.MapToTodoTaskModel()));
+            }
+            else
+            {
+                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+
+                var todoTasks = await this.todoTaskDatabaseService.GetAllFilteredAssignedTasksAsync(assigneeId, todoTaskFilter);
+
+                return this.Ok(todoTasks.Select(t => t.MapToTodoTaskModel()));
+            }
+        }
+        catch (ArgumentException ex)
+        {
+            this.logger.LogError(ex.Message);
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
+                "Provided invalid page details!"));
+        }
+    }
 }

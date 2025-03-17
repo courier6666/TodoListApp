@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TodoListApp.WebApi.Models.Enums;
 
 namespace TodoListApp.WebApi.Models
 {
@@ -21,12 +22,10 @@ namespace TodoListApp.WebApi.Models
 
         public DateTime? MinDueDate { get; set; } = default!;
 
-        public IEnumerable<string>? Statuses { get; set; } = default!;
+        public string? Status { get; set; } = default!;
 
-        public bool OrderByStatuses { get; set; } = default!;
+        public TodoTaskFilterOrderBy? OrderBy { get; set; } = default!;
 
-        public bool OrderByCreatedDate { get; set; } = default!;
-
-        public bool OrderByDueDate { get; set; } = default!;
+        public SortDirection? SortDirection { get; set; }
     }
 }

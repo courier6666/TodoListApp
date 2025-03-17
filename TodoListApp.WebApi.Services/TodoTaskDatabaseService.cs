@@ -1,5 +1,7 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
+using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Models.Enums;
@@ -177,6 +179,104 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             ToListAsync(token ?? CancellationToken.None);
     }
 
+    private static Expression<Func<TodoTaskEntity, bool>> BuildTodoTaskFilterExpression(TodoTaskFilter todoTaskFilter)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskFilter);
+
+        var param = Expression.Parameter(typeof(TodoTaskEntity), "task");
+
+        Expression expression = Expression.Constant(true);
+
+        if (!string.IsNullOrEmpty(todoTaskFilter.Status))
+        {
+            var statusProperty = Expression.Property(param, nameof(TodoTaskEntity.Status));
+
+            var statusNameProperty = Expression.Property(statusProperty, nameof(TodoTaskStatusEntity.StatusName));
+
+            var statusCondition = Expression.Equal(statusNameProperty, Expression.Constant(todoTaskFilter.Status));
+
+            expression = Expression.AndAlso(expression, statusCondition);
+        }
+
+        if (todoTaskFilter.MinCreateDate.HasValue)
+        {
+            var minCreatedDateProperty = Expression.Property(param, nameof(TodoTaskEntity.CreatedDate));
+            var minCreatedDateCondition = Expression.GreaterThanOrEqual(minCreatedDateProperty, Expression.Constant(todoTaskFilter.MinCreateDate));
+
+            expression = Expression.AndAlso(expression, minCreatedDateCondition);
+        }
+
+        if (todoTaskFilter.MaxCreateDate.HasValue)
+        {
+            var maxCreatedDateProperty = Expression.Property(param, nameof(TodoTaskEntity.CreatedDate));
+            var maxCreatedDateCondition = Expression.LessThanOrEqual(maxCreatedDateProperty, Expression.Constant(todoTaskFilter.MinCreateDate));
+
+            expression = Expression.AndAlso(expression, maxCreatedDateCondition);
+        }
+
+        if (todoTaskFilter.MinDueDate.HasValue)
+        {
+            var minDueDateProperty = Expression.Property(param, nameof(TodoTaskEntity.TaskDueDate));
+            var minDueDateCondition = Expression.GreaterThanOrEqual(minDueDateProperty, Expression.Constant(todoTaskFilter.MinDueDate));
+
+            expression = Expression.AndAlso(expression, minDueDateCondition);
+        }
+
+        if (todoTaskFilter.MaxDueDate.HasValue)
+        {
+            var maxDueDateProperty = Expression.Property(param, nameof(TodoTaskEntity.TaskDueDate));
+            var maxDueDateCondition = Expression.LessThanOrEqual(maxDueDateProperty, Expression.Constant(todoTaskFilter.MinDueDate));
+
+            expression = Expression.AndAlso(expression, maxDueDateCondition);
+        }
+
+        return Expression.Lambda<Func<TodoTaskEntity, bool>>(expression, param);
+    }
+
+    public async Task<PagingInfo<TodoTask>> GetAllFilteredAssignedTasksPaginatedAsync(long assigneeId, TodoTaskFilter? todoTaskFilter, int page, int pageLength, CancellationToken? token = null)
+    {
+        var query = this.dbContext.TodoTasks.
+            Include(t => t.Status).
+            AsNoTracking().
+            Where(t => t.AssigneeId == assigneeId);
+
+        if (todoTaskFilter == null)
+        {
+
+            var filterExpression = BuildTodoTaskFilterExpression(todoTaskFilter);
+
+            query = query.Where(filterExpression);
+
+            switch (todoTaskFilter.OrderBy)
+            {
+                case TodoTaskFilterOrderBy.Status:
+                    query = todoTaskFilter.SortDirection == SortDirection.Descending ?
+                        query.OrderByDescending(t => t.Status.StatusName) :
+                        query.OrderBy(t => t.Status.StatusName);
+                    break;
+                case TodoTaskFilterOrderBy.CreatedDate:
+                    query = todoTaskFilter.SortDirection == SortDirection.Descending ?
+                        query.OrderByDescending(t => t.CreatedDate) :
+                        query.OrderBy(t => t.CreatedDate);
+                    break;
+                case TodoTaskFilterOrderBy.DueDate:
+                    query = todoTaskFilter.SortDirection == SortDirection.Descending ?
+                        query.OrderByDescending(t => t.TaskDueDate) :
+                        query.OrderBy(t => t.TaskDueDate);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+        var pagedItems = await query.Skip((page - 1) * pageLength).Take(pageLength)
+            .Select(t => t.MapToTodoTask())
+            .ToListAsync(token ?? CancellationToken.None);
+
+        return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
+    }
+
     public async Task<IEnumerable<TodoTask>?> GetAllTasksForTodoList(long todoListId, CancellationToken? token = null)
     {
         var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
@@ -275,5 +375,43 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         entity.MapToExistingTodoTaskEntity(foundTask);
         return true;
+    }
+
+    public async Task<IEnumerable<TodoTask>> GetAllFilteredAssignedTasksAsync(long assigneeId, TodoTaskFilter? todoTaskFilter, CancellationToken? token = null)
+    {
+        var query = this.dbContext.TodoTasks.
+            Include(t => t.Status).
+            AsNoTracking().
+            Where(t => t.AssigneeId == assigneeId);
+
+        if (todoTaskFilter == null)
+        {
+            var filterExpression = BuildTodoTaskFilterExpression(todoTaskFilter);
+
+            query = query.Where(filterExpression);
+
+            switch (todoTaskFilter.OrderBy)
+            {
+                case TodoTaskFilterOrderBy.Status:
+                    query = todoTaskFilter.SortDirection == SortDirection.Descending ?
+                        query.OrderByDescending(t => t.Status.StatusName) :
+                        query.OrderBy(t => t.Status.StatusName);
+                    break;
+                case TodoTaskFilterOrderBy.CreatedDate:
+                    query = todoTaskFilter.SortDirection == SortDirection.Descending ?
+                        query.OrderByDescending(t => t.CreatedDate) :
+                        query.OrderBy(t => t.CreatedDate);
+                    break;
+                case TodoTaskFilterOrderBy.DueDate:
+                    query = todoTaskFilter.SortDirection == SortDirection.Descending ?
+                        query.OrderByDescending(t => t.TaskDueDate) :
+                        query.OrderBy(t => t.TaskDueDate);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return await query.Select(t => t.MapToTodoTask()).ToListAsync(token ?? CancellationToken.None);
     }
 }
