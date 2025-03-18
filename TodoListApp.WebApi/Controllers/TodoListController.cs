@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
 using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Services.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 
 namespace TodoListApp.WebApi.Controllers;

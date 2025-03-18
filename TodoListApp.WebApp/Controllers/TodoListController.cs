@@ -1,10 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.SharedFeatures;
+using TodoListApp.WebApi.Models;
+using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.ViewModel;
 
 namespace TodoListApp.WebApp.Controllers;
+
+[Route("[controller]")]
 public class TodoListController : Controller
 {
     private readonly ITodoListWebApiService todoListWebApiService;
@@ -25,32 +29,29 @@ public class TodoListController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return View(new TodoListsIndexPageViewModel()
+        return this.View(new TodoListsIndexPageViewModel()
         {
-            PagedTodoLists = result.Value.MapTo<TodoList, TodoListModel>(t => new TodoListModel()
-            {
-                Id = t.Id,
-                Description = t.Description,
-                Title = t.Title,
-            }).Items,
+            PagedTodoLists = result.Value!.MapTo(t => t.MapToTodoListModel()).Items,
             PagingInfo = new PagingInfoModel()
             {
-                Page = result.Value.Page,
-                PageSize = pageSize,
+                Page = result.Value!.Page,
+                PageSize = this.pageSize,
                 TotalCount = result.Value.TotalCount,
                 HasNextPage = result.Value.HasNextPage,
                 HasPreviousPage = result.Value.HasPreviousPage,
                 TotalPages = result.Value.Pages,
-            }
+            },
         });
     }
 
+    [Route("Create")]
     public async Task<IActionResult> Create()
     {
         return await Task.FromResult(this.View("Create", new TodoListModel()));
     }
 
     [HttpPost]
+    [Route("Create")]
     public async Task<IActionResult> Create([FromForm] TodoListModel todoListModel)
     {
         if (!this.ModelState.IsValid)
@@ -58,12 +59,7 @@ public class TodoListController : Controller
             return this.View("Create", todoListModel);
         }
 
-        var result = await this.todoListWebApiService.AddAsync(new TodoList()
-        {
-            Id = todoListModel.Id,
-            Description = todoListModel.Description,
-            Title = todoListModel.Title,
-        });
+        var result = await this.todoListWebApiService.AddAsync(todoListModel.MapToTodoList());
 
         if (result.Failed)
         {
@@ -73,6 +69,7 @@ public class TodoListController : Controller
             }
 
             this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.View("Create", todoListModel);
         }
 
         return this.RedirectToAction("Index");
@@ -80,8 +77,13 @@ public class TodoListController : Controller
 
     [HttpGet]
     [Route("Edit/{id:long}")]
-    public async Task<IActionResult> Edit(int id)
+    public async Task<IActionResult> Edit(long id)
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View("Index");
+        }
+
         var result = await this.todoListWebApiService.GetByIdAsync(id);
 
         if (result.Failed)
@@ -96,29 +98,26 @@ public class TodoListController : Controller
             return this.StatusCode(StatusCodes.Status404NotFound);
         }
 
-        return await Task.FromResult(this.View("Edit", new TodoListModel()
-        {
-            Id = todoList.Id,
-            Title = todoList.Description,
-            Description = todoList.Description,
-        }));
+        return await Task.FromResult(this.View("Edit", todoList.MapToTodoListModel()));
     }
 
     [HttpPost]
     [Route("Edit/{id:long}")]
     public async Task<IActionResult> Edit([FromForm] TodoListModel todoListModel)
     {
+        ArgumentNullException.ThrowIfNull(todoListModel);
+
+        if (todoListModel.Id == null)
+        {
+            this.ModelState.AddModelError("Todo List must contain id!", "Todo List does not contain id value!");
+        }
+
         if (!this.ModelState.IsValid)
         {
             return this.View("Edit", todoListModel);
         }
 
-        var result = await this.todoListWebApiService.UpdateAsync(new TodoList()
-        {
-            Id = todoListModel.Id,
-            Description = todoListModel.Description,
-            Title = todoListModel.Title,
-        });
+        var result = await this.todoListWebApiService.UpdateAsync(todoListModel.MapToTodoList());
 
         if (result.Failed)
         {
@@ -135,8 +134,13 @@ public class TodoListController : Controller
 
     [HttpGet]
     [Route("Delete/{id:long}")]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(long id)
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View("Index");
+        }
+
         var result = await this.todoListWebApiService.GetByIdAsync(id);
 
         if (result.Failed)
@@ -151,24 +155,26 @@ public class TodoListController : Controller
             return this.StatusCode(StatusCodes.Status404NotFound);
         }
 
-        return await Task.FromResult(this.View("Delete", new TodoListModel()
-        {
-            Id = todoList.Id,
-            Title = todoList.Description,
-            Description = todoList.Description,
-        }));
+        return await Task.FromResult(this.View("Delete", todoList.MapToTodoListModel()));
     }
 
     [HttpPost]
     [Route("Delete/{id:long}")]
     public async Task<IActionResult> Delete([FromForm] TodoListModel todoListModel)
     {
+        ArgumentNullException.ThrowIfNull(todoListModel);
+
+        if (todoListModel.Id == null)
+        {
+            this.ModelState.AddModelError("Todo List must contain id!", "Todo List does not contain id value!");
+        }
+
         if (!this.ModelState.IsValid)
         {
             return this.View("Edit", todoListModel);
         }
 
-        var result = await this.todoListWebApiService.DeleteAsync(todoListModel.Id);
+        var result = await this.todoListWebApiService.DeleteAsync(todoListModel.Id!.Value);
 
         if (result.Failed)
         {
@@ -181,5 +187,31 @@ public class TodoListController : Controller
         }
 
         return this.RedirectToAction("Index");
+    }
+
+    [HttpGet]
+    [Route("Details/{id:long}")]
+    public async Task<IActionResult> Details(long id)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View("Index");
+        }
+
+        var result = await this.todoListWebApiService.GetByIdWithTasksAsync(id);
+
+        if (result.Failed)
+        {
+            return this.StatusCode(result.StatusCode);
+        }
+
+        var todoList = result.Value;
+
+        if (todoList is null)
+        {
+            return this.StatusCode(StatusCodes.Status404NotFound);
+        }
+
+        return await Task.FromResult(this.View("Details", todoList.MapToTodoListModel()));
     }
 }

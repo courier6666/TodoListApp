@@ -1,4 +1,4 @@
-namespace TodoListApp.WebApi.Models;
+namespace TodoListApp.WebApi.Services.Models;
 public class TodoTask : ServiceModel
 {
     public string Title { get; set; } = default!;

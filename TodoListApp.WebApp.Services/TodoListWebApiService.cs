@@ -121,6 +121,26 @@ namespace TodoListApp.WebApp.Services
             return Result<TodoList>.Success(todoListWebApiModel.MapToTodoList(), (int)response.StatusCode);
         }
 
+        public async Task<Result<TodoList>> GetByIdWithTasksAsync(long todoListId)
+        {
+            using HttpResponseMessage response =
+                await this.httpClient.GetAsync($"{BaseUrl}/{todoListId}/with-tasks");
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return Result<TodoList>.Failure((int)response.StatusCode, response.ToString());
+            }
+
+            var todoListWebApiModel = await response.Content.ReadFromJsonAsync<TodoListWebApiModel>();
+
+            if (todoListWebApiModel is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a todo list!");
+            }
+
+            return Result<TodoList>.Success(todoListWebApiModel.MapToTodoList(), (int)response.StatusCode);
+        }
+
         public async Task<Result<PagingInfo<TodoTask>>> GetPaginatedTodoTasksOfTodoListByIdAsync(long todoListId, int page, int pageLength)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);

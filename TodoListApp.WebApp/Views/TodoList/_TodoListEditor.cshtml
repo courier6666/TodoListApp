@@ -9,7 +9,7 @@
     <div class="col-md-4">
         <form asp-action="@Model.Action" asp-controller="TodoList" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            @if (todoListModel.Id != 0)
+            @if ((todoListModel.Id ?? 0) != 0)
             {
                 <div class="form-group">
                     <label asp-for="@todoListModel.Id" class="control-label" for="Id"></label>

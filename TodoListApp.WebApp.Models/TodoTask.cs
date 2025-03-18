@@ -12,12 +12,14 @@ namespace TodoListApp.WebApp.Models
 
         public long StatusId { get; set; }
 
-        public TodoTaskStatus Status { get; set; }
+        public TodoTaskStatus Status { get; set; } = default!;
 
         public long? AssigneeId { get; set; }
 
         public long TodoListId { get; set; }
 
-        public TodoList TodoList { get; set; }
+        public TodoList TodoList { get; set; } = default!;
+
+        public bool IsOverDue { get; set; }
     }
 }

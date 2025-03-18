@@ -16,7 +16,10 @@ builder.Services.AddHttpClient("TodoListAppWebApi", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration.GetValue<string>("WebApiHostUrl"));
 });
+
 builder.Services.AddScoped<ITodoListWebApiService, TodoListWebApiService>();
+builder.Services.AddScoped<ITodoTaskWebApiService, TodoTaskWebApiService>();
+builder.Services.AddScoped<ITodoTaskStatusWebApiService, TodoTaskStatusWebApiService>();
 
 var app = builder.Build();
 
@@ -40,5 +43,12 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.MapControllerRoute(
+    name: "addNewTaskToTodoList",
+    pattern: "TodoList/{id:long}/AddTodoTask",
+    defaults: new { Controller = "TodoTask", Action = "AddTodoTask" });
+
+app.MapDefaultControllerRoute();
 
 app.Run();

@@ -1,0 +1,8 @@
+@model TodoListModel
+
+<partial name="_TodoListSummary" model="Model"/>
+
+@foreach(var task in Model.Tasks)
+{
+    <partial name="_TodoTaskSummary" model="task"/>
+}

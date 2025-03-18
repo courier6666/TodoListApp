@@ -18,4 +18,6 @@ public class TodoTaskWebApiModel : ApiModel
     public long TodoListId { get; set; }
 
     public TodoListWebApiModel? TodoList { get; set; } = default!;
+
+    public bool IsOverDue { get; set; }
 }

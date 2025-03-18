@@ -43,12 +43,13 @@ public static class ApiModelMappingExtensions
             CreatedDate = todoTaskWebApiModel.CreatedDate,
             TaskDueDate = todoTaskWebApiModel.TaskDueDate,
             StatusId = todoTaskWebApiModel.StatusId,
-            Status = (todoTaskWebApiModel == null || todoTaskWebApiModel.Status == null) ? null! : new TodoTaskStatus()
+            Status = (todoTaskWebApiModel.Status == null) ? null! : new TodoTaskStatus()
             {
-                Id = todoTaskWebApiModel.Id ?? 0,
+                Id = todoTaskWebApiModel.StatusId,
                 Status = todoTaskWebApiModel.Status.Status,
             },
             TodoListId = todoTaskWebApiModel.TodoListId,
+            IsOverDue = todoTaskWebApiModel.IsOverDue,
         };
     }
 
@@ -65,12 +66,13 @@ public static class ApiModelMappingExtensions
             CreatedDate = todoTask.CreatedDate,
             TaskDueDate = todoTask.TaskDueDate,
             StatusId = todoTask.StatusId,
-            Status = (todoTask == null) ? null! : new TodoTaskStatusWebApiModel()
+            Status = (todoTask.Status == null) ? null! : new TodoTaskStatusWebApiModel()
             {
-                Id = todoTask.Id,
+                Id = todoTask.StatusId,
                 Status = todoTask.Status.Status,
             },
             TodoListId = todoTask.TodoListId,
+            IsOverDue = todoTask.IsOverDue,
         };
     }
 }

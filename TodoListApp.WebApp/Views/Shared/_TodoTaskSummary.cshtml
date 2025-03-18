@@ -1,0 +1,40 @@
+@model TodoTaskModel
+
+<div class="card @(Model.IsOverDue ? "border-danger" : "border-secondary")">
+    <div class="card-body">
+        <h5 class="card-title">
+            @Model.Title
+            @if (Model.IsOverDue)
+            {
+                <span class="badge bg-danger">Overdue</span>
+            }
+        </h5>
+        <p class="card-text">
+            @Model.Description
+        </p>
+        <p class="card-text text-muted">
+            Created: @Model.CreatedDate.ToString("yyyy-MM-dd") | Due: @Model.TaskDueDate.ToString("yyyy-MM-dd")
+        </p>
+        <p class="card-text">
+            <strong>Status:</strong> @(Model.Status?.Status ?? "Unknown")
+        </p>
+        @if (Model.AssigneeId.HasValue)
+        {
+            <p class="card-text">
+                <strong>Assignee ID:</strong> @Model.AssigneeId
+            </p>
+        }
+        else
+        {
+            <p class="card-text">
+                <strong>Task has not been assigned!</strong>
+            </p>
+        }
+    </div>
+    <div class="card-footer">
+        <div class="d-flex flex-row justify-content-start gap-2">
+            <a class="btn btn-primary" asp-action="Edit" asp-controller="TodoTask" asp-route-id="@Model.Id">Edit</a>
+            <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoTask" asp-route-id="@Model.Id">Delete</a>
+        </div>
+    </div>
+</div>

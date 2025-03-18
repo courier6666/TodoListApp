@@ -1,7 +1,7 @@
 using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures.QueryFilters;
-using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Services.Models;
 
 namespace TodoListApp.WebApi.Services.Interfaces;
 public interface ITodoTaskDatabaseService : ICrudDatabaseService<TodoTask>, IPaginatedDatabaseService<TodoTask>

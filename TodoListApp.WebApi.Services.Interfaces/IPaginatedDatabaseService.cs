@@ -1,5 +1,5 @@
 using TodoListApp.SharedFeatures.Paging;
-using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Services.Models;
 
 namespace TodoListApp.WebApi.Services.Interfaces;
 public interface IPaginatedDatabaseService<TModel>

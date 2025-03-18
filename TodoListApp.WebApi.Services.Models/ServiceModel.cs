@@ -1,4 +1,4 @@
-namespace TodoListApp.WebApi.Models
+namespace TodoListApp.WebApi.Services.Models
 {
     public abstract class ServiceModel
     {

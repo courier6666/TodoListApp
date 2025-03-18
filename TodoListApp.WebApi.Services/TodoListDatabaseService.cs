@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.SharedFeatures.Paging;
-using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
+using TodoListApp.WebApi.Services.Models;
 
 namespace TodoListApp.WebApi.Services
 {

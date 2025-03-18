@@ -1,4 +1,4 @@
-using TodoListApp.WebApp.Models;
+using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.WebApp.ViewModel
 {

@@ -53,7 +53,7 @@ namespace TodoListApp.WebApi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<long>("AssigneeId")
+                    b.Property<long?>("AssigneeId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreatedDate")
@@ -65,7 +65,9 @@ namespace TodoListApp.WebApi.Migrations
                         .HasColumnType("nvarchar(1024)");
 
                     b.Property<long>("StatusId")
-                        .HasColumnType("bigint");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(1L);
 
                     b.Property<DateTime>("TaskDueDate")
                         .HasColumnType("datetime2");

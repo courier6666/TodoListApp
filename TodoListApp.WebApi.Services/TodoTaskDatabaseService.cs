@@ -5,7 +5,7 @@ using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures.QueryFilters;
-using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Services.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
 using InvalidOperationException = System.InvalidOperationException;

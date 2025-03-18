@@ -17,8 +17,6 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
 
     private readonly HttpClient httpClient;
 
-
-
     public TodoTaskWebApiService(IHttpClientFactory httpClientFactory)
     {
         ArgumentNullException.ThrowIfNull(httpClientFactory);

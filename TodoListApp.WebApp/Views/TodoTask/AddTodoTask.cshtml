@@ -1,0 +1,13 @@
+@model TodoTaskModel
+
+<partial name="_TodoTaskEditor" model='new TodoTaskEditorViewModel(){
+    TodoTask = Model,
+    Action = "AddTodoTask",
+    IsCreatedFromTodoListPage = true,
+    Title = "Add New Task",
+    ButtonActionName = "Add"
+}'/>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial"/>
+}

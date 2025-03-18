@@ -1,5 +1,5 @@
 using TodoListApp.DatabaseAccess.Entities;
-using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Services.Models;
 
 namespace TodoListApp.WebApi.Services.MappingExtensions;
 
@@ -12,7 +12,7 @@ public static class EntityModelMappingExtension
             Id = entity.Id,
             Title = entity.Title,
             Description = entity.Description,
-            Tasks = entity.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!
+            Tasks = entity.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
         };
     }
 
@@ -44,7 +44,7 @@ public static class EntityModelMappingExtension
             Status = new TodoTaskStatus() { Id = entity.StatusId, Status = entity.Status.StatusName, },
             TaskDueDate = entity.TaskDueDate,
             Title = entity.Title,
-            TodoListId = entity.Id,
+            TodoListId = entity.TodoListId,
             IsOverDue = entity.TaskDueDate <= DateTime.Now,
         };
     }
@@ -64,7 +64,7 @@ public static class EntityModelMappingExtension
 
         entity.TaskDueDate = todoTask.TaskDueDate;
         entity.Title = todoTask.Title;
-        entity.TodoListId = todoTask.Id;
+        entity.TodoListId = todoTask.TodoListId;
     }
 
     public static TodoTaskEntity MapToTodoTaskEntity(this TodoTask todoTask)
@@ -78,7 +78,7 @@ public static class EntityModelMappingExtension
             StatusId = todoTask.StatusId,
             TaskDueDate = todoTask.TaskDueDate,
             Title = todoTask.Title,
-            TodoListId = todoTask.Id,
+            TodoListId = todoTask.TodoListId,
         };
     }
 }

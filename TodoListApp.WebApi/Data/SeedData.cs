@@ -10,53 +10,77 @@ public static class SeedData
         using var scope = app.ApplicationServices.CreateScope();
         using var context = scope.ServiceProvider.GetRequiredService<TodoListDbContext>();
 
-        if (context.TodoLists.Any())
-        {
-            return;
-        }
+        return;
 
         context.TodoLists.AddRange(
-                new TodoListEntity { Title = "Task1", Description = "Create new database context" },
-                new TodoListEntity { Title = "Task2", Description = "Implement the repository pattern" },
-                new TodoListEntity { Title = "Task3", Description = "Set up dependency injection" },
-                new TodoListEntity { Title = "Task4", Description = "Configure logging" },
-                new TodoListEntity { Title = "Task5", Description = "Implement unit tests" },
-                new TodoListEntity { Title = "Task6", Description = "Create API controllers" },
-                new TodoListEntity { Title = "Task7", Description = "Configure authentication and authorization" },
-                new TodoListEntity { Title = "Task8", Description = "Set up CI/CD pipeline" },
-                new TodoListEntity { Title = "Task9", Description = "Deploy to production environment" },
-                new TodoListEntity { Title = "Task10", Description = "Monitor and optimize performance" },
-                new TodoListEntity { Title = "Task11", Description = "Optimize database queries" },
-                new TodoListEntity { Title = "Task12", Description = "Implement caching mechanisms" },
-                new TodoListEntity { Title = "Task13", Description = "Enhance UI/UX design" },
-                new TodoListEntity { Title = "Task14", Description = "Develop mobile-friendly interface" },
-                new TodoListEntity { Title = "Task15", Description = "Improve error handling" },
-                new TodoListEntity { Title = "Task16", Description = "Add localization support" },
-                new TodoListEntity { Title = "Task17", Description = "Integrate third-party APIs" },
-                new TodoListEntity { Title = "Task18", Description = "Implement role-based access control" },
-                new TodoListEntity { Title = "Task19", Description = "Automate backup and recovery" },
-                new TodoListEntity { Title = "Task20", Description = "Conduct security audits" },
-                new TodoListEntity { Title = "Task21", Description = "Refactor legacy code" },
-                new TodoListEntity { Title = "Task22", Description = "Create documentation" },
-                new TodoListEntity { Title = "Task23", Description = "Conduct performance testing" },
-                new TodoListEntity { Title = "Task24", Description = "Implement feature toggles" },
-                new TodoListEntity { Title = "Task25", Description = "Configure CI/CD for staging" },
-                new TodoListEntity { Title = "Task26", Description = "Integrate analytics tools" },
-                new TodoListEntity { Title = "Task27", Description = "Set up cloud monitoring" },
-                new TodoListEntity { Title = "Task28", Description = "Improve accessibility compliance" },
-                new TodoListEntity { Title = "Task29", Description = "Enhance search functionality" },
-                new TodoListEntity { Title = "Task30", Description = "Migrate to microservices architecture" },
-                new TodoListEntity { Title = "Task31", Description = "Implement data encryption" },
-                new TodoListEntity { Title = "Task32", Description = "Automate testing pipelines" },
-                new TodoListEntity { Title = "Task33", Description = "Create RESTful API documentation" },
-                new TodoListEntity { Title = "Task34", Description = "Implement continuous monitoring" },
-                new TodoListEntity { Title = "Task35", Description = "Enhance logging capabilities" },
-                new TodoListEntity { Title = "Task36", Description = "Improve data validation" },
-                new TodoListEntity { Title = "Task37", Description = "Implement GDPR compliance" },
-                new TodoListEntity { Title = "Task38", Description = "Develop customer feedback system" },
-                new TodoListEntity { Title = "Task39", Description = "Integrate machine learning models" },
-                new TodoListEntity { Title = "Task40", Description = "Automate infrastructure management" }
-                );
+            new TodoListEntity
+            {
+                Title = "Development Tasks",
+                Description = "Tasks related to application development",
+                Tasks = new List<TodoTaskEntity>
+                {
+                    new TodoTaskEntity { Title = "Set up database", Description = "Initialize the database schema", TaskDueDate = DateTime.Now.AddDays(5), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Implement authentication", Description = "Secure the application with login functionality", TaskDueDate = DateTime.Now.AddDays(10), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Integrate CI/CD pipeline", Description = "Automate deployment process", TaskDueDate = DateTime.Now.AddDays(12), StatusId = 1 },
+                },
+            },
+            new TodoListEntity
+            {
+                Title = "Testing and QA",
+                Description = "Tasks related to software testing",
+                Tasks = new List<TodoTaskEntity>
+                {
+                    new TodoTaskEntity { Title = "Write unit tests", Description = "Ensure code quality with unit tests", TaskDueDate = DateTime.Now.AddDays(7), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Perform security audit", Description = "Check for security vulnerabilities", TaskDueDate = DateTime.Now.AddDays(15), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Conduct load testing", Description = "Test system performance under high traffic", TaskDueDate = DateTime.Now.AddDays(20), StatusId = 1 },
+                },
+            },
+            new TodoListEntity
+            {
+                Title = "UI/UX Enhancements",
+                Description = "Tasks related to improving user experience",
+                Tasks = new List<TodoTaskEntity>
+                {
+                    new TodoTaskEntity { Title = "Revamp dashboard UI", Description = "Improve design and layout of the dashboard", TaskDueDate = DateTime.Now.AddDays(14), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Add dark mode", Description = "Implement dark mode theme for better UX", TaskDueDate = DateTime.Now.AddDays(18), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Optimize mobile responsiveness", Description = "Ensure UI works well on all screen sizes", TaskDueDate = DateTime.Now.AddDays(21), StatusId = 1 },
+                },
+            },
+            new TodoListEntity
+            {
+                Title = "Security Improvements",
+                Description = "Enhancing security measures",
+                Tasks = new List<TodoTaskEntity>
+                {
+                    new TodoTaskEntity { Title = "Implement OAuth 2.0", Description = "Enhance authentication with OAuth 2.0", TaskDueDate = DateTime.Now.AddDays(8), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Enable two-factor authentication", Description = "Increase account security with 2FA", TaskDueDate = DateTime.Now.AddDays(12), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Encrypt sensitive data", Description = "Use AES encryption for storing critical data", TaskDueDate = DateTime.Now.AddDays(16), StatusId = 1 },
+                },
+            },
+            new TodoListEntity
+            {
+                Title = "Performance Optimization",
+                Description = "Tasks to improve application speed and efficiency",
+                Tasks = new List<TodoTaskEntity>
+                {
+                    new TodoTaskEntity { Title = "Optimize database queries", Description = "Refactor queries for better performance", TaskDueDate = DateTime.Now.AddDays(10), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Implement caching", Description = "Reduce load time using caching techniques", TaskDueDate = DateTime.Now.AddDays(14), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Use lazy loading", Description = "Optimize data loading strategy", TaskDueDate = DateTime.Now.AddDays(18), StatusId = 1 },
+                },
+            },
+            new TodoListEntity
+            {
+                Title = "Marketing and Outreach",
+                Description = "Tasks related to product marketing",
+                Tasks = new List<TodoTaskEntity>
+                {
+                    new TodoTaskEntity { Title = "Create landing page", Description = "Design and develop a marketing landing page", TaskDueDate = DateTime.Now.AddDays(20), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Set up social media ads", Description = "Launch paid campaigns on social platforms", TaskDueDate = DateTime.Now.AddDays(25), StatusId = 1 },
+                    new TodoTaskEntity { Title = "Optimize SEO strategy", Description = "Improve website ranking on search engines", TaskDueDate = DateTime.Now.AddDays(30), StatusId = 1 },
+                },
+            }
+        );
+
 
         context.SaveChanges();
     }

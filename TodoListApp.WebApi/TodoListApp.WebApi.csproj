@@ -33,6 +33,7 @@
     <ProjectReference Include="..\TodoListApp.SharedFeatures\TodoListApp.SharedFeatures.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Services.Interfaces\TodoListApp.WebApi.Services.Interfaces.csproj" />
+    <ProjectReference Include="..\TodoListApp.WebApi.Services.Models\TodoListApp.WebApi.Services.Models.csproj" />
     <ProjectReference Include="..\TodoListApp.WebApi.Services\TodoListApp.WebApi.Services.csproj" />
   </ItemGroup>
 

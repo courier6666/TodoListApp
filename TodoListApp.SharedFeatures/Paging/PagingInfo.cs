@@ -14,7 +14,15 @@ public class PagingInfo<TModel>
         this.Pages = (int)Math.Ceiling((float)this.TotalCount / this.PageLength);
     }
 
-    public ICollection<TModel> Items { get; }
+    /// <summary>
+    /// Never use this construсtor for initialization! This constructor only used for json serialization!
+    /// </summary>
+    public PagingInfo()
+    {
+
+    }
+
+    public ICollection<TModel> Items { get; set; }
 
     public int Page { get; set; }
 
@@ -24,9 +32,7 @@ public class PagingInfo<TModel>
 
     public int Pages { get; set; }
 
-    [JsonIgnore]
     public bool HasPreviousPage => this.Page > 1;
 
-    [JsonIgnore]
     public bool HasNextPage => this.Page < this.Pages;
 }

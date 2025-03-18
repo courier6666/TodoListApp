@@ -1,0 +1,124 @@
+@model TodoTaskEditorViewModel
+@inject ITodoTaskStatusWebApiService todoTaskStatusService
+
+@{
+    TodoTaskModel todoTaskModel = Model.TodoTask;
+    IEnumerable<(long, string)> statuses = new[]
+    {
+        ((long)1, "Not Started"),
+        ((long)2, "In Progress"),
+        ((long)3, "Completed"),
+    };
+}
+
+<h3 class="bg-primary text-white text-center p-1">@Model.Title</h3>
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="@Model.Action" asp-controller="TodoTask" asp-route-id="@(Model.IsCreatedFromTodoListPage ? Model.TodoTask.TodoListId : Model.TodoTask.Id)" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            @if ((todoTaskModel.Id ?? 0) != 0)
+            {
+                <div class="form-group">
+                    <label asp-for="@todoTaskModel.Id" class="control-label" for="Id"></label>
+                    <input asp-for="@todoTaskModel.Id" class="form-control" readonly id="Id" name="Id" />
+                </div>
+            }
+
+            <div class="form-group">
+                <label asp-for="@todoTaskModel.TodoListId" class="control-label" for="TodoListId"></label>
+                @if (Model.IsCreatedFromTodoListPage || Model.AllReadonly)
+                {
+                    <input asp-for="@todoTaskModel.TodoListId" class="form-control" readonly id="TodoListId" name="TodoListId" />
+                }
+                else
+                {
+                    <input asp-for="@todoTaskModel.TodoListId" class="form-control" readonly id="TodoListId" name="TodoListId" />
+                }
+            </div>
+
+            @if (Model.IsCreatedFromTodoListPage)
+            {
+                <input type="hidden" asp-for="@todoTaskModel.StatusId" name="StatusId" />
+            }
+            else
+            {
+                <div class="form-group">
+                    <label asp-for="@todoTaskModel.StatusId" class="control-label" for="StatusId"></label>
+                    @if (Model.AllReadonly)
+                    {
+                        <input asp-for="@todoTaskModel.StatusId" class="form-control" readonly id="StatusId" name="StatusId" />
+                    }
+                    else
+                    {
+                        <select asp-for="@todoTaskModel.StatusId" class="form-control" name="StatusId">
+                            @foreach (var status in statuses)
+                            {
+                                if (status.Item1 == todoTaskModel.StatusId)
+                                {
+                                    <option value="@status.Item1" selected>@status.Item2</option>
+                                }
+                                else
+                                {
+                                    <option value="@status.Item1">@status.Item2</option>
+                                }
+                            }
+                        </select>
+                    }
+                </div>
+            }
+
+            <div class="form-group">
+                <label asp-for="@todoTaskModel.Title" class="control-label" for="Title"></label>
+                @if (Model.AllReadonly)
+                {
+                    <input asp-for="@todoTaskModel.Title" class="form-control" id="Title" name="Title" readonly />
+                }
+                else
+                {
+                    <input asp-for="@todoTaskModel.Title" class="form-control" id="Title" name="Title" />
+                }
+                <span asp-validation-for="@todoTaskModel.Title" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="@todoTaskModel.Description" class="control-label" for="Description"></label>
+                @if (Model.AllReadonly)
+                {
+                    <input asp-for="@todoTaskModel.Description" class="form-control" id="Description" name="Description" readonly />
+                }
+                else
+                {
+                    <input asp-for="@todoTaskModel.Description" class="form-control" id="Description" name="Description" />
+                }
+
+                <span asp-validation-for="@todoTaskModel.Description" class="text-danger"></span>
+            </div>
+
+            <input type="hidden" asp-for="@todoTaskModel.CreatedDate" name="CreatedDate" />
+
+            <div class="form-group">
+                <label asp-for="@todoTaskModel.TaskDueDate" class="control-label" for="Description"></label>
+                @if (Model.AllReadonly)
+                {
+                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control" id="TaskDueDate" name="TaskDueDate" readonly min="@DateTime.Now.ToString("yyyy-MM-ddThh:mm")" value="@string.Empty" />
+                }
+                else
+                {
+                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control" id="TaskDueDate" name="TaskDueDate" min="@DateTime.Now.ToString("yyyy-MM-ddThh:mm")" value="@string.Empty" />
+                }
+
+                <span asp-validation-for="@todoTaskModel.TaskDueDate" class="text-danger"></span>
+            </div>
+            <div class="mt-2">
+                <button type="submit" class="btn btn-primary">@Model.ButtonActionName</button>
+                @if (Model.IsCreatedFromTodoListPage)
+                {
+                    <a class="btn btn-secondary" asp-controller="TodoList" asp-action="Details" asp-route-id="@Model.TodoTask.TodoListId">Cancel</a>
+                }
+                else
+                {
+                    <a class="btn btn-secondary" asp-controller="TodoTask" asp-action="Details" asp-route-id="@Model.TodoTask.Id">Cancel</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>

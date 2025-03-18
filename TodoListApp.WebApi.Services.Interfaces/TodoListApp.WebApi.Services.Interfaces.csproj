@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -23,7 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TodoListApp.SharedFeatures\TodoListApp.SharedFeatures.csproj" />
-    <ProjectReference Include="..\TodoListApp.WebApi.Models\TodoListApp.WebApi.Models.csproj" />
+    <ProjectReference Include="..\TodoListApp.WebApi.Services.Models\TodoListApp.WebApi.Services.Models.csproj" />
   </ItemGroup>
 
 </Project>
