@@ -28,7 +28,7 @@ public class TodoTaskController : Controller
 
     [HttpGet]
     [Route("TodoList/{id:long}/AddTodoTask")]
-    public async Task<IActionResult> AddTodoTask(long id)
+    public async Task<IActionResult> AddTodoTask(long id, [FromQuery] string returnUrl = "/")
     {
         var foundTodoList = await this.todoListWebApiService.GetByIdAsync(id);
 
@@ -39,7 +39,7 @@ public class TodoTaskController : Controller
 
         if (!this.ModelState.IsValid)
         {
-            return this.RedirectToAction("Details", "TodoList", new object[] { id });
+            return this.Redirect(returnUrl);
         }
 
         return await Task.FromResult(this.View("AddTodoTask", new TodoTaskModel()
@@ -80,5 +80,55 @@ public class TodoTaskController : Controller
         }
 
         return this.RedirectToAction("Details", "TodoList", new object[] { id });
+    }
+
+    [HttpGet]
+    [Route("TodoTask/Delete/{id:long}")]
+    public async Task<IActionResult> Delete(long id, [FromQuery] string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var result = await this.todoTaskWebApiService.GetByIdAsync(id);
+
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.View("Delete", (result.Value!.MapTodoTaskModel(), returnUrl));
+    }
+
+    [HttpPost]
+    [Route("TodoTask/Delete/{id:long}")]
+    public async Task<IActionResult> DeleteRequest(long id, [FromQuery] string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var result = await this.todoTaskWebApiService.GetByIdAsync(id);
+
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.Redirect(returnUrl);
     }
 }

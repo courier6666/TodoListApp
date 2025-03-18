@@ -7,7 +7,7 @@
 <h3 class="bg-primary text-white text-center p-1">@Model.Title</h3>
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="@Model.Action" asp-controller="TodoList" method="post">
+        <form asp-action="@Model.Action" asp-controller="TodoList" asp-route-id="@todoListModel.Id" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             @if ((todoListModel.Id ?? 0) != 0)
             {

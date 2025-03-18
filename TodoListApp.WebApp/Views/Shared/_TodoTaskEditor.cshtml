@@ -16,6 +16,7 @@
     <div class="col-md-4">
         <form asp-action="@Model.Action" asp-controller="TodoTask" asp-route-id="@(Model.IsCreatedFromTodoListPage ? Model.TodoTask.TodoListId : Model.TodoTask.Id)" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="@Model.ReturnUrl" id="returnUrl" name="returnUrl" />
             @if ((todoTaskModel.Id ?? 0) != 0)
             {
                 <div class="form-group">
@@ -96,7 +97,7 @@
             <input type="hidden" asp-for="@todoTaskModel.CreatedDate" name="CreatedDate" />
 
             <div class="form-group">
-                <label asp-for="@todoTaskModel.TaskDueDate" class="control-label" for="Description"></label>
+                <label asp-for="@todoTaskModel.TaskDueDate" class="control-label" for="TaskDueDate"></label>
                 @if (Model.AllReadonly)
                 {
                     <input asp-for="@todoTaskModel.TaskDueDate" class="form-control" id="TaskDueDate" name="TaskDueDate" readonly min="@DateTime.Now.ToString("yyyy-MM-ddThh:mm")" value="@string.Empty" />
@@ -110,14 +111,7 @@
             </div>
             <div class="mt-2">
                 <button type="submit" class="btn btn-primary">@Model.ButtonActionName</button>
-                @if (Model.IsCreatedFromTodoListPage)
-                {
-                    <a class="btn btn-secondary" asp-controller="TodoList" asp-action="Details" asp-route-id="@Model.TodoTask.TodoListId">Cancel</a>
-                }
-                else
-                {
-                    <a class="btn btn-secondary" asp-controller="TodoTask" asp-action="Details" asp-route-id="@Model.TodoTask.Id">Cancel</a>
-                }
+                <a class="btn btn-secondary" href="@Model.ReturnUrl">Cancel</a>
             </div>
         </form>
     </div>

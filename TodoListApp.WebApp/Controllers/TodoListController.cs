@@ -160,21 +160,14 @@ public class TodoListController : Controller
 
     [HttpPost]
     [Route("Delete/{id:long}")]
-    public async Task<IActionResult> Delete([FromForm] TodoListModel todoListModel)
+    public async Task<IActionResult> DeleteRequest(long id)
     {
-        ArgumentNullException.ThrowIfNull(todoListModel);
-
-        if (todoListModel.Id == null)
-        {
-            this.ModelState.AddModelError("Todo List must contain id!", "Todo List does not contain id value!");
-        }
-
         if (!this.ModelState.IsValid)
         {
-            return this.View("Edit", todoListModel);
+            return this.View("Index");
         }
 
-        var result = await this.todoListWebApiService.DeleteAsync(todoListModel.Id!.Value);
+        var result = await this.todoListWebApiService.DeleteAsync(id);
 
         if (result.Failed)
         {
