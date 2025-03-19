@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
@@ -274,22 +275,22 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
 
         if (todoTaskFilter.MaxDueDate != null)
         {
-            queryParams.Add($"{nameof(TodoTaskFilter.MaxDueDate)}={todoTaskFilter.MaxDueDate}");
+            queryParams.Add($"{nameof(TodoTaskFilter.MaxDueDate)}={todoTaskFilter.MaxDueDate.Value.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)}");
         }
 
         if (todoTaskFilter.MinDueDate != null)
         {
-            queryParams.Add($"{nameof(TodoTaskFilter.MinDueDate)}={todoTaskFilter.MinDueDate}");
+            queryParams.Add($"{nameof(TodoTaskFilter.MinDueDate)}={todoTaskFilter.MinDueDate.Value.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)}");
         }
 
         if (todoTaskFilter.MaxCreateDate != null)
         {
-            queryParams.Add($"{nameof(TodoTaskFilter.MaxCreateDate)}={todoTaskFilter.MaxCreateDate}");
+            queryParams.Add($"{nameof(TodoTaskFilter.MaxCreateDate)}={todoTaskFilter.MaxCreateDate.Value.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)}");
         }
 
         if (todoTaskFilter.MinCreateDate != null)
         {
-            queryParams.Add($"{nameof(TodoTaskFilter.MinCreateDate)}={todoTaskFilter.MinCreateDate}");
+            queryParams.Add($"{nameof(TodoTaskFilter.MinCreateDate)}={todoTaskFilter.MinCreateDate.Value.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)}");
         }
 
         if (todoTaskFilter.Status != null)
@@ -314,6 +315,6 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
             return string.Empty;
         }
 
-        return includePrefix ? "?" : string.Empty + string.Join("&", queryParams);
+        return (includePrefix ? "?" : string.Empty) + string.Join("&", queryParams).Replace(" ", "%20", StringComparison.CurrentCulture);
     }
 }

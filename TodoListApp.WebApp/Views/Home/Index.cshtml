@@ -1,8 +1,24 @@
 @{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
 }
 
 <div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <h1 class="display-4">Welcome to TodoListApp</h1>
+    <p>Effortlessly manage your tasks and stay organized with our Todo List app.</p>
+
+    <div class="mt-4">
+        <a class="btn btn-primary btn-lg" asp-controller="TodoList" asp-action="Index">View Todo Lists</a>
+        <a class="btn btn-success btn-lg" asp-controller="TodoList" asp-action="Create">Create New List</a>
+    </div>
+
+    <hr>
+
+    <h2>Features</h2>
+    <ul class="list-unstyled">
+        <li>✅ Create and manage multiple todo lists</li>
+        <li>📋 Add tasks to each list</li>
+        <li>✏️ Edit and update existing tasks</li>
+        <li>❌ Delete tasks and lists when done</li>
+        <li>📊 Track progress easily</li>
+    </ul>
 </div>

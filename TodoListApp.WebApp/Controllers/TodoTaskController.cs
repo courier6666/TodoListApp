@@ -1,3 +1,4 @@
+using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.QueryFilters;
@@ -205,8 +206,28 @@ public class TodoTaskController : Controller
                 return this.StatusCode(result.StatusCode);
             }
 
+            result = await this.todoTaskWebApiService.GetAllFilteredAssignedTasksPaginatedAsync(1, null, page, this.pageSize);
+
+            if (result.Failed)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
             this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
-            return this.StatusCode(result.StatusCode);
+            return this.View("Assigned", new AssignedTodoTasksPageViewModel()
+            {
+                PagedTodoTasks = result.Value!.Items.Select(t => t.MapTodoTaskModel()),
+                PagingInfo = new PagingInfoModel()
+                {
+                    Page = result.Value.Page,
+                    PageSize = result.Value.PageLength,
+                    TotalCount = result.Value.TotalCount,
+                    HasNextPage = result.Value.HasNextPage,
+                    HasPreviousPage = result.Value.HasPreviousPage,
+                    TotalPages = result.Value.Pages,
+                },
+                TodoTaskFilter = new TodoTaskFilter(),
+            });
         }
 
         return this.View("Assigned", new AssignedTodoTasksPageViewModel()
@@ -223,5 +244,30 @@ public class TodoTaskController : Controller
             },
             TodoTaskFilter = todoTaskFilter ?? new TodoTaskFilter(),
         });
+    }
+
+    [HttpGet]
+    [Route("TodoTask/Details/{id:long}")]
+    public async Task<IActionResult> Details(long id, [FromQuery] string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var result = await this.todoTaskWebApiService.GetByIdAsync(id);
+
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.View("Details", result.Value!.MapTodoTaskModel());
     }
 }
