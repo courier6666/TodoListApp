@@ -2,11 +2,27 @@
 
 @{
     var todoTaskFilter = Model.TodoTaskFilter;
-    IEnumerable<(string label, string val)> statuses = new[]
+    IEnumerable<(string label, string? val)> statuses = new[]
     {
         ("Not Started", "Not Started"),
         ("In Progress", "In Progress"),
-        ("Completed", "Completed")
+        ("Completed", "Completed"),
+        ("Any", null),
+    };
+
+    IEnumerable<(string label, TodoTaskFilterOrderBy? orderBy)> orderByValues = new[]
+    {
+        ("Status", TodoTaskFilterOrderBy.Status),
+        ("Created Date", TodoTaskFilterOrderBy.CreatedDate),
+        ("Due Date", TodoTaskFilterOrderBy.DueDate),
+        ("---", (TodoTaskFilterOrderBy?)null),
+    };
+
+    IEnumerable<(string label, SortDirection? sortDirection)> sortDirections = new[]
+    {
+        ("Ascending", SortDirection.Ascending),
+        ("Descending", SortDirection.Descending),
+        ("---", (SortDirection?)null),
     };
 }
 
@@ -16,32 +32,30 @@
             <form asp-action="Assigned" asp-controller="TodoTask" method="get">
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                 <div class="form-group mb-3">
+                    <span></span>
+                    <span asp-validation-for="@todoTaskFilter.MinCreateDate" class="text-danger"></span>
                     <label asp-for="@todoTaskFilter.MinCreateDate" class="form-label"></label>
                     <input asp-for="@todoTaskFilter.MinCreateDate" class="form-control" id="MinCreateDate" name="MinCreateDate" />
                 </div>
                 <div class="form-group mb-3">
+                    <span asp-validation-for="@todoTaskFilter.MaxCreateDate" class="text-danger"></span>
                     <label asp-for="@todoTaskFilter.MaxCreateDate" class="form-label"></label>
                     <input asp-for="@todoTaskFilter.MaxCreateDate" class="form-control" id="MaxCreateDate" name="MaxCreateDate" />
                 </div>
                 <div class="form-group mb-3">
+                    <span asp-validation-for="@todoTaskFilter.MinDueDate" class="text-danger"></span>
                     <label asp-for="@todoTaskFilter.MinDueDate" class="form-label"></label>
                     <input asp-for="@todoTaskFilter.MinDueDate" class="form-control" id="MinDueDate" name="MinDueDate" />
                 </div>
                 <div class="form-group mb-3">
+                    <span asp-validation-for="@todoTaskFilter.MaxDueDate" class="text-danger"></span>
                     <label asp-for="@todoTaskFilter.MaxDueDate" class="form-label"></label>
                     <input asp-for="@todoTaskFilter.MaxDueDate" class="form-control" id="MaxDueDate" name="MaxDueDate" />
                 </div>
                 <div class="form-group mb-3">
+                    <span asp-validation-for="@todoTaskFilter.Status" class="text-danger"></span>
                     <label asp-for="@todoTaskFilter.Status" class="form-label"></label>
                     <select asp-for="@todoTaskFilter.Status" name="Status" class="form-control">
-                        @if (todoTaskFilter.Status == null)
-                        {
-                            <option value="@null" selected>Any</option>
-                        }
-                        else
-                        {
-                            <option value="@null">Any</option>
-                        }
                         @foreach (var status in statuses)
                         {
                             @if (status.val == todoTaskFilter.Status)
@@ -54,6 +68,48 @@
                             {
                                 <option value="@status.val">
                                     @status.label
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <span asp-validation-for="@todoTaskFilter.OrderBy" class="text-danger"></span>
+                    <label asp-for="@todoTaskFilter.OrderBy" class="form-label"></label>
+                    <select asp-for="@todoTaskFilter.OrderBy" name="OrderBy" class="form-control">
+                        @foreach (var orderBy in orderByValues)
+                        {
+                            @if (orderBy.orderBy == todoTaskFilter.OrderBy)
+                            {
+                                <option value="@orderBy.orderBy" selected>
+                                    @orderBy.label
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@orderBy.orderBy">
+                                    @orderBy.label
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <span asp-validation-for="@todoTaskFilter.SortDirection" class="text-danger"></span>
+                    <label asp-for="@todoTaskFilter.SortDirection" class="form-label"></label>
+                    <select asp-for="@todoTaskFilter.SortDirection" name="SortDirection" class="form-control">
+                        @foreach (var sortDirection in sortDirections)
+                        {
+                            @if (sortDirection.sortDirection == todoTaskFilter.SortDirection)
+                            {
+                                <option value="@sortDirection.sortDirection" selected>
+                                    @sortDirection.label
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@sortDirection.sortDirection">
+                                    @sortDirection.label
                                 </option>
                             }
                         }
