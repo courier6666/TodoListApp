@@ -1,5 +1,7 @@
 @{
     ViewData["Title"] = "Todo Lists";
+    var returnUrl = QueryHelpers.AddQueryString(this.Context.Request.Path.ToString(), this.Context.Request.Query);
+    this.ViewData["returnUrl"] = returnUrl;
 }
 
 @model TodoListApp.WebApp.ViewModel.TodoListsIndexPageViewModel

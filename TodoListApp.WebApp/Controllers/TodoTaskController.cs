@@ -162,11 +162,11 @@ public class TodoTaskController : Controller
 
     [HttpPost]
     [Route("TodoTask/Edit/{id:long}")]
-    public async Task<IActionResult> EditRequest(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> Edit(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.View("Edit", (todoTaskModel, returnUrl));
         }
 
         var todoTask = todoTaskModel.MapTodoTask();
@@ -198,7 +198,7 @@ public class TodoTaskController : Controller
         }
 
         var result = await this.todoTaskWebApiService.GetAllFilteredAssignedTasksPaginatedAsync(1, todoTaskFilter, page, this.pageSize);
-
+        this.ViewData["isAssigned"] = true;
         if (result.Failed)
         {
             if (result.StatusCode != StatusCodes.Status400BadRequest)
@@ -250,6 +250,11 @@ public class TodoTaskController : Controller
     [Route("TodoTask/Details/{id:long}")]
     public async Task<IActionResult> Details(long id, [FromQuery] string returnUrl = "/")
     {
+        if (string.IsNullOrWhiteSpace(this.TempData["returnUrlReferer"] as string))
+        {
+            this.TempData["returnUrlReferer"] = returnUrl;
+        }
+
         if (!this.ModelState.IsValid)
         {
             return this.Redirect(returnUrl);
@@ -269,5 +274,95 @@ public class TodoTaskController : Controller
         }
 
         return this.View("Details", result.Value!.MapTodoTaskModel());
+    }
+
+    [HttpPost]
+    [Route("TodoTask/Assigned/{taskId:long}/Start")]
+    public async Task<IActionResult> StartAssignedTask(long taskId, string returnUrl = "/", string? returnUrlReferer = null)
+    {
+        this.TempData["returnUrlReferer"] = returnUrlReferer;
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(1, taskId, (long)TaskStatusId.InProgress);
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.Redirect(returnUrl);
+    }
+
+    [HttpPost]
+    [Route("TodoTask/Assigned/{taskId:long}/Complete")]
+    public async Task<IActionResult> CompleteAssignedTask(long taskId, string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(1, taskId, (long)TaskStatusId.Completed);
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.Redirect(returnUrl);
+    }
+
+    [HttpPost]
+    [Route("TodoTask/Assigned/{taskId:long}/Resume")]
+    public async Task<IActionResult> ResumeAssignedTask(long taskId, string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var resultFoundTask = await this.todoTaskWebApiService.GetByIdAsync(taskId);
+        if (resultFoundTask.Failed)
+        {
+            if (resultFoundTask.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(resultFoundTask.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", resultFoundTask.ErrorDescription ?? string.Empty);
+            return this.StatusCode(resultFoundTask.StatusCode);
+        }
+
+        if (resultFoundTask.Value!.StatusId != (long)TaskStatusId.Completed)
+        {
+            return this.BadRequest();
+        }
+
+        var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(1, taskId, (long)TaskStatusId.InProgress);
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.Redirect(returnUrl);
     }
 }

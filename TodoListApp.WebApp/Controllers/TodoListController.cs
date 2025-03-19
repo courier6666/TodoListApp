@@ -77,7 +77,7 @@ public class TodoListController : Controller
 
     [HttpGet]
     [Route("Edit/{id:long}")]
-    public async Task<IActionResult> Edit(long id)
+    public async Task<IActionResult> Edit(long id, string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
@@ -98,12 +98,13 @@ public class TodoListController : Controller
             return this.StatusCode(StatusCodes.Status404NotFound);
         }
 
+        this.ViewData["returnUrlReferal"] = returnUrl;
         return await Task.FromResult(this.View("Edit", todoList.MapToTodoListModel()));
     }
 
     [HttpPost]
     [Route("Edit/{id:long}")]
-    public async Task<IActionResult> Edit([FromForm] TodoListModel todoListModel)
+    public async Task<IActionResult> Edit([FromForm] TodoListModel todoListModel, [FromForm] string returnUrl = "/")
     {
         ArgumentNullException.ThrowIfNull(todoListModel);
 
@@ -129,12 +130,12 @@ public class TodoListController : Controller
             this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
         }
 
-        return this.RedirectToAction("Index");
+        return this.Redirect(returnUrl);
     }
 
     [HttpGet]
     [Route("Delete/{id:long}")]
-    public async Task<IActionResult> Delete(long id)
+    public async Task<IActionResult> Delete(long id, string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
@@ -155,12 +156,13 @@ public class TodoListController : Controller
             return this.StatusCode(StatusCodes.Status404NotFound);
         }
 
+        this.ViewData["returnUrlReferal"] = returnUrl;
         return await Task.FromResult(this.View("Delete", todoList.MapToTodoListModel()));
     }
 
     [HttpPost]
     [Route("Delete/{id:long}")]
-    public async Task<IActionResult> DeleteRequest(long id)
+    public async Task<IActionResult> DeleteRequest(long id, [FromForm] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
@@ -179,12 +181,12 @@ public class TodoListController : Controller
             this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
         }
 
-        return this.RedirectToAction("Index");
+        return this.Redirect(returnUrl);
     }
 
     [HttpGet]
     [Route("Details/{id:long}")]
-    public async Task<IActionResult> Details(long id)
+    public async Task<IActionResult> Details(long id, string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
@@ -205,6 +207,7 @@ public class TodoListController : Controller
             return this.StatusCode(StatusCodes.Status404NotFound);
         }
 
+        this.ViewData["returnUrlReferal"] = returnUrl;
         return await Task.FromResult(this.View("Details", todoList.MapToTodoListModel()));
     }
 }

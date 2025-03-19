@@ -2,6 +2,8 @@
 @inject ITodoTaskStatusWebApiService todoTaskStatusService
 
 @{
+    var returnUrlReferer = this.TempData["returnUrlReferer"] ?? Context.Request.Headers["Referer"].ToString() ?? Url.Action("Index", "TodoTask");
+
     TodoTaskModel todoTaskModel = Model.TodoTask;
     IEnumerable<(long, string)> statuses = new[]
     {
@@ -9,9 +11,12 @@
         ((long)2, "In Progress"),
         ((long)3, "Completed"),
     };
+
     var dateTimeValue = (todoTaskModel.TaskDueDate == DateTime.MinValue) ?
         string.Empty :
         todoTaskModel.TaskDueDate.ToString("yyyy-MM-ddThh:mm");
+
+    //var returnUrlForCancelButton = QueryHelpers.AddQueryString(Model.ReturnUrl, new {"returnUrlReferer"});
 }
 
 <h3 class="bg-primary text-white text-center p-1">@Model.Title</h3>
@@ -20,6 +25,7 @@
         <form asp-action="@Model.Action" asp-controller="TodoTask" asp-route-id="@(Model.IsCreatedFromTodoListPage ? Model.TodoTask.TodoListId : Model.TodoTask.Id)" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="@Model.ReturnUrl" id="returnUrl" name="returnUrl" />
+            <input type="hidden" asp-for="@returnUrlReferer" id="returnUrlReferer" name="returnUrlReferer" />
             @if ((todoTaskModel.Id ?? 0) != 0)
             {
                 <div class="form-group">
@@ -129,7 +135,7 @@
             </div>
             <div class="mt-2">
                 <button type="submit" class="btn btn-primary">@Model.ButtonActionName</button>
-                <a class="btn btn-secondary" href="@Model.ReturnUrl">Cancel</a>
+                <a class="btn btn-secondary" asp-route-returnUrl="@Model.ReturnUrl" asp-route-returnUrlReferer="@returnUrlReferer">Cancel</a>
             </div>
         </form>
     </div>

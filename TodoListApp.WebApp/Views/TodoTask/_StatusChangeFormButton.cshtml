@@ -1,0 +1,28 @@
+@model (TodoTaskModel TodoTaskModel, string ReturnUrl, string ReturnUrlReferer);
+
+@{
+    string statusAction = default!;
+    string statusActionLabel = default!;
+}
+
+@switch (Model.TodoTaskModel.StatusId)
+{
+    case (long)TaskStatusId.NotStarted:
+        statusAction = "StartAssignedTask";
+        statusActionLabel = "Start";
+        break;
+    case (long)TaskStatusId.InProgress:
+        statusAction = "CompleteAssignedTask";
+        statusActionLabel = "Complete";
+        break;
+    case (long)TaskStatusId.Completed:
+        statusAction = "ResumeAssignedTask";
+        statusActionLabel = "Resume";
+        break;
+}
+
+<form asp-action="@statusAction" asp-controller="TodoTask" asp-route-taskId="@Model.TodoTaskModel.Id" method="post">
+    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+    <input type="hidden" name="returnUrlReferer" value="@Model.ReturnUrlReferer" />
+    <button class="btn btn-primary" type="submit">@statusActionLabel</button>
+</form>
