@@ -9,6 +9,9 @@
         ((long)2, "In Progress"),
         ((long)3, "Completed"),
     };
+    var dateTimeValue = (todoTaskModel.TaskDueDate == DateTime.MinValue) ?
+        string.Empty :
+        todoTaskModel.TaskDueDate.ToString("yyyy-MM-ddThh:mm");
 }
 
 <h3 class="bg-primary text-white text-center p-1">@Model.Title</h3>
@@ -93,18 +96,20 @@
 
                 <span asp-validation-for="@todoTaskModel.Description" class="text-danger"></span>
             </div>
-
-            <input type="hidden" asp-for="@todoTaskModel.CreatedDate" name="CreatedDate" />
-
+            <div class="form-group">
+                <label asp-for="@todoTaskModel.CreatedDate" class="control-label" for="CreatedDate"></label>
+                <input asp-for="@todoTaskModel.CreatedDate" class="form-control" name="CreatedDate" readonly/>
+                <span asp-validation-for="@todoTaskModel.CreatedDate" class="text-danger"></span>
+            </div>
             <div class="form-group">
                 <label asp-for="@todoTaskModel.TaskDueDate" class="control-label" for="TaskDueDate"></label>
                 @if (Model.AllReadonly)
                 {
-                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control" id="TaskDueDate" name="TaskDueDate" readonly min="@DateTime.Now.ToString("yyyy-MM-ddThh:mm")" value="@string.Empty" />
+                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control" id="TaskDueDate" name="TaskDueDate" readonly value="@dateTimeValue" />
                 }
                 else
                 {
-                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control" id="TaskDueDate" name="TaskDueDate" min="@DateTime.Now.ToString("yyyy-MM-ddThh:mm")" value="@string.Empty" />
+                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control" id="TaskDueDate" name="TaskDueDate" value="@dateTimeValue" />
                 }
 
                 <span asp-validation-for="@todoTaskModel.TaskDueDate" class="text-danger"></span>

@@ -31,6 +31,7 @@ public static class ServiceModelsMappingExtensions
             CreatedDate = todoTask.CreatedDate,
             TaskDueDate = todoTask.TaskDueDate,
             TodoListId = todoTask.TodoListId,
+            StatusId = todoTask.StatusId,
             Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status, },
             IsOverDue = todoTask.IsOverDue,
         };

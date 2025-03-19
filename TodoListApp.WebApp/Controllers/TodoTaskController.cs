@@ -3,7 +3,9 @@ using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.MappingExtension;
+using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services.Interfaces;
+using TodoListApp.WebApp.ViewModel;
 
 namespace TodoListApp.WebApp.Controllers;
 
@@ -109,7 +111,32 @@ public class TodoTaskController : Controller
 
     [HttpPost]
     [Route("TodoTask/Delete/{id:long}")]
-    public async Task<IActionResult> DeleteRequest(long id, [FromQuery] string returnUrl = "/")
+    public async Task<IActionResult> DeleteRequest(long id, [FromForm] string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var result = await this.todoTaskWebApiService.DeleteAsync(id);
+
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.Redirect(returnUrl);
+    }
+
+    [HttpGet]
+    [Route("TodoTask/Edit/{id:long}")]
+    public async Task<IActionResult> Edit(long id, [FromQuery] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
@@ -129,6 +156,72 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
+        return this.View("Edit", (result.Value!.MapTodoTaskModel(), returnUrl));
+    }
+
+    [HttpPost]
+    [Route("TodoTask/Edit/{id:long}")]
+    public async Task<IActionResult> EditRequest(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var todoTask = todoTaskModel.MapTodoTask();
+        todoTask.Id = id;
+
+        var result = await this.todoTaskWebApiService.UpdateAsync(todoTask);
+
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
         return this.Redirect(returnUrl);
+    }
+
+    [HttpGet]
+    [Route("TodoTask/Assigned")]
+    public async Task<IActionResult> Assigned(int page = 1, [FromQuery] TodoTaskFilter? todoTaskFilter = null)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.StatusCode(StatusCodes.Status400BadRequest);
+        }
+
+        var result = await this.todoTaskWebApiService.GetAllFilteredAssignedTasksPaginatedAsync(1, todoTaskFilter, page, this.pageSize);
+
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.View("Assigned", new AssignedTodoTasksPageViewModel()
+        {
+            PagedTodoTasks = result.Value!.Items.Select(t => t.MapTodoTaskModel()),
+            PagingInfo = new PagingInfoModel()
+            {
+                Page = result.Value.Page,
+                PageSize = result.Value.PageLength,
+                TotalCount = result.Value.TotalCount,
+                HasNextPage = result.Value.HasNextPage,
+                HasPreviousPage = result.Value.HasPreviousPage,
+                TotalPages = result.Value.Pages,
+            },
+            TodoTaskFilter = todoTaskFilter ?? new TodoTaskFilter(),
+        });
     }
 }

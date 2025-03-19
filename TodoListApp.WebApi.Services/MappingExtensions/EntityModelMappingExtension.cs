@@ -57,7 +57,7 @@ public static class EntityModelMappingExtension
         entity.Description = todoTask.Description;
         entity.StatusId = todoTask.StatusId;
 
-        if (ignoreStatusProperty)
+        if (!ignoreStatusProperty)
         {
             entity.Status = new TodoTaskStatusEntity() { Id = todoTask.StatusId, StatusName = todoTask.Status.Status, };
         }

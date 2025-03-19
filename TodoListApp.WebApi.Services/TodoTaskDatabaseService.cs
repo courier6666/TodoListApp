@@ -9,6 +9,7 @@ using TodoListApp.WebApi.Services.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
 using InvalidOperationException = System.InvalidOperationException;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace TodoListApp.WebApi.Services;
 public class TodoTaskDatabaseService : ITodoTaskDatabaseService
@@ -180,7 +181,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             ToListAsync(token ?? CancellationToken.None);
     }
 
-    private static Expression<Func<TodoTaskEntity, bool>> BuildTodoTaskFilterExpression(TodoTaskFilter todoTaskFilter)
+    private static IQueryable<TodoTaskEntity> FilterTodoTasks(IQueryable<TodoTaskEntity> query, TodoTaskFilter todoTaskFilter)
     {
         ArgumentNullException.ThrowIfNull(todoTaskFilter);
 
@@ -190,48 +191,30 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         if (!string.IsNullOrEmpty(todoTaskFilter.Status))
         {
-            var statusProperty = Expression.Property(param, nameof(TodoTaskEntity.Status));
-
-            var statusNameProperty = Expression.Property(statusProperty, nameof(TodoTaskStatusEntity.StatusName));
-
-            var statusCondition = Expression.Equal(statusNameProperty, Expression.Constant(todoTaskFilter.Status));
-
-            expression = Expression.AndAlso(expression, statusCondition);
+            query = query.Where(t => t.Status.StatusName == todoTaskFilter.Status);
         }
 
         if (todoTaskFilter.MinCreateDate.HasValue)
         {
-            var minCreatedDateProperty = Expression.Property(param, nameof(TodoTaskEntity.CreatedDate));
-            var minCreatedDateCondition = Expression.GreaterThanOrEqual(minCreatedDateProperty, Expression.Constant(todoTaskFilter.MinCreateDate));
-
-            expression = Expression.AndAlso(expression, minCreatedDateCondition);
+            query = query.Where(t => t.CreatedDate >= todoTaskFilter.MinCreateDate);
         }
 
         if (todoTaskFilter.MaxCreateDate.HasValue)
         {
-            var maxCreatedDateProperty = Expression.Property(param, nameof(TodoTaskEntity.CreatedDate));
-            var maxCreatedDateCondition = Expression.LessThanOrEqual(maxCreatedDateProperty, Expression.Constant(todoTaskFilter.MinCreateDate));
-
-            expression = Expression.AndAlso(expression, maxCreatedDateCondition);
+            query = query.Where(t => t.CreatedDate <= todoTaskFilter.MaxCreateDate);
         }
 
         if (todoTaskFilter.MinDueDate.HasValue)
         {
-            var minDueDateProperty = Expression.Property(param, nameof(TodoTaskEntity.TaskDueDate));
-            var minDueDateCondition = Expression.GreaterThanOrEqual(minDueDateProperty, Expression.Constant(todoTaskFilter.MinDueDate));
-
-            expression = Expression.AndAlso(expression, minDueDateCondition);
+            query = query.Where(t => t.TaskDueDate >= todoTaskFilter.MinDueDate);
         }
 
         if (todoTaskFilter.MaxDueDate.HasValue)
         {
-            var maxDueDateProperty = Expression.Property(param, nameof(TodoTaskEntity.TaskDueDate));
-            var maxDueDateCondition = Expression.LessThanOrEqual(maxDueDateProperty, Expression.Constant(todoTaskFilter.MinDueDate));
-
-            expression = Expression.AndAlso(expression, maxDueDateCondition);
+            query = query.Where(t => t.TaskDueDate <= todoTaskFilter.MaxDueDate);
         }
 
-        return Expression.Lambda<Func<TodoTaskEntity, bool>>(expression, param);
+        return query;
     }
 
     public async Task<PagingInfo<TodoTask>> GetAllFilteredAssignedTasksPaginatedAsync(long assigneeId, TodoTaskFilter? todoTaskFilter, int page, int pageLength, CancellationToken? token = null)
@@ -243,10 +226,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         if (todoTaskFilter != null)
         {
-
-            var filterExpression = BuildTodoTaskFilterExpression(todoTaskFilter);
-
-            query = query.Where(filterExpression);
+            query = FilterTodoTasks(query, todoTaskFilter);
 
             switch (todoTaskFilter.OrderBy)
             {
@@ -387,9 +367,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         if (todoTaskFilter != null)
         {
-            var filterExpression = BuildTodoTaskFilterExpression(todoTaskFilter);
-
-            query = query.Where(filterExpression);
+            query = FilterTodoTasks(query, todoTaskFilter);
 
             switch (todoTaskFilter.OrderBy)
             {

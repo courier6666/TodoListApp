@@ -1,0 +1,73 @@
+@model AssignedTodoTasksPageViewModel
+
+@{
+    var todoTaskFilter = Model.TodoTaskFilter;
+    IEnumerable<(string label, string val)> statuses = new[]
+    {
+        ("Not Started", "Not Started"),
+        ("In Progress", "In Progress"),
+        ("Completed", "Completed")
+    };
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-3 position-fixed top-0 start-0 bg-light p-3">
+            <form asp-action="Assigned" asp-controller="TodoTask" method="get">
+                <div class="form-group">
+                    <label asp-for="@todoTaskFilter.MinCreateDate" class="control-label" for="MinCreateDate"></label>
+                    <input asp-for="@todoTaskFilter.MinCreateDate" class="form-control" id="MinCreateDate" name="MinCreateDate" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="@todoTaskFilter.MaxCreateDate" class="control-label" for="MaxCreateDate"></label>
+                    <input asp-for="@todoTaskFilter.MaxCreateDate" class="form-control" id="MaxCreateDate" name="MaxCreateDate" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="@todoTaskFilter.MinDueDate" class="control-label" for="MinDueDate"></label>
+                    <input asp-for="@todoTaskFilter.MinDueDate" class="form-control" id="MinDueDate" name="MinDueDate" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="@todoTaskFilter.MaxDueDate" class="control-label" for="MaxDueDate"></label>
+                    <input asp-for="@todoTaskFilter.MaxDueDate" class="form-control" id="MaxDueDate" name="MaxDueDate" />
+                </div>
+                <div class="form-group">
+                    <label asp-for="@todoTaskFilter.Status" class="control-label" for="Status"></label>
+                    <select asp-for="@todoTaskFilter.Status" name="Status">
+                        @foreach (var status in statuses)
+                        {
+                            if (status.val == todoTaskFilter.Status)
+                            {
+                                <option value="@status.val" selected>@status.label</option>
+                            }
+                            else
+                            {
+                                <option value="@status.val">@status.label</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="mt-2">
+                    <button type="submit" class="btn btn-primary">Find</button>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-9">
+            @foreach (var task in Model.PagedTodoTasks)
+            {
+                <partial name="_TodoTaskSummary" model="task" />
+            }
+            @if (Model.PagedTodoTasks.Any())
+            {
+                <div page-model="@Model.PagingInfo"
+                     page-action="Assigned"
+                     page-arrow-class="btn"
+                     page-class="btn p-1"
+                     page-selected-class="btn bg-black text-white p-1"
+                     class="d-flex flex-row shadow-sm m-2"
+                     number-of-pages-from-selected-page-visible="3"
+                     page-left-symbol="fa-solid fa-angle-left black"
+                     page-right-symbol="fa-solid fa-angle-right"></div>
+            }
+        </div>
+    </div>
+</div>

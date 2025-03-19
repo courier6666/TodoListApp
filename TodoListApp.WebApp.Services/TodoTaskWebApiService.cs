@@ -136,7 +136,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     public async Task<Result<IEnumerable<TodoTask>>> GetAllFilteredAssignedTasksAsync(long assigneedId, TodoTaskFilter? todoTaskFilter)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}/assigned/{assigneedId}{GetQueryStringFromTodoTaskFilter(todoTaskFilter)}");
+            await this.httpClient.GetAsync($"{BaseUrl}/assigned/{assigneedId}?{GetQueryStringFromTodoTaskFilter(todoTaskFilter, false)}");
 
         if (!response.IsSuccessStatusCode)
         {
@@ -160,7 +160,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}/assigned/{assigneedId}{GetQueryStringFromTodoTaskFilter(todoTaskFilter)}&page={page}&pageLength={pageLength}");
+            await this.httpClient.GetAsync($"{BaseUrl}/assigned/{assigneedId}?{GetQueryStringFromTodoTaskFilter(todoTaskFilter, false)}&page={page}&pageLength={pageLength}");
 
         if (!response.IsSuccessStatusCode)
         {

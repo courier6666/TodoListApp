@@ -6,7 +6,6 @@ public class TodoTaskFilter
 {
     public TodoTaskFilter()
     {
-
     }
 
     public DateTime? MaxCreateDate { get; set; } = default!;
