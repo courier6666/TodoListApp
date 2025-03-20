@@ -1,0 +1,67 @@
+@model TodoTasksIndexPageViewModel
+
+@{
+    var returnUrl = QueryHelpers.AddQueryString(this.Context.Request.Path.ToString(), this.Context.Request.Query);
+    this.ViewData["returnUrl"] = returnUrl;
+}
+
+
+
+<div class="container">
+    <form class="d-flex mx-auto" method="get" asp-action="Index" asp-controller="TodoTask">
+        <div id="searchBarGroupIndex" class="input-group rounded-pill">
+            <input name="title" asp-for="@Model.Title" class="form-control rounded-pill border-0" type="search" placeholder="Search..." aria-label="Search" onfocus="setFocus(this)" onblur="resetFocus(this)">
+            <button class="btn btn-outline-secondary border-0 rounded-pill" type="submit">
+                <i class="fa-solid fa-search"></i>
+            </button>
+        </div>
+    </form>
+    <div class="d-grid gap-3">
+        @foreach (var todoTask in Model.PagedTodoTasks)
+        {
+            <partial name="_TodoTaskSummary" model="todoTask" />
+        }
+    </div>
+
+
+    <div class="m-1 text-center">
+        <a class="btn btn-primary" asp-controller="TodoList" asp-action="Create">Create New Todo List</a>
+    </div>
+
+    @if (Model.PagedTodoTasks.Any())
+    {
+        <div page-model="@Model.PagingInfo"
+             page-action="Index"
+             page-arrow-class="btn"
+             page-class="btn p-1"
+             page-selected-class="btn bg-black text-white p-1"
+             class="d-flex flex-row shadow-sm m-2"
+             number-of-pages-from-selected-page-visible="3"
+             page-left-symbol="fa-solid fa-angle-left black"
+             page-right-symbol="fa-solid fa-angle-right"></div>
+    }
+</div>
+
+<script>
+    let searchBarGroupObj = document.getElementById("searchBarGroupIndex");
+    searchBarGroupObj.style.borderWidth = '1px';
+    searchBarGroupObj.style.borderColor = 'grey';
+    searchBarGroupObj.style.borderStyle = 'solid';
+
+    function setFocus(element) {
+
+        element.style.outline = 'none'; element.style.boxShadow = 'none'; element.style.borderColor = 'inherit';
+        searchBarGroupObj.style.borderWidth = '2px';
+        searchBarGroupObj.style.borderColor = 'black';
+        searchBarGroupObj.style.borderStyle = 'solid';
+        console.log(1);
+    }
+
+    function resetFocus(element) {
+        // Reset the border to the previous style when blurred
+        searchBarGroupObj.style.borderWidth = '1px';
+        searchBarGroupObj.style.borderColor = 'grey';  // Resets to the previous border color
+        searchBarGroupObj.style.borderStyle = 'solid';
+        console.log(2);
+    }
+</script>

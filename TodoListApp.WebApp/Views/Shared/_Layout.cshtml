@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TodoListApp.WebApp.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/font-awesome/css/all.css"/>
 </head>
 <body>
     <header>
@@ -25,8 +26,22 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="TodoList" asp-action="Index">Todo Lists</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="TodoTask" asp-action="Assigned">Assigned Tasks</a>
+                        </li>
                     </ul>
                 </div>
+                <form class="d-flex mx-auto" method="get" asp-action="Index" asp-controller="TodoTask">
+                    <div id = "searchBarGroup" class="input-group rounded-pill">
+                        <input name="title" class="form-control rounded-pill border-0" type="search" placeholder="Search..." aria-label="Search" onfocus="setFocus(this)" onblur="resetFocus(this)">
+                        <button class="btn btn-outline-secondary border-0 rounded-pill" type="submit">
+                            <i class="fa-solid fa-search"></i>
+                        </button>
+                    </div>
+                </form>
             </div>
         </nav>
     </header>
@@ -44,6 +59,29 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        let searchBarGroupObj = document.getElementById("searchBarGroup");
+        searchBarGroupObj.style.borderWidth = '1px';
+        searchBarGroupObj.style.borderColor = 'grey';
+        searchBarGroupObj.style.borderStyle = 'solid';
+
+        function setFocus(element) {
+
+            element.style.outline = 'none'; element.style.boxShadow = 'none'; element.style.borderColor = 'inherit';
+            searchBarGroupObj.style.borderWidth = '2px';
+            searchBarGroupObj.style.borderColor = 'black';
+            searchBarGroupObj.style.borderStyle = 'solid';
+            console.log(1);
+        }
+
+        function resetFocus(element) {
+            // Reset the border to the previous style when blurred
+            searchBarGroupObj.style.borderWidth = '1px';
+            searchBarGroupObj.style.borderColor = 'grey';  // Resets to the previous border color
+            searchBarGroupObj.style.borderStyle = 'solid';
+            console.log(2);
+        }
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -24,9 +24,29 @@ public class TodoTaskController : Controller
         this.todoListWebApiService = todoListWebApiService;
     }
 
-    public IActionResult Index()
+    [HttpGet]
+    public async Task<IActionResult> Index([FromQuery] int page = 1, [FromQuery] string? title = null)
     {
-        return View();
+        var result = await this.todoTaskWebApiService.GetAllTodoTasksByTitlePaginatedAsync(title, page, this.pageSize);
+        if (result.Failed)
+        {
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.View("Index", new TodoTasksIndexPageViewModel()
+        {
+            PagedTodoTasks = result.Value!.Items.Select(t => t.MapTodoTaskModel()),
+            PagingInfo = new PagingInfoModel()
+            {
+                Page = result.Value!.Page,
+                PageSize = this.pageSize,
+                TotalCount = result.Value.TotalCount,
+                HasNextPage = result.Value.HasNextPage,
+                HasPreviousPage = result.Value.HasPreviousPage,
+                TotalPages = result.Value.Pages,
+            },
+            Title = title,
+        });
     }
 
     [HttpGet]

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http.Json;
 using System.Text;
@@ -262,6 +263,51 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         }
 
         return Result.Failure((int)response.StatusCode, response.ToString());
+    }
+
+    public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTitlePaginatedAsync(string title, int page, int pageLength)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{BaseUrl}?page={page}&pageLength={pageLength}{(!string.IsNullOrWhiteSpace(title) ? "&title=" + title : string.Empty)}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<PagingInfo<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>();
+
+        if (pagedTodoTaskWebApiModels is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task collection!");
+        }
+
+        return Result<PagingInfo<TodoTask>>.
+            Success(pagedTodoTaskWebApiModels.MapTo(t => t.MapToTodoTask()), (int)response.StatusCode);
+    }
+
+    public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTitleAsync(string title)
+    {
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{BaseUrl}{(string.IsNullOrWhiteSpace(title) ? "?title=" + title : string.Empty)}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<IEnumerable<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>();
+
+        if (todoTaskWebApiModels is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task collection!");
+        }
+
+        return Result<IEnumerable<TodoTask>>.
+            Success(todoTaskWebApiModels.Select(t => t.MapToTodoTask()), (int)response.StatusCode);
     }
 
     private static string GetQueryStringFromTodoTaskFilter(TodoTaskFilter? todoTaskFilter, bool includePrefix = true)

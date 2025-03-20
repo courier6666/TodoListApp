@@ -181,42 +181,6 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             ToListAsync(token ?? CancellationToken.None);
     }
 
-    private static IQueryable<TodoTaskEntity> FilterTodoTasks(IQueryable<TodoTaskEntity> query, TodoTaskFilter todoTaskFilter)
-    {
-        ArgumentNullException.ThrowIfNull(todoTaskFilter);
-
-        var param = Expression.Parameter(typeof(TodoTaskEntity), "task");
-
-        Expression expression = Expression.Constant(true);
-
-        if (!string.IsNullOrEmpty(todoTaskFilter.Status))
-        {
-            query = query.Where(t => t.Status.StatusName == todoTaskFilter.Status);
-        }
-
-        if (todoTaskFilter.MinCreateDate.HasValue)
-        {
-            query = query.Where(t => t.CreatedDate >= todoTaskFilter.MinCreateDate);
-        }
-
-        if (todoTaskFilter.MaxCreateDate.HasValue)
-        {
-            query = query.Where(t => t.CreatedDate <= todoTaskFilter.MaxCreateDate);
-        }
-
-        if (todoTaskFilter.MinDueDate.HasValue)
-        {
-            query = query.Where(t => t.TaskDueDate >= todoTaskFilter.MinDueDate);
-        }
-
-        if (todoTaskFilter.MaxDueDate.HasValue)
-        {
-            query = query.Where(t => t.TaskDueDate <= todoTaskFilter.MaxDueDate);
-        }
-
-        return query;
-    }
-
     public async Task<PagingInfo<TodoTask>> GetAllFilteredAssignedTasksPaginatedAsync(long assigneeId, TodoTaskFilter? todoTaskFilter, int page, int pageLength, CancellationToken? token = null)
     {
         var query = this.dbContext.TodoTasks.
@@ -392,5 +356,61 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         }
 
         return await query.Select(t => t.MapToTodoTask()).ToListAsync(token ?? CancellationToken.None);
+    }
+
+    public async Task<IEnumerable<TodoTask>> GetAllTodoTasksByTitleAsync(string title, CancellationToken? token = null)
+    {
+        return await this.dbContext.TodoTasks.
+            AsNoTracking().
+            Include(t => t.Status).
+            Where(t => t.Title.Contains(title)).
+            Select(t => t.MapToTodoTask()).
+            ToListAsync(token ?? CancellationToken.None);
+    }
+
+    public async Task<PagingInfo<TodoTask>> GetAllTodoTasksByTitlePaginatedAsync(string title, int page, int pageLength, CancellationToken? token = null)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+        var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status).Where(t => t.Title.Contains(title));
+        var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+        var pagedItems = await query.Skip((page - 1) * pageLength)
+            .Take(pageLength).Select(t => t.MapToTodoTask())
+            .ToListAsync(token ?? CancellationToken.None);
+
+        return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
+    }
+
+    private static IQueryable<TodoTaskEntity> FilterTodoTasks(IQueryable<TodoTaskEntity> query, TodoTaskFilter todoTaskFilter)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskFilter);
+
+        if (!string.IsNullOrEmpty(todoTaskFilter.Status))
+        {
+            query = query.Where(t => t.Status.StatusName == todoTaskFilter.Status);
+        }
+
+        if (todoTaskFilter.MinCreateDate.HasValue)
+        {
+            query = query.Where(t => t.CreatedDate >= todoTaskFilter.MinCreateDate);
+        }
+
+        if (todoTaskFilter.MaxCreateDate.HasValue)
+        {
+            query = query.Where(t => t.CreatedDate <= todoTaskFilter.MaxCreateDate);
+        }
+
+        if (todoTaskFilter.MinDueDate.HasValue)
+        {
+            query = query.Where(t => t.TaskDueDate >= todoTaskFilter.MinDueDate);
+        }
+
+        if (todoTaskFilter.MaxDueDate.HasValue)
+        {
+            query = query.Where(t => t.TaskDueDate <= todoTaskFilter.MaxDueDate);
+        }
+
+        return query;
     }
 }

@@ -234,7 +234,7 @@ public class TodoTaskController : ControllerBase
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetMultiple([FromQuery] int? page, [FromQuery] int? pageLength)
+    public async Task<IActionResult> GetMultiple([FromQuery] int? page, [FromQuery] int? pageLength, [FromQuery] string? title = null)
     {
         if (page == null ^ pageLength == null)
         {
@@ -263,18 +263,21 @@ public class TodoTaskController : ControllerBase
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-                var pagedTodoTasks = await this.todoTaskDatabaseService.GetAtPageAsync(page.Value, pageLength.Value);
+                var pagedTodoTasks = (title == null) ?
+                    await this.todoTaskDatabaseService.GetAtPageAsync(page.Value, pageLength.Value) :
+                    await this.todoTaskDatabaseService.GetAllTodoTasksByTitlePaginatedAsync(title, page.Value, pageLength.Value);
 
                 return this.Ok(pagedTodoTasks.MapTo(t => t.MapToTodoTaskModel()));
             }
-            else
-            {
-                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-                var todoTasks = await this.todoTaskDatabaseService.GetAllAsync();
+            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-                return this.Ok(todoTasks.Select(t => t.MapToTodoTaskModel()));
-            }
+            var todoTasks = (title == null) ?
+                await this.todoTaskDatabaseService.GetAllAsync() :
+                await this.todoTaskDatabaseService.GetAllTodoTasksByTitleAsync(title);
+
+            return this.Ok(todoTasks.Select(t => t.MapToTodoTaskModel()));
+
         }
         catch (ArgumentException ex)
         {

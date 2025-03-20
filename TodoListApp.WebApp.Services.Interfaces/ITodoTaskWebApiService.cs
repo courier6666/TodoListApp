@@ -16,4 +16,8 @@ public interface ITodoTaskWebApiService : ICrudWebApiService<TodoTask>, IPaginat
     Task<Result<PagingInfo<TodoTask>>> GetAllFilteredAssignedTasksPaginatedAsync(long assigneedId, TodoTaskFilter? todoTaskFilter, int page, int pageLength);
 
     Task<Result<IEnumerable<TodoTask>>> GetAllFilteredAssignedTasksAsync(long assigneedId, TodoTaskFilter? todoTaskFilter);
+
+    Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTitlePaginatedAsync(string title, int page, int pageLength);
+
+    Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTitleAsync(string title);
 }
