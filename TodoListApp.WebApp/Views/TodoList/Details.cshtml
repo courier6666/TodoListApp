@@ -1,6 +1,52 @@
 @model TodoListModel
 
-<partial name="_TodoListSummary" model="Model"/>
+@{
+    var request = this.Context.Request;
+
+    // Gettting return url that will be passed to next pages from this page.
+
+    var returnUrl = $"{request.Scheme}://{request.Host}{QueryHelpers.AddQueryString(request.Path.ToString(), request.Query)}";
+
+    // Adding previous return url to chain return urls in order to get to the first initial page
+    if (this.ViewData.ContainsKey("returnUrlReferal"))
+    {
+
+        Uri uri = new Uri(returnUrl ?? string.Empty);
+
+        var queryParams = QueryHelpers.
+            ParseQuery(uri.Query).ToDictionary(i => i.Key, i => i.Value);
+
+        queryParams["returnUrl"] = this.ViewData["returnUrlReferal"] as string ?? string.Empty;
+
+        returnUrl = QueryHelpers.AddQueryString(uri.AbsolutePath, queryParams);
+    }
+    else
+    {
+        returnUrl = returnUrl ?? "/";
+    }
+}
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">
+            @Model.Title
+        </h5>
+        <p class="card-text">
+            @Model.Description
+        </p>
+    </div>
+    <div class="card-footer">
+        <div class="d-flex flex-row justify-content-start gap-3">
+            <a class="btn btn-dark" asp-action="Edit" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">Edit</a>
+            <a class="btn btn-dark" asp-action="Delete" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">Delete</a>
+            @*
+            Return Url referal is previous page, from where we got to this page
+            *@
+            <a class="btn btn-dark" href='@(this.ViewData["returnUrlReferal"] as string ?? string.Empty)'>Back</a>
+            <a class="btn btn-dark" asp-action="AddTodoTask" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">Add New Task</a>
+        </div>
+    </div>
+</div>
 
 @foreach(var task in Model.Tasks)
 {

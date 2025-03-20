@@ -1,12 +1,11 @@
-@model (TodoTaskModel TodoTaskModel, string ReturnUrl)
+@model TodoTaskModel
 
 <partial name="_TodoTaskEditor" model='new TodoTaskEditorViewModel(){
-    TodoTask = Model.TodoTaskModel,
+    TodoTask = Model,
     Action = "Edit",
     IsCreatedFromTodoListPage = false,
     Title = "Edit Task",
-    ButtonActionName = "Save",
-    ReturnUrl = Model.ReturnUrl,
+    ButtonActionName = "Save"
 }' />
 
 @section Scripts {

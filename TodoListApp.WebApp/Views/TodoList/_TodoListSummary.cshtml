@@ -1,7 +1,23 @@
 @model TodoListModel
 
 @{
-    var returnUrl = this.ViewData["returnUrlReferal"] as string ?? this.ViewData["returnUrl"] as  string ?? "/";
+    var returnUrl = string.Empty;
+
+    if (this.ViewData.ContainsKey("returnUrlReferal") && this.ViewData.ContainsKey("returnUrl"))
+    {
+        Uri uri = new Uri(this.ViewData["returnUrl"] as string ?? string.Empty);
+
+        var queryParams = QueryHelpers.
+            ParseQuery(uri.Query).ToDictionary(i => i.Key, i => i.Value);
+
+        queryParams["returnUrl"] = this.ViewData["returnUrlReferal"] as string ?? string.Empty;
+
+        returnUrl = QueryHelpers.AddQueryString(uri.AbsolutePath, queryParams);
+    }
+    else
+    {
+        returnUrl = this.ViewData["returnUrl"] as string ?? "/";
+    }
 }
 
 <div class="card">

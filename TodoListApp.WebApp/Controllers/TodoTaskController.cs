@@ -31,7 +31,7 @@ public class TodoTaskController : Controller
 
     [HttpGet]
     [Route("TodoList/{id:long}/AddTodoTask")]
-    public async Task<IActionResult> AddTodoTask(long id, [FromQuery] string returnUrl = "/")
+    public async Task<IActionResult> AddTodoTask(long id, string returnUrl = "/")
     {
         var foundTodoList = await this.todoListWebApiService.GetByIdAsync(id);
 
@@ -45,6 +45,7 @@ public class TodoTaskController : Controller
             return this.Redirect(returnUrl);
         }
 
+        this.ViewData["returnUrlReferal"] = returnUrl;
         return await Task.FromResult(this.View("AddTodoTask", new TodoTaskModel()
         {
             TodoListId = id,
@@ -107,7 +108,8 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.View("Delete", (result.Value!.MapTodoTaskModel(), returnUrl));
+        this.ViewData["returnUrlReferal"] = returnUrl;
+        return this.View("Delete", result.Value!.MapTodoTaskModel());
     }
 
     [HttpPost]
@@ -157,7 +159,8 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.View("Edit", (result.Value!.MapTodoTaskModel(), returnUrl));
+        this.ViewData["returnUrlReferal"] = returnUrl;
+        return this.View("Edit", result.Value!.MapTodoTaskModel());
     }
 
     [HttpPost]
@@ -273,14 +276,14 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
+        this.ViewData["returnUrlReferal"] = returnUrl;
         return this.View("Details", result.Value!.MapTodoTaskModel());
     }
 
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Start")]
-    public async Task<IActionResult> StartAssignedTask(long taskId, string returnUrl = "/", string? returnUrlReferer = null)
+    public async Task<IActionResult> StartAssignedTask(long taskId, string returnUrl = "/")
     {
-        this.TempData["returnUrlReferer"] = returnUrlReferer;
         if (!this.ModelState.IsValid)
         {
             return this.Redirect(returnUrl);

@@ -2,6 +2,8 @@
 
 @{
     TodoListModel todoListModel = Model.TodoList;
+
+    // Return url to return to the previous page
     string returnUrl = this.ViewData["returnUrlReferal"] as string ?? Url.Action("Index", "TodoList") ?? "/";
 }
 
