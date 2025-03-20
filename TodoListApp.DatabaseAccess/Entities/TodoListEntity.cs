@@ -1,10 +1,14 @@
 namespace TodoListApp.DatabaseAccess.Entities;
 public class TodoListEntity : Entity
 {
-    public TodoListEntity() { }
+    public TodoListEntity()
+    {
+    }
 
     public TodoListEntity(long id)
-        : base(id) { }
+        : base(id)
+    {
+    }
 
     public string Title { get; set; } = default!;
 

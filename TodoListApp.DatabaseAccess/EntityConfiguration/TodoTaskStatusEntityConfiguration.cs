@@ -7,15 +7,17 @@ public class TodoTaskStatusEntityConfiguration : IEntityTypeConfiguration<TodoTa
 {
     public void Configure(EntityTypeBuilder<TodoTaskStatusEntity> builder)
     {
-        builder.HasKey(t => t.Id);
+        ArgumentNullException.ThrowIfNull(builder);
 
-        builder.Property(t => t.StatusName).
-            IsRequired();
+        _ = builder.HasKey(t => t.Id);
 
-        builder.HasIndex(t => t.StatusName).
-            IsUnique();
+        _ = builder.Property(t => t.StatusName).
+                IsRequired();
 
-        builder.Property(t => t.StatusName).
-            HasMaxLength(64);
+        _ = builder.HasIndex(t => t.StatusName).
+                IsUnique();
+
+        _ = builder.Property(t => t.StatusName).
+                HasMaxLength(64);
     }
 }

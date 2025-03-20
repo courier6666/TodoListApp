@@ -9,17 +9,17 @@ public class TodoListEntityConfiguration : IEntityTypeConfiguration<TodoListEnti
     {
         ArgumentNullException.ThrowIfNull(builder);
 
-        builder.HasKey(e => e.Id);
+        _ = builder.HasKey(e => e.Id);
 
-        builder.Property(e => e.Title).
-            HasMaxLength(200).
-            IsRequired();
+        _ = builder.Property(e => e.Title).
+                HasMaxLength(200).
+                IsRequired();
 
-        builder.Property(e => e.Description).
-            HasMaxLength(1024).
-            IsRequired();
+        _ = builder.Property(e => e.Description).
+                HasMaxLength(1024).
+                IsRequired();
 
-        builder.HasMany(e => e.Tasks).
-            WithOne(t => t.TodoList);
+        _ = builder.HasMany(e => e.Tasks).
+                WithOne(t => t.TodoList);
     }
 }

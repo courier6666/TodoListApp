@@ -2,10 +2,14 @@ namespace TodoListApp.DatabaseAccess.Entities
 {
     public class TodoTaskEntity : Entity
     {
-        public TodoTaskEntity() { }
+        public TodoTaskEntity()
+        {
+        }
 
         public TodoTaskEntity(long id)
-            : base(id) { }
+            : base(id)
+        {
+        }
 
         public string Title { get; set; } = default!;
 
@@ -17,12 +21,14 @@ namespace TodoListApp.DatabaseAccess.Entities
 
         public long StatusId { get; set; }
 
-        public TodoTaskStatusEntity Status { get; set; }
+        public TodoTaskStatusEntity Status { get; set; } = default!;
 
         public long? AssigneeId { get; set; }
 
         public long TodoListId { get; set; }
 
-        public TodoListEntity TodoList { get; set; }
+        public TodoListEntity TodoList { get; set; } = default!;
+
+        public virtual ICollection<TodoTaskTagEntity> Tags { get; set; } = default!;
     }
 }

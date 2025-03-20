@@ -113,6 +113,42 @@ namespace TodoListApp.WebApi.Migrations
                     b.ToTable("TodoTasksStatuses");
                 });
 
+            modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoTaskTagEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("TagName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TagName")
+                        .IsUnique();
+
+                    b.ToTable("TodoTaskTagEntity");
+                });
+
+            modelBuilder.Entity("TodoTaskEntityTodoTaskTagEntity", b =>
+                {
+                    b.Property<long>("TagsId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TasksId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("TagsId", "TasksId");
+
+                    b.HasIndex("TasksId");
+
+                    b.ToTable("TodoTaskEntityTodoTaskTagEntity");
+                });
+
             modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoTaskEntity", b =>
                 {
                     b.HasOne("TodoListApp.DatabaseAccess.Entities.TodoTaskStatusEntity", "Status")
@@ -130,6 +166,21 @@ namespace TodoListApp.WebApi.Migrations
                     b.Navigation("Status");
 
                     b.Navigation("TodoList");
+                });
+
+            modelBuilder.Entity("TodoTaskEntityTodoTaskTagEntity", b =>
+                {
+                    b.HasOne("TodoListApp.DatabaseAccess.Entities.TodoTaskTagEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TagsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TodoListApp.DatabaseAccess.Entities.TodoTaskEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TasksId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoListEntity", b =>

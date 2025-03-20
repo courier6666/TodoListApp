@@ -7,33 +7,38 @@ public class TodoTaskEntityConfiguration : IEntityTypeConfiguration<TodoTaskEnti
 {
     public void Configure(EntityTypeBuilder<TodoTaskEntity> builder)
     {
-        builder.HasKey(t => t.Id);
+        ArgumentNullException.ThrowIfNull(builder);
 
-        builder.Property(e => e.Title).
-            HasMaxLength(200).
-            IsRequired();
+        _ = builder.HasKey(t => t.Id);
 
-        builder.Property(e => e.Description).
-            HasMaxLength(1024).
-            IsRequired();
+        _ = builder.Property(e => e.Title).
+                HasMaxLength(200).
+                IsRequired();
 
-        builder.Property(e => e.AssigneeId).
-            IsRequired(false);
+        _ = builder.Property(e => e.Description).
+                HasMaxLength(1024).
+                IsRequired();
 
-        builder.HasOne(t => t.Status).
-            WithMany().
-            HasForeignKey(t => t.StatusId);
+        _ = builder.Property(e => e.AssigneeId).
+                IsRequired(false);
 
-        builder.Property(t => t.StatusId).
-            IsRequired();
+        _ = builder.HasOne(t => t.Status).
+                WithMany().
+                HasForeignKey(t => t.StatusId);
 
-        builder.Property(t => t.StatusId).
-            HasDefaultValue(1);
+        _ = builder.Property(t => t.StatusId).
+                IsRequired();
 
-        builder.ToTable(t => t.HasCheckConstraint("CK_TaskDueDateLargerThanCreateDate", "[TaskDueDate] >= [CreatedDate]"));
+        _ = builder.Property(t => t.StatusId).
+                HasDefaultValue(1);
 
-        builder.HasOne(t => t.TodoList).
-            WithMany(t => t.Tasks).
-            HasForeignKey(t => t.TodoListId);
+        _ = builder.ToTable(t => t.HasCheckConstraint("CK_TaskDueDateLargerThanCreateDate", "[TaskDueDate] >= [CreatedDate]"));
+
+        _ = builder.HasOne(t => t.TodoList).
+                WithMany(t => t.Tasks).
+                HasForeignKey(t => t.TodoListId);
+
+        _ = builder.HasMany(t => t.Tags).
+                WithMany(t => t.Tasks);
     }
 }
