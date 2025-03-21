@@ -131,7 +131,7 @@ namespace TodoListApp.WebApi.Migrations
                     b.HasIndex("TagName")
                         .IsUnique();
 
-                    b.ToTable("TodoTaskTagEntity");
+                    b.ToTable("TodoTaskTags");
                 });
 
             modelBuilder.Entity("TodoTaskEntityTodoTaskTagEntity", b =>

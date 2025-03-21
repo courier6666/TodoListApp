@@ -1,6 +1,6 @@
 using System.Runtime.Serialization;
 
-namespace TodoListApp.SharedFeatures.Enums;
+namespace TodoListApp.WebApi.Services.Models.Enums;
 public enum ChangeTaskStatusResult
 {
     [EnumMember(Value = "Success")]

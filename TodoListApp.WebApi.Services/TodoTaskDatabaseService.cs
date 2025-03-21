@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.DatabaseAccess.Entities;
@@ -6,10 +5,10 @@ using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.Services.Models;
+using TodoListApp.WebApi.Services.Models.Enums;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
-using InvalidOperationException = System.InvalidOperationException;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Azure;
 
 namespace TodoListApp.WebApi.Services;
 public class TodoTaskDatabaseService : ITodoTaskDatabaseService
@@ -142,7 +141,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         if (foundTask != null)
         {
-            this.dbContext.TodoTasks.Remove(foundTask);
+            _ = this.dbContext.TodoTasks.Remove(foundTask);
             return true;
         }
 
@@ -151,7 +150,11 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
     public async Task<IEnumerable<TodoTask>> GetAllAssignedTasksAsync(long assigneeId, CancellationToken? token = null)
     {
-        return await this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status).Where(t => t.AssigneeId == assigneeId)
+        return await this.dbContext.TodoTasks
+            .AsNoTracking()
+            .Include(t => t.Status)
+            .Include(t => t.Tags)
+            .Where(t => t.AssigneeId == assigneeId)
             .Select(t => t.MapToTodoTask())
             .ToListAsync(token ?? CancellationToken.None);
     }
@@ -160,6 +163,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
     {
         var query = this.dbContext.TodoTasks.AsNoTracking()
             .Include(t => t.Status)
+            .Include(t => t.Tags)
             .Where(t => t.AssigneeId == assigneeId);
 
         var totalCount = await query.CountAsync(token ?? CancellationToken.None);
@@ -177,6 +181,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return await this.dbContext.TodoTasks.
             AsNoTracking().
             Include(t => t.Status).
+            Include(t => t.Tags).
             Select(t => t.MapToTodoTask()).
             ToListAsync(token ?? CancellationToken.None);
     }
@@ -185,6 +190,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
     {
         var query = this.dbContext.TodoTasks.
             Include(t => t.Status).
+            Include(t => t.Tags).
             AsNoTracking().
             Where(t => t.AssigneeId == assigneeId);
 
@@ -233,15 +239,29 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         return await this.dbContext.TodoTasks
             .Include(t => t.Status)
+            .Include(t => t.Tags)
             .AsNoTracking()
             .Where(t => t.TodoListId == todoListId)
             .Select(t => t.MapToTodoTask())
             .ToListAsync(token ?? CancellationToken.None);
     }
 
-    public Task<IEnumerable<TodoTask>?> GetAllTasksForTodoListAsync(long todoListId, CancellationToken? token = null)
+    public async Task<IEnumerable<TodoTask>?> GetAllTasksForTodoListAsync(long todoListId, CancellationToken? token = null)
     {
-        throw new NotImplementedException();
+        var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
+
+        if (foundTodoList == null)
+        {
+            return null;
+        }
+
+        return await this.dbContext.TodoTasks
+            .AsNoTracking()
+            .Include(t => t.Status)
+            .Include(t => t.Tags)
+            .Where(t => t.TodoListId == todoListId)
+            .Select(t => t.MapToTodoTask())
+            .ToListAsync(token ?? CancellationToken.None);
     }
 
     public async Task<PagingInfo<TodoTask>?> GetAllTasksForTodoListPaginatedAsync(long todoListId, int page, int pageLength, CancellationToken? token = null)
@@ -256,7 +276,10 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             return null;
         }
 
-        var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status)
+        var query = this.dbContext.TodoTasks
+            .AsNoTracking()
+            .Include(t => t.Status)
+            .Include(t => t.Tags)
             .Where(t => t.TodoListId == todoListId);
 
         var totalCount = await query.CountAsync(token ?? CancellationToken.None);
@@ -273,7 +296,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
-        var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status);
+        var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status).Include(t => t.Tags);
         var totalCount = await query.CountAsync(token ?? CancellationToken.None);
         var pagedItems = await query.Skip((page - 1) * pageLength)
             .Take(pageLength).Select(t => t.MapToTodoTask())
@@ -287,6 +310,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         var todoTaskEntity = await this.dbContext.TodoTasks.
             AsNoTracking().
             Include(t => t.Status).
+            Include(t => t.Tags).
             FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None);
 
         return todoTaskEntity?.MapToTodoTask();
@@ -294,18 +318,19 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
     public void Save()
     {
-        this.dbContext.SaveChanges();
+        _ = this.dbContext.SaveChanges();
     }
 
     public async Task SaveAsync(CancellationToken? token = null)
     {
-        await this.dbContext.SaveChangesAsync();
+        _ = await this.dbContext.SaveChangesAsync();
     }
 
     public bool Update(TodoTask entity)
     {
         var foundTask = this.dbContext.TodoTasks.
             Include(t => t.Status).
+            Include(t => t.Tags).
             FirstOrDefault(t => t.Id == entity.Id);
 
         if (foundTask == null)
@@ -326,6 +351,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
     {
         var query = this.dbContext.TodoTasks.
             Include(t => t.Status).
+            Include(t => t.Tags).
             AsNoTracking().
             Where(t => t.AssigneeId == assigneeId);
 
@@ -363,6 +389,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return await this.dbContext.TodoTasks.
             AsNoTracking().
             Include(t => t.Status).
+            Include(t => t.Tags).
             Where(t => t.Title.Contains(title)).
             Select(t => t.MapToTodoTask()).
             ToListAsync(token ?? CancellationToken.None);
@@ -373,8 +400,96 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
-        var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status).Where(t => t.Title.Contains(title));
+        var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status).Include(t => t.Tags).Where(t => t.Title.Contains(title));
         var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+        var pagedItems = await query.Skip((page - 1) * pageLength)
+            .Take(pageLength).Select(t => t.MapToTodoTask())
+            .ToListAsync(token ?? CancellationToken.None);
+
+        return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
+    }
+
+    public async Task<IEnumerable<TodoTask>?> GetAllTodoTasksByTagIdAsync(long todoTaskTagId, CancellationToken? token = null)
+    {
+        var foundTag = await this.dbContext.TodoTaskTags.
+            FirstOrDefaultAsync(t => t.Id == todoTaskTagId);
+
+        if (foundTag == null)
+        {
+            return null;
+        }
+
+        return await this.dbContext.TodoTasks.
+            AsNoTracking().
+            Include(t => t.Tags).
+            Include(t => t.Status).
+            Where(t => t.Tags.Any(tag => tag.Id == foundTag.Id)).
+            Select(t => t.MapToTodoTask()).
+            ToListAsync(token ?? CancellationToken.None);
+    }
+
+    public async Task<PagingInfo<TodoTask>?> GetAllTodoTasksByTagIdPaginatedAsync(long todoTaskTagId, int page, int pageLength, CancellationToken? token = null)
+    {
+        var foundTag = await this.dbContext.TodoTaskTags.
+            FirstOrDefaultAsync(t => t.Id == todoTaskTagId);
+
+        if (foundTag == null)
+        {
+            return null;
+        }
+
+        var query = this.dbContext.TodoTasks.
+            AsNoTracking().
+            Include(t => t.Tags).
+            Include(t => t.Status).
+            Where(t => t.Tags.Any(tag => tag.Id == foundTag.Id));
+
+        var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+
+        var pagedItems = await query.Skip((page - 1) * pageLength)
+            .Take(pageLength).Select(t => t.MapToTodoTask())
+            .ToListAsync(token ?? CancellationToken.None);
+
+        return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
+    }
+
+    public async Task<IEnumerable<TodoTask>?> GetAllTodoTasksByTagNameAsync(string todoTaskTagName, CancellationToken? token = null)
+    {
+        var foundTag = await this.dbContext.TodoTaskTags.
+            FirstOrDefaultAsync(t => t.TagName == todoTaskTagName);
+
+        if (foundTag == null)
+        {
+            return null;
+        }
+
+        return await this.dbContext.TodoTasks.
+            AsNoTracking().
+            Include(t => t.Tags).
+            Include(t => t.Status).
+            Where(t => t.Tags.Any(tag => tag.Id == foundTag.Id)).
+            Select(t => t.MapToTodoTask()).
+            ToListAsync(token ?? CancellationToken.None);
+    }
+
+    public async Task<PagingInfo<TodoTask>?> GetAllTodoTasksByTagNamePaginatedAsync(string todoTaskTagName, int page, int pageLength, CancellationToken? token = null)
+    {
+        var foundTag = await this.dbContext.TodoTaskTags.
+            FirstOrDefaultAsync(t => t.TagName == todoTaskTagName);
+
+        if (foundTag == null)
+        {
+            return null;
+        }
+
+        var query = this.dbContext.TodoTasks.
+            AsNoTracking().
+            Include(t => t.Tags).
+            Include(t => t.Status).
+            Where(t => t.Tags.Any(tag => tag.Id == foundTag.Id));
+
+        var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+
         var pagedItems = await query.Skip((page - 1) * pageLength)
             .Take(pageLength).Select(t => t.MapToTodoTask())
             .ToListAsync(token ?? CancellationToken.None);

@@ -1,3 +1,4 @@
+using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Models;
 
@@ -34,6 +35,24 @@ public static class ServiceModelsMappingExtensions
             StatusId = todoTask.StatusId,
             Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status, },
             IsOverDue = todoTask.IsOverDue,
+            Tags = todoTask.Tags.Select(t => new TodoTaskTagModel()
+            {
+                Id = t.Id,
+                TagName = t.TagName,
+            }).ToList(),
+        };
+    }
+
+
+    public static TodoTaskTagModel MapToTodoTaskTagModel(this TodoTaskTag todoTaskTag)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskTag);
+
+        return new TodoTaskTagModel()
+        {
+            Id = todoTaskTag.Id,
+            TagName = todoTaskTag.TagName,
+            Tasks = todoTaskTag.Tasks?.Select(t => t.MapToTodoTaskModel()).ToList() ?? null!,
         };
     }
 
@@ -53,10 +72,11 @@ public static class ServiceModelsMappingExtensions
             TodoListId = todoTaskModel.TodoListId,
             Status = todoTaskModel.Status == null ? null! : new TodoTaskStatus() { Id = todoTaskModel.StatusId, Status = todoTaskModel.Status.Status, },
             IsOverDue = todoTaskModel.IsOverDue,
+            Tags = todoTaskModel.Tags.Select(t => t.MaptToTodoTaskTag()).ToList(),
         };
     }
 
-    public static TodoList MapToTodoTask(this TodoListModel todoListModel)
+    public static TodoList MapToTodoList(this TodoListModel todoListModel)
     {
         ArgumentNullException.ThrowIfNull(todoListModel);
 
@@ -66,6 +86,18 @@ public static class ServiceModelsMappingExtensions
             Title = todoListModel.Title,
             Description = todoListModel.Description,
             Tasks = todoListModel.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskTag MaptToTodoTaskTag(this TodoTaskTagModel todoTaskTagModel)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskTagModel);
+
+        return new TodoTaskTag()
+        {
+            Id = todoTaskTagModel.Id ?? 0,
+            TagName = todoTaskTagModel.TagName,
+            Tasks = todoTaskTagModel.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
         };
     }
 }

@@ -36,12 +36,7 @@ public class TodoListController : ControllerBase
 
         try
         {
-            await this.todoListService.AddAsync(new TodoList()
-            {
-                Id = todoList.Id ?? 0,
-                Title = todoList.Title,
-                Description = todoList.Description,
-            });
+            await this.todoListService.AddAsync(todoList.MapToTodoList());
 
             await this.todoListService.SaveAsync();
 
@@ -103,12 +98,10 @@ public class TodoListController : ControllerBase
 
         try
         {
-            bool result = this.todoListService.Update(new TodoList()
-            {
-                Id = id,
-                Title = todolist.Title,
-                Description = todolist.Description,
-            });
+            var todoList = todolist.MapToTodoList();
+            todolist.Id = id;
+
+            bool result = this.todoListService.Update(todoList);
 
             this.todoListService.Save();
 

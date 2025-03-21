@@ -23,7 +23,7 @@ namespace TodoListApp.WebApi.Services
             ArgumentNullException.ThrowIfNull(entity);
 
             var newEntity = entity.MapToTodoListEntity();
-            this.dbContext.TodoLists.Add(newEntity);
+            _ = this.dbContext.TodoLists.Add(newEntity);
         }
 
         public async Task AddAsync(TodoList entity, CancellationToken? token = null)
@@ -31,7 +31,7 @@ namespace TodoListApp.WebApi.Services
             ArgumentNullException.ThrowIfNull(entity);
 
             var newEntity = entity.MapToTodoListEntity();
-            await this.dbContext.TodoLists.AddAsync(newEntity, token ?? CancellationToken.None);
+            _ = await this.dbContext.TodoLists.AddAsync(newEntity, token ?? CancellationToken.None);
         }
 
         public bool DeleteById(long id)
@@ -42,7 +42,7 @@ namespace TodoListApp.WebApi.Services
                 return false;
             }
 
-            this.dbContext.TodoLists.Remove(foundTodoList);
+            _ = this.dbContext.TodoLists.Remove(foundTodoList);
             return true;
         }
 
@@ -88,7 +88,9 @@ namespace TodoListApp.WebApi.Services
             var foundTodolist = await this.dbContext.TodoLists.
                 AsNoTracking().
                 Include(t => t.Tasks).
-                ThenInclude(t => t.Status).
+                    ThenInclude(t => t.Status).
+                Include(t => t.Tasks).
+                    ThenInclude(t => t.Tags).
                 FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None);
 
             if (foundTodolist == null)
@@ -101,12 +103,12 @@ namespace TodoListApp.WebApi.Services
 
         public void Save()
         {
-            this.dbContext.SaveChanges();
+            _ = this.dbContext.SaveChanges();
         }
 
         public async Task SaveAsync(CancellationToken? token = null)
         {
-            await this.dbContext.SaveChangesAsync(token ?? CancellationToken.None);
+            _ = await this.dbContext.SaveChangesAsync(token ?? CancellationToken.None);
         }
 
         public bool Update(TodoList entity)
@@ -121,7 +123,7 @@ namespace TodoListApp.WebApi.Services
 
             entity.MapToExistingTodoListEntity(foundTodolist);
 
-            this.dbContext.Update(foundTodolist);
+            _ = this.dbContext.Update(foundTodolist);
             return true;
         }
     }

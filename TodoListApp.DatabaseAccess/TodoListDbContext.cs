@@ -10,18 +10,20 @@ public class TodoListDbContext : DbContext
     {
     }
 
+    public DbSet<TodoListEntity> TodoLists { get; set; }
+
+    public DbSet<TodoTaskEntity> TodoTasks { get; set; }
+
+    public DbSet<TodoTaskStatusEntity> TodoTasksStatuses { get; set; }
+
+    public DbSet<TodoTaskTagEntity> TodoTaskTags { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
         Assembly contextAssembly = Assembly.GetExecutingAssembly();
 
-        modelBuilder.ApplyConfigurationsFromAssembly(contextAssembly);
+        _ = modelBuilder.ApplyConfigurationsFromAssembly(contextAssembly);
     }
-
-    public DbSet<TodoListEntity> TodoLists { get; set; }
-
-    public DbSet<TodoTaskEntity> TodoTasks { get; set; }
-
-    public DbSet<TodoTaskStatusEntity> TodoTasksStatuses { get; set; }
 }

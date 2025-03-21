@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
-using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Models;
 using TodoListApp.WebApi.Services.Interfaces;
+using TodoListApp.WebApi.Services.Models.Enums;
 
 namespace TodoListApp.WebApi.Controllers;
 
@@ -55,7 +55,7 @@ public class TodoTaskController : ControllerBase
         {
             this.logger.LogError(ex.Message, ex);
             return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while adding a new todo list!"));
+                "An error occured while adding a new todo task!"));
         }
     }
 
@@ -88,7 +88,7 @@ public class TodoTaskController : ControllerBase
         {
             this.logger.LogError(ex.Message, ex);
             return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while deleting a todo list!"));
+                "An error occured while deleting a todo task!"));
         }
     }
 

@@ -4,7 +4,7 @@ using System.Reflection;
 namespace TodoListApp.SharedFeatures.Validation.Attributes;
 
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
-public class DueDateGreaterOrEqualThanCreatedDateAttribute : ValidationAttribute
+public sealed class DueDateGreaterOrEqualThanCreatedDateAttribute : ValidationAttribute
 {
     private readonly string createDatePropertyName;
 

@@ -35,4 +35,6 @@ public class TodoTaskModel
     public TodoListModel? TodoList { get; set; } = default!;
 
     public bool IsOverDue { get; set; }
+
+    public ICollection<TodoTaskTagModel> Tags { get; set; } = default!;
 }

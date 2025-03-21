@@ -46,6 +46,11 @@ public static class EntityModelMappingExtension
             Title = entity.Title,
             TodoListId = entity.TodoListId,
             IsOverDue = entity.TaskDueDate <= DateTime.Now,
+            Tags = entity.Tags.Select(t => new TodoTaskTag()
+            {
+                Id = t.Id,
+                TagName = t.TagName,
+            }).ToList(),
         };
     }
 
@@ -79,6 +84,21 @@ public static class EntityModelMappingExtension
             TaskDueDate = todoTask.TaskDueDate,
             Title = todoTask.Title,
             TodoListId = todoTask.TodoListId,
+            Tags = todoTask.Tags?.Select(t => new TodoTaskTagEntity()
+            {
+                Id = t.Id,
+                TagName = t.TagName,
+            }).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskTag MapToTodoTaskTag(this TodoTaskTagEntity tag)
+    {
+        return new TodoTaskTag()
+        {
+            Id = tag.Id,
+            TagName = tag.TagName,
+            Tasks = tag.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
         };
     }
 }
