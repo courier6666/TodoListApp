@@ -50,6 +50,7 @@ public static class ApiModelMappingExtensions
             },
             TodoListId = todoTaskWebApiModel.TodoListId,
             IsOverDue = todoTaskWebApiModel.IsOverDue,
+            Tags = todoTaskWebApiModel.Tags?.Select(t => t.MapToTodoTaskTag()).ToList() ?? null!,
         };
     }
 
@@ -73,6 +74,31 @@ public static class ApiModelMappingExtensions
             },
             TodoListId = todoTask.TodoListId,
             IsOverDue = todoTask.IsOverDue,
+            Tags = todoTask.Tags?.Select(t => t.MapToTodoTaskTagWebApiModel()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskTag MapToTodoTaskTag(this TodoTaskTagWebApiModel todoTaskTagWebApiModel)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskTagWebApiModel);
+
+        return new TodoTaskTag()
+        {
+            Id = todoTaskTagWebApiModel.Id ?? 0,
+            TagName = todoTaskTagWebApiModel.TagName,
+            Tasks = todoTaskTagWebApiModel.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskTagWebApiModel MapToTodoTaskTagWebApiModel(this TodoTaskTag todoTaskTag)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskTag);
+
+        return new TodoTaskTagWebApiModel()
+        {
+            Id = todoTaskTag.Id,
+            TagName = todoTaskTag.TagName,
+            Tasks = todoTaskTag.Tasks?.Select(t => t.MapToTodoTaskWebApiModel()).ToList() ?? null!,
         };
     }
 }

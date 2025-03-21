@@ -21,5 +21,8 @@ namespace TodoListApp.WebApp.Models
         public TodoList TodoList { get; set; } = default!;
 
         public bool IsOverDue { get; set; }
+
+
+        public ICollection<TodoTaskTag> Tags { get; set; } = default!;
     }
 }

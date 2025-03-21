@@ -20,4 +20,6 @@ public class TodoTaskWebApiModel : ApiModel
     public TodoListWebApiModel? TodoList { get; set; } = default!;
 
     public bool IsOverDue { get; set; }
+
+    public ICollection<TodoTaskTagWebApiModel>? Tags { get; set; } = default!;
 }
