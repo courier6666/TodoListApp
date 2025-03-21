@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using TodoListApp.SharedFeatures;
 using TodoListApp.SharedFeatures.Paging;
@@ -46,19 +47,51 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         return Result.Failure((int)response.StatusCode, response.ToString());
     }
 
-    public Task<Result> AddExistingTagToTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)
+    public async Task<Result> AddExistingTagToTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)
     {
-        throw new NotImplementedException();
+        using StringContent jsonContent =
+            new StringContent(string.Empty);
+
+        using HttpResponseMessage response = await this.httpClient.PostAsync($"{TasksApiBaseUrl}/{todoTaskId}{BaseUrl}/{todoTaskTagId}", jsonContent);
+
+        if (response.IsSuccessStatusCode)
+        {
+            return Result.Success((int)response.StatusCode);
+        }
+
+        return Result.Failure((int)response.StatusCode, response.ToString());
     }
 
-    public Task<Result> AddNewTagToTodoTaskAsync(TodoTaskTag todoTaskTag, long todoTaskId, CancellationToken? token = null)
+    public async Task<Result> AddNewTagToTodoTaskAsync(TodoTaskTag todoTaskTag, long todoTaskId, CancellationToken? token = null)
     {
-        throw new NotImplementedException();
+        var apiModel = todoTaskTag.MapToTodoTaskTagWebApiModel();
+
+        using StringContent jsonContent =
+            new StringContent(
+                JsonSerializer.Serialize(apiModel),
+                Encoding.UTF8,
+                "application/json");
+
+        using HttpResponseMessage response = await this.httpClient.PostAsync($"{TasksApiBaseUrl}/{todoTaskId}{BaseUrl}", jsonContent);
+
+        if (response.IsSuccessStatusCode)
+        {
+            return Result.Success((int)response.StatusCode);
+        }
+
+        return Result.Failure((int)response.StatusCode, response.ToString());
     }
 
-    public Task<Result> DeleteAsync(long id)
+    public async Task<Result> DeleteAsync(long id)
     {
-        throw new NotImplementedException();
+        using HttpResponseMessage response = await this.httpClient.DeleteAsync($"{BaseUrl}/{id}");
+
+        if (response.IsSuccessStatusCode)
+        {
+            return Result.Success((int)response.StatusCode);
+        }
+
+        return Result.Failure((int)response.StatusCode, response.ToString());
     }
 
     public async Task<Result<IEnumerable<TodoTaskTag>>> GetAsync()
@@ -130,14 +163,36 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         return Result<TodoTaskTag>.Success(todoTaskTagWebApiModel.MapToTodoTaskTag(), (int)response.StatusCode);
     }
 
-    public Task<Result<TodoTaskTag>> GetByTagNameAsync(string tagName, CancellationToken? token = null)
+    public async Task<Result<TodoTaskTag>> GetByTagNameAsync(string tagName, CancellationToken? token = null)
     {
-        throw new NotImplementedException();
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{BaseUrl}/byname/{tagName}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<TodoTaskTag>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var todoTaskTagWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskTagWebApiModel>();
+
+        if (todoTaskTagWebApiModel is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task tag!");
+        }
+
+        return Result<TodoTaskTag>.Success(todoTaskTagWebApiModel.MapToTodoTaskTag(), (int)response.StatusCode);
     }
 
-    public Task<Result> RemoveTagFromTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)
+    public async Task<Result> RemoveTagFromTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)
     {
-        throw new NotImplementedException();
+        using HttpResponseMessage response = await this.httpClient.DeleteAsync($"{TasksApiBaseUrl}/{todoTaskId}{BaseUrl}/{todoTaskId}");
+
+        if (response.IsSuccessStatusCode)
+        {
+            return Result.Success((int)response.StatusCode);
+        }
+
+        return Result.Failure((int)response.StatusCode, response.ToString());
     }
 
     public async Task<Result> UpdateAsync(TodoTaskTag model)

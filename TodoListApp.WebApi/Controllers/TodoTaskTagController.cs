@@ -169,7 +169,7 @@ public class TodoTaskTagController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<ActionResult<TodoTaskTagModel>> GetById(string tagName)
+    public async Task<ActionResult<TodoTaskTagModel>> GetByName(string tagName)
     {
         if (!this.ModelState.IsValid)
         {
