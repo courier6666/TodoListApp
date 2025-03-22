@@ -1,0 +1,7 @@
+@model (TodoTaskTagModel Tag, long TaskId)
+
+<partial name="_TodoTaskTagEditor" model='new TodoTaskTagEditorViewModel() { TodoTaskTag = Model.Tag, Action = "AddNewTagToTaskRequest", Title = "Adding New Tag", TaskId = Model.TaskId, ButtonActionName="Create"}' />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

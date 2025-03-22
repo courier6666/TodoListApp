@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using TodoListApp.WebApi.Models;
+using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Services.Interfaces;
+using TodoListApp.WebApp.ViewModel;
 
 namespace TodoListApp.WebApp.Controllers
 {
@@ -9,16 +12,131 @@ namespace TodoListApp.WebApp.Controllers
 
         private readonly ITodoTaskTagWebApiService todoTaskTagWebApiService;
 
-        public TodoTaskTagController(ITodoTaskTagWebApiService todoTaskTagWebApiService)
+        private readonly ITodoTaskWebApiService todoTaskWebApiService;
+
+        public TodoTaskTagController(ITodoTaskTagWebApiService todoTaskTagWebApiService, ITodoTaskWebApiService todoTaskWebApiService)
         {
             this.todoTaskTagWebApiService = todoTaskTagWebApiService;
+            this.todoTaskWebApiService = todoTaskWebApiService;
         }
 
-        //[HttpGet]
-        //[Route("TodoTask/{taskId:long}/Tags")]
-        //public async Task<IActionResult> TaskTags(long taskId)
-        //{
+        [HttpGet]
+        [Route("TodoTask/{taskId:long}/Tags")]
+        public async Task<IActionResult> TaskTags(long taskId, string returnUrl = "/")
+        {
+            if (!this.ModelState.IsValid)
+            {
+                return this.Redirect(returnUrl);
+            }
 
-        //}
+            var assignedTagsResult = await this.todoTaskTagWebApiService.GetAssignedTagsForTaskAsync(taskId);
+
+            if (!assignedTagsResult.IsSuccess)
+            {
+                return this.StatusCode(assignedTagsResult.StatusCode);
+            }
+
+            var unassignedTagsResult = await this.todoTaskTagWebApiService.GetUnassignedTagsForTaskAsync(taskId);
+
+            if (!unassignedTagsResult.IsSuccess)
+            {
+                return this.StatusCode(unassignedTagsResult.StatusCode);
+            }
+
+            this.ViewData["returnUrlReferal"] = returnUrl;
+            return this.View("TaskTags", new TaskTagsViewModel()
+            {
+                AssignedTags = assignedTagsResult.Value!.Select(t => t.MapToTodoTaskTagModel()),
+                UnassignedTags = unassignedTagsResult.Value!.Select(t => t.MapToTodoTaskTagModel()),
+                TaskId = taskId,
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddExistingTagToTask(long taskId, long tagId, string returnUrl = "/")
+        {
+            if (!this.ModelState.IsValid)
+            {
+                return this.Redirect(returnUrl);
+            }
+
+            var result = await this.todoTaskTagWebApiService.AddExistingTagToTodoTaskAsync(tagId, taskId);
+
+            if (!result.IsSuccess)
+            {
+                return this.Redirect(returnUrl);
+            }
+
+            return this.Redirect(returnUrl);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RemoveTagFromTask(long taskId, long tagId, string returnUrl = "/")
+        {
+            if (!this.ModelState.IsValid)
+            {
+                return this.Redirect(returnUrl);
+            }
+
+            var result = await this.todoTaskTagWebApiService.RemoveTagFromTodoTaskAsync(tagId, taskId);
+
+            if (!result.IsSuccess)
+            {
+                return this.Redirect(returnUrl);
+            }
+
+            return this.Redirect(returnUrl);
+        }
+
+        [HttpGet]
+        [Route("TodoTask/{taskId:long}/Tags/Create")]
+        public async Task<IActionResult> AddNewTagToTask(long taskId, string returnUrl = "/")
+        {
+            if (!this.ModelState.IsValid)
+            {
+                return this.Redirect(returnUrl);
+            }
+
+            var result = await this.todoTaskWebApiService.GetByIdAsync(taskId);
+
+            if (result.Failed)
+            {
+                if (result.StatusCode != StatusCodes.Status400BadRequest)
+                {
+                    return this.StatusCode(result.StatusCode);
+                }
+
+                this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ViewData["returnUrlReferal"] = returnUrl;
+            return this.View("CreateNewTag", (new TodoTaskTagModel(), taskId));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddNewTagToTaskRequest([FromForm] long taskId, [FromForm] TodoTaskTagModel tagModel, [FromForm] string returnUrl = "/")
+        {
+            this.ViewData["returnUrlReferal"] = returnUrl;
+            if (!this.ModelState.IsValid)
+            {
+                return this.View("CreateNewTag", (tagModel, taskId));
+            }
+
+            var result = await this.todoTaskTagWebApiService.AddNewTagToTodoTaskAsync(tagModel.MapToTodoTaskTag(), taskId);
+
+            if (result.Failed)
+            {
+                if (result.StatusCode != StatusCodes.Status400BadRequest)
+                {
+                    return this.StatusCode(result.StatusCode);
+                }
+
+                this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+                return this.StatusCode(result.StatusCode);
+            }
+
+            return this.Redirect(returnUrl);
+        }
     }
 }

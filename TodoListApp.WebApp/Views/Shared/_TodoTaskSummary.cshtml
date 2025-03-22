@@ -50,7 +50,7 @@
         </h5>
         @if (Model.Tags != null && Model.Tags.Any())
         {
-            <div class="d-flex flex-wrap">
+            <div class="d-flex flex-wrap flex-row gap-2 justify-content-start">
                 @foreach (var tag in Model.Tags.Select(tag => tag.TagName))
                 {
                     <a class="badge bg-info" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>#@tag</a>

@@ -13,4 +13,6 @@ public class TodoTaskTagEditorViewModel
     public string ButtonActionName { get; set; } = default!;
 
     public bool AllReadonly { get; set; }
+
+    public long? TaskId { get; set; } = default!;
 }

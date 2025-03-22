@@ -47,7 +47,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         using StringContent jsonContent =
             new StringContent(string.Empty);
 
-        using HttpResponseMessage response = await this.httpClient.PostAsync($"{TasksApiBaseUrl}/{todoTaskId}{BaseUrl}/{todoTaskTagId}", jsonContent);
+        using HttpResponseMessage response = await this.httpClient.PostAsync($"{TasksApiBaseUrl}/{todoTaskId}/{BaseUrl}/{todoTaskTagId}", jsonContent);
 
         if (response.IsSuccessStatusCode)
         {
@@ -67,7 +67,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
                 Encoding.UTF8,
                 "application/json");
 
-        using HttpResponseMessage response = await this.httpClient.PostAsync($"{TasksApiBaseUrl}/{todoTaskId}{BaseUrl}", jsonContent);
+        using HttpResponseMessage response = await this.httpClient.PostAsync($"{TasksApiBaseUrl}/{todoTaskId}/{BaseUrl}", jsonContent);
 
         if (response.IsSuccessStatusCode)
         {
@@ -87,6 +87,29 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         }
 
         return Result.Failure((int)response.StatusCode, response.ToString());
+    }
+
+    public async Task<Result<IEnumerable<TodoTaskTag>>> GetAssignedTagsForTaskAsync(long taskId, CancellationToken? token = null)
+    {
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{TasksApiBaseUrl}/{taskId}/{BaseUrl}");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<IEnumerable<TodoTaskTag>>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var todoTaskTags = await response.Content.
+            ReadFromJsonAsync<IEnumerable<TodoTaskTagWebApiModel>>();
+
+        if (todoTaskTags is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a collection of todo task tags");
+        }
+
+        return Result<IEnumerable<TodoTaskTag>>.Success(
+            todoTaskTags.Select(t => t.MapToTodoTaskTag()),
+            (int)response.StatusCode);
     }
 
     public async Task<Result<IEnumerable<TodoTaskTag>>> GetAsync()
@@ -178,9 +201,32 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         return Result<TodoTaskTag>.Success(todoTaskTagWebApiModel.MapToTodoTaskTag(), (int)response.StatusCode);
     }
 
+    public async Task<Result<IEnumerable<TodoTaskTag>>> GetUnassignedTagsForTaskAsync(long taskId, CancellationToken? token = null)
+    {
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{TasksApiBaseUrl}/{taskId}/{BaseUrl}/unassigned");
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return Result<IEnumerable<TodoTaskTag>>.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        var todoTaskTags = await response.Content.
+            ReadFromJsonAsync<IEnumerable<TodoTaskTagWebApiModel>>();
+
+        if (todoTaskTags is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a collection of todo task tags");
+        }
+
+        return Result<IEnumerable<TodoTaskTag>>.Success(
+            todoTaskTags.Select(t => t.MapToTodoTaskTag()),
+            (int)response.StatusCode);
+    }
+
     public async Task<Result> RemoveTagFromTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)
     {
-        using HttpResponseMessage response = await this.httpClient.DeleteAsync($"{TasksApiBaseUrl}/{todoTaskId}{BaseUrl}/{todoTaskId}");
+        using HttpResponseMessage response = await this.httpClient.DeleteAsync($"{TasksApiBaseUrl}/{todoTaskId}/{BaseUrl}/{todoTaskTagId}");
 
         if (response.IsSuccessStatusCode)
         {

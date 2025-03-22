@@ -33,6 +33,11 @@ public class TodoTaskController : Controller
     [HttpGet]
     public async Task<IActionResult> Index([FromQuery] int page = 1, [FromQuery] string? prompt = null)
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect("/");
+        }
+
         Result<PagingInfo<TodoTask>> result;
 
         string resultLabel = string.Empty;

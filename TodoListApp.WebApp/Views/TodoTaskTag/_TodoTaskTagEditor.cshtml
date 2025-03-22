@@ -2,4 +2,38 @@
 
 @{
     string returnUrlReferal = this.ViewData["returnUrlReferal"] as string ?? Url.Action("Index", "TodoTask") ?? "/";
+    var tagModel = Model.TodoTaskTag;
 }
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="@Model.Action" asp-controller="TodoTaskTag" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="@returnUrlReferal" id="returnUrl" name="returnUrl" />
+
+            @if(Model.TaskId != null)
+            {
+                <input type="hidden" asp-for="@Model.TaskId" id="taskId" name="taskId" />
+            }
+
+            @if ((tagModel.Id ?? 0) != 0)
+            {
+                <div class="form-group">
+                    <label asp-for="@tagModel.Id" class="control-label" for="Id"></label>
+                    <input asp-for="@tagModel.Id" class="form-control" id="Id" name="Id" />
+                </div>
+            }
+
+            <div class="form-group">
+                <span asp-validation-for="@tagModel.TagName" class="text-danger"></span>
+                <label asp-for="@tagModel.TagName" class="control-label" for="TagName"></label>
+                <input asp-for="@tagModel.TagName" class="form-control" id="TagName" name="TagName" />
+            </div>
+
+            <div class="mt-2">
+                <button type="submit" class="btn btn-primary">@Model.ButtonActionName</button>
+                <a class="btn btn-secondary" href="@returnUrlReferal">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
