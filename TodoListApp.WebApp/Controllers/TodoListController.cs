@@ -11,6 +11,8 @@ namespace TodoListApp.WebApp.Controllers;
 [Route("[controller]")]
 public class TodoListController : Controller
 {
+    private readonly int pageSize = 10;
+
     private readonly ITodoListWebApiService todoListWebApiService;
 
     public TodoListController(ITodoListWebApiService todoListWebApiService)
@@ -18,10 +20,13 @@ public class TodoListController : Controller
         this.todoListWebApiService = todoListWebApiService;
     }
 
-    private readonly int pageSize = 10;
-
     public async Task<IActionResult> Index([FromQuery] int page = 1)
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.StatusCode(400);
+        }
+
         var result = await this.todoListWebApiService.GetAtPageAsync(page, this.pageSize);
 
         if (result.Failed)

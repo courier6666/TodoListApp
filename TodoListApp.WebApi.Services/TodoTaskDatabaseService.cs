@@ -28,7 +28,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         }
 
         var newEntity = entity.MapToTodoTaskEntity();
-        this.dbContext.Add(newEntity);
+        _ = this.dbContext.Add(newEntity);
     }
 
     public async Task AddAsync(TodoTask entity, CancellationToken? token = null)
@@ -39,7 +39,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         }
 
         var newEntity = entity.MapToTodoTaskEntity();
-        await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
+        _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
     }
 
     public async Task<ChangeTaskStatusResult> ChangeAssignedTaskStatusAsync(long assigneeId, long taskId, string status, CancellationToken? token = null)

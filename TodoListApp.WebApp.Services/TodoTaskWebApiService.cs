@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http.Json;
 using System.Text;
@@ -317,7 +316,8 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
             return string.Empty;
         }
 
-        List<string> queryParams = new List<string>();
+        List<string> queryParams =
+            [];
 
         if (todoTaskFilter.MaxDueDate != null)
         {

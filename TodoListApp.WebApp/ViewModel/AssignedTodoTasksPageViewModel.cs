@@ -6,9 +6,9 @@ namespace TodoListApp.WebApp.ViewModel;
 
 public class AssignedTodoTasksPageViewModel
 {
-    public IEnumerable<TodoTaskModel> PagedTodoTasks { get; set; }
+    public IEnumerable<TodoTaskModel> PagedTodoTasks { get; set; } = default!;
 
-    public PagingInfoModel PagingInfo { get; set; }
+    public PagingInfoModel PagingInfo { get; set; } = default!;
 
-    public TodoTaskFilter TodoTaskFilter { get; set; }
+    public TodoTaskFilter TodoTaskFilter { get; set; } = default!;
 }

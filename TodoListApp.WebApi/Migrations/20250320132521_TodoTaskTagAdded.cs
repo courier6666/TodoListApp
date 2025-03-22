@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -10,36 +10,38 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.CreateTable(
                 name: "TodoTaskTagEntity",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    TagName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false)
+                    TagName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TodoTaskTagEntity", x => x.Id);
+                    _ = table.PrimaryKey("PK_TodoTaskTagEntity", x => x.Id);
                 });
 
-            migrationBuilder.CreateTable(
+            _ = migrationBuilder.CreateTable(
                 name: "TodoTaskEntityTodoTaskTagEntity",
                 columns: table => new
                 {
                     TagsId = table.Column<long>(type: "bigint", nullable: false),
-                    TasksId = table.Column<long>(type: "bigint", nullable: false)
+                    TasksId = table.Column<long>(type: "bigint", nullable: false),
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TodoTaskEntityTodoTaskTagEntity", x => new { x.TagsId, x.TasksId });
-                    table.ForeignKey(
+                    _ = table.PrimaryKey("PK_TodoTaskEntityTodoTaskTagEntity", x => new { x.TagsId, x.TasksId });
+                    _ = table.ForeignKey(
                         name: "FK_TodoTaskEntityTodoTaskTagEntity_TodoTaskTagEntity_TagsId",
                         column: x => x.TagsId,
                         principalTable: "TodoTaskTagEntity",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
+                    _ = table.ForeignKey(
                         name: "FK_TodoTaskEntityTodoTaskTagEntity_TodoTasks_TasksId",
                         column: x => x.TasksId,
                         principalTable: "TodoTasks",
@@ -47,12 +49,12 @@ namespace TodoListApp.WebApi.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateIndex(
+            _ = migrationBuilder.CreateIndex(
                 name: "IX_TodoTaskEntityTodoTaskTagEntity_TasksId",
                 table: "TodoTaskEntityTodoTaskTagEntity",
                 column: "TasksId");
 
-            migrationBuilder.CreateIndex(
+            _ = migrationBuilder.CreateIndex(
                 name: "IX_TodoTaskTagEntity_TagName",
                 table: "TodoTaskTagEntity",
                 column: "TagName",
@@ -62,10 +64,12 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.DropTable(
                 name: "TodoTaskEntityTodoTaskTagEntity");
 
-            migrationBuilder.DropTable(
+            _ = migrationBuilder.DropTable(
                 name: "TodoTaskTagEntity");
         }
     }

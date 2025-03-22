@@ -73,11 +73,10 @@ public class TodoTaskSearchbyTagController : ControllerBase
             }
 
             return this.Ok(todoTasks.Select(t => t.MapToTodoTaskModel()));
-
         }
         catch (ArgumentException ex)
         {
-            this.logger.LogError(ex.Message);
+            this.logger.LogError(ex.Message, ex);
             return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
                 "Provided invalid page details!"));
         }

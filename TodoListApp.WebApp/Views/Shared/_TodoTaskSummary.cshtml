@@ -7,9 +7,9 @@
     string statusAction = default!;
     string statusActionLabel = default!;
 
-    string borderForTaskCard = "border-secondary";
-    string badgeColor = "bg-secondary";
-    string badgeLabel = "Not Started";
+    string borderForTaskCard;
+    string badgeColor;
+    string badgeLabel;
 
     switch (Model.StatusId)
     {
@@ -50,10 +50,10 @@
         </h5>
         @if (Model.Tags != null && Model.Tags.Any())
         {
-            <div class="d-flex">
-                @foreach (var tag in Model.Tags)
+            <div class="d-flex flex-wrap">
+                @foreach (var tag in Model.Tags.Select(tag => tag.TagName))
                 {
-                    <a class="badge bg-info" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag.TagName)'>#@tag.TagName</a>
+                    <a class="badge bg-info" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>#@tag</a>
                 }
             </div>
         }

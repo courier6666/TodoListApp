@@ -34,9 +34,9 @@
     string statusAction = default!;
     string statusActionLabel = default!;
 
-    string borderForTaskCard = "border-secondary";
-    string badgeColor = "bg-secondary";
-    string badgeLabel = "Not Started";
+    string borderForTaskCard;
+    string badgeColor;
+    string badgeLabel;
     bool isAssigned = Model.AssigneeId == 1;
 
     switch (Model.StatusId)
@@ -77,6 +77,15 @@
             @Model.Title
             <span class="badge @(badgeColor)">@badgeLabel</span>
         </h4>
+        @if (Model.Tags != null && Model.Tags.Any())
+        {
+            <div class="d-flex flex-wrap">
+                @foreach (var tag in Model.Tags.Select(tag => tag.TagName))
+                {
+                    <a class="badge bg-info" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>#@tag</a>
+                }
+            </div>
+        }
     </div>
     <div class="card-body">
         <p class="card-text"><strong>Description:</strong> @Model.Description</p>

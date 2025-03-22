@@ -46,7 +46,7 @@ public static class WebAppModelMappingExtensions
             IsOverDue = todoTask.IsOverDue,
             StatusId = todoTask.StatusId,
             TodoListId = todoTask.TodoListId,
-            Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status},
+            Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status },
             Tags = todoTask.Tags?.Select(t => t.MapToTodoTaskTagModel()).ToList() ?? null!,
         };
     }

@@ -4,7 +4,7 @@ namespace TodoListApp.WebApp.ViewModel
 {
     public class TodoListEditorViewModel
     {
-        public TodoListModel TodoList { get; set; }
+        public TodoListModel TodoList { get; set; } = default!;
 
         public string Action { get; set; } = default!;
 
@@ -12,7 +12,7 @@ namespace TodoListApp.WebApp.ViewModel
 
         public string ButtonActionName { get; set; } = default!;
 
-        public bool AllReadonly { get; set; } = false;
+        public bool AllReadonly { get; set; }
     }
 
 }

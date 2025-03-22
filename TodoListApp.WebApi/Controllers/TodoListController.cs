@@ -12,8 +12,11 @@ namespace TodoListApp.WebApi.Controllers;
 public class TodoListController : ControllerBase
 {
     private readonly ITodoListDatabaseService todoListService;
+
     private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
+
     private readonly ILogger<TodoListController> logger;
+
     public TodoListController(ITodoListDatabaseService todoListService,
         ITodoTaskDatabaseService todoTaskDatabaseService,
         ILogger<TodoListController> logger)
@@ -67,7 +70,7 @@ public class TodoListController : ControllerBase
         try
         {
             bool result = this.todoListService.DeleteById(id);
-            this.todoListService.Save();
+            await this.todoListService.SaveAsync();
 
             if (result)
             {
@@ -103,7 +106,7 @@ public class TodoListController : ControllerBase
 
             bool result = this.todoListService.Update(todoList);
 
-            this.todoListService.Save();
+            await this.todoListService.SaveAsync();
 
             if (result)
             {
@@ -115,7 +118,7 @@ public class TodoListController : ControllerBase
         }
         catch (DbUpdateException ex)
         {
-            this.logger.LogError(ex.Message);
+            this.logger.LogError(ex, "An error occured while updating a todo list!");
             return await Task.
                 FromResult(this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while updating a todo list!"));
         }
@@ -237,7 +240,6 @@ public class TodoListController : ControllerBase
         {
             this.ModelState.AddModelError("Page length incorrect.", "Page length is less than or equal zero!");
         }
-
 
         if (!this.ModelState.IsValid)
         {

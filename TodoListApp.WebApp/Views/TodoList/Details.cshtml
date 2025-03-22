@@ -54,7 +54,7 @@
     </div>
 </div>
 
-@foreach(var task in Model.Tasks)
+@foreach(var task in Model.Tasks ?? Enumerable.Empty<TodoTaskModel>())
 {
     <partial name="_TodoTaskSummary" model="task"/>
 }

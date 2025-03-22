@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -10,7 +10,9 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<long>(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.AlterColumn<long>(
                 name: "StatusId",
                 table: "TodoTasks",
                 type: "bigint",
@@ -19,7 +21,7 @@ namespace TodoListApp.WebApi.Migrations
                 oldClrType: typeof(long),
                 oldType: "bigint");
 
-            migrationBuilder.AlterColumn<long>(
+            _ = migrationBuilder.AlterColumn<long>(
                 name: "AssigneeId",
                 table: "TodoTasks",
                 type: "bigint",
@@ -31,7 +33,9 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AlterColumn<long>(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.AlterColumn<long>(
                 name: "StatusId",
                 table: "TodoTasks",
                 type: "bigint",
@@ -40,7 +44,7 @@ namespace TodoListApp.WebApi.Migrations
                 oldType: "bigint",
                 oldDefaultValue: 1L);
 
-            migrationBuilder.AlterColumn<long>(
+            _ = migrationBuilder.AlterColumn<long>(
                 name: "AssigneeId",
                 table: "TodoTasks",
                 type: "bigint",

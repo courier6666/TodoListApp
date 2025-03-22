@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -10,20 +10,22 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.CreateTable(
                 name: "TodoTasksStatuses",
                 columns: table => new
                 {
                     Id = table.Column<long>(type: "bigint", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    StatusName = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false)
+                    StatusName = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TodoTasksStatuses", x => x.Id);
+                    _ = table.PrimaryKey("PK_TodoTasksStatuses", x => x.Id);
                 });
 
-            migrationBuilder.CreateTable(
+            _ = migrationBuilder.CreateTable(
                 name: "TodoTasks",
                 columns: table => new
                 {
@@ -35,19 +37,19 @@ namespace TodoListApp.WebApi.Migrations
                     TaskDueDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     StatusId = table.Column<long>(type: "bigint", nullable: false),
                     AssigneeId = table.Column<long>(type: "bigint", nullable: false),
-                    TodoListId = table.Column<long>(type: "bigint", nullable: false)
+                    TodoListId = table.Column<long>(type: "bigint", nullable: false),
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TodoTasks", x => x.Id);
-                    table.CheckConstraint("CK_TaskDueDateLargerThanCreateDate", "[TaskDueDate] >= [CreatedDate]");
-                    table.ForeignKey(
+                    _ = table.PrimaryKey("PK_TodoTasks", x => x.Id);
+                    _ = table.CheckConstraint("CK_TaskDueDateLargerThanCreateDate", "[TaskDueDate] >= [CreatedDate]");
+                    _ = table.ForeignKey(
                         name: "FK_TodoTasks_TodoLists_TodoListId",
                         column: x => x.TodoListId,
                         principalTable: "TodoLists",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
+                    _ = table.ForeignKey(
                         name: "FK_TodoTasks_TodoTasksStatuses_StatusId",
                         column: x => x.StatusId,
                         principalTable: "TodoTasksStatuses",
@@ -55,17 +57,17 @@ namespace TodoListApp.WebApi.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateIndex(
+            _ = migrationBuilder.CreateIndex(
                 name: "IX_TodoTasks_StatusId",
                 table: "TodoTasks",
                 column: "StatusId");
 
-            migrationBuilder.CreateIndex(
+            _ = migrationBuilder.CreateIndex(
                 name: "IX_TodoTasks_TodoListId",
                 table: "TodoTasks",
                 column: "TodoListId");
 
-            migrationBuilder.CreateIndex(
+            _ = migrationBuilder.CreateIndex(
                 name: "IX_TodoTasksStatuses_StatusName",
                 table: "TodoTasksStatuses",
                 column: "StatusName",
@@ -75,10 +77,12 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.DropTable(
                 name: "TodoTasks");
 
-            migrationBuilder.DropTable(
+            _ = migrationBuilder.DropTable(
                 name: "TodoTasksStatuses");
         }
     }

@@ -13,5 +13,12 @@ namespace TodoListApp.WebApp.Controllers
         {
             this.todoTaskTagWebApiService = todoTaskTagWebApiService;
         }
+
+        //[HttpGet]
+        //[Route("TodoTask/{taskId:long}/Tags")]
+        //public async Task<IActionResult> TaskTags(long taskId)
+        //{
+
+        //}
     }
 }

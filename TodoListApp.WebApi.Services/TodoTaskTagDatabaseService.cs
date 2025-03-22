@@ -107,6 +107,26 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
             ToListAsync(token ?? CancellationToken.None);
     }
 
+    public async Task<IEnumerable<TodoTaskTag>?> GetAssignedTagsForTaskAsync(long taskId, CancellationToken? token = null)
+    {
+        var foundTask = await this.dbContext.TodoTasks.
+            Include(t => t.Tags).
+            FirstOrDefaultAsync(t => t.Id == taskId, token ?? CancellationToken.None);
+
+        if (foundTask == null)
+        {
+            return null;
+        }
+
+        var tags = foundTask.Tags.Select(t => new TodoTaskTag()
+        {
+            Id = t.Id,
+            TagName = t.TagName,
+        }).ToList();
+
+        return tags;
+    }
+
     public async Task<PagingInfo<TodoTaskTag>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
@@ -123,7 +143,7 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
 
     public async Task<TodoTaskTag?> GetByIdAsync(long id, CancellationToken? token = null)
     {
-        return (await this.dbContext.TodoTaskTags.FindAsync(id, token ?? CancellationToken.None))?.MapToTodoTaskTag();
+        return (await this.dbContext.TodoTaskTags.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None))?.MapToTodoTaskTag();
     }
 
     public async Task<TodoTaskTag?> GetByTagNameAsync(string tagName, CancellationToken? token = null)
@@ -132,6 +152,27 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
             AsNoTracking().
             FirstOrDefaultAsync(t => t.TagName == tagName, token ?? CancellationToken.None))?.
             MapToTodoTaskTag();
+    }
+
+    public async Task<IEnumerable<TodoTaskTag>?> GetUnassignedTagsForTaskAsync(long taskId, CancellationToken? token = null)
+    {
+        var foundTask = await this.dbContext.TodoTasks.
+            AsNoTracking().
+            FirstOrDefaultAsync(t => t.Id == taskId, token ?? CancellationToken.None);
+
+        if (foundTask == null)
+        {
+            return null;
+        }
+
+        var foundUnassignedTags = await this.dbContext.TodoTaskTags
+            .Where(t => !t.Tasks.Any(task => task.Id == taskId)).Select(t => new TodoTaskTag()
+            {
+                Id = t.Id,
+                TagName = t.TagName,
+            }).ToListAsync(token ?? CancellationToken.None);
+
+        return foundUnassignedTags;
     }
 
     public async Task<ModifyTodoTaskTagsResult> RemoveTagFromTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)

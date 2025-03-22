@@ -348,4 +348,70 @@ public class TodoTaskTagController : ControllerBase
                 "An error occured while adding a todo task tag to a task!"));
         }
     }
+
+    [HttpGet("/api/todotasks/{taskId:long}/todotasktags")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> GetAllTagsOfTodoTask(long taskId)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
+        }
+
+        try
+        {
+            var foundTodoTaskTags = await this.todoTaskTagDatabaseService.GetAssignedTagsForTaskAsync(taskId);
+
+            if (foundTodoTaskTags == null)
+            {
+                return this.NotFound($"Todo task tag id '{taskId}' not found.");
+            }
+
+            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+
+            return this.Ok(foundTodoTaskTags.Select(t => t.MapToTodoTaskTagModel()));
+        }
+        catch (DbUpdateException ex)
+        {
+            this.logger.LogError(ex.Message);
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
+                "An error occured while adding a todo task tag to a task!"));
+        }
+    }
+
+    [HttpGet("/api/todotasks/{taskId:long}/todotasktags/unassigned")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> GetAllUnassignedTagsOFTodoTask(long taskId)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
+        }
+
+        try
+        {
+            var foundTodoTaskTags = await this.todoTaskTagDatabaseService.GetUnassignedTagsForTaskAsync(taskId);
+
+            if (foundTodoTaskTags == null)
+            {
+                return this.NotFound($"Todo task tag id '{taskId}' not found.");
+            }
+
+            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+
+            return this.Ok(foundTodoTaskTags.Select(t => t.MapToTodoTaskTagModel()));
+        }
+        catch (DbUpdateException ex)
+        {
+            this.logger.LogError(ex.Message);
+            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
+                "An error occured while adding a todo task tag to a task!"));
+        }
+    }
 }

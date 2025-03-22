@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -10,29 +10,31 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.DropForeignKey(
                 name: "FK_TodoTaskEntityTodoTaskTagEntity_TodoTaskTagEntity_TagsId",
                 table: "TodoTaskEntityTodoTaskTagEntity");
 
-            migrationBuilder.DropPrimaryKey(
+            _ = migrationBuilder.DropPrimaryKey(
                 name: "PK_TodoTaskTagEntity",
                 table: "TodoTaskTagEntity");
 
-            migrationBuilder.RenameTable(
+            _ = migrationBuilder.RenameTable(
                 name: "TodoTaskTagEntity",
                 newName: "TodoTaskTags");
 
-            migrationBuilder.RenameIndex(
+            _ = migrationBuilder.RenameIndex(
                 name: "IX_TodoTaskTagEntity_TagName",
                 table: "TodoTaskTags",
                 newName: "IX_TodoTaskTags_TagName");
 
-            migrationBuilder.AddPrimaryKey(
+            _ = migrationBuilder.AddPrimaryKey(
                 name: "PK_TodoTaskTags",
                 table: "TodoTaskTags",
                 column: "Id");
 
-            migrationBuilder.AddForeignKey(
+            _ = migrationBuilder.AddForeignKey(
                 name: "FK_TodoTaskEntityTodoTaskTagEntity_TodoTaskTags_TagsId",
                 table: "TodoTaskEntityTodoTaskTagEntity",
                 column: "TagsId",
@@ -44,29 +46,31 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.DropForeignKey(
                 name: "FK_TodoTaskEntityTodoTaskTagEntity_TodoTaskTags_TagsId",
                 table: "TodoTaskEntityTodoTaskTagEntity");
 
-            migrationBuilder.DropPrimaryKey(
+            _ = migrationBuilder.DropPrimaryKey(
                 name: "PK_TodoTaskTags",
                 table: "TodoTaskTags");
 
-            migrationBuilder.RenameTable(
+            _ = migrationBuilder.RenameTable(
                 name: "TodoTaskTags",
                 newName: "TodoTaskTagEntity");
 
-            migrationBuilder.RenameIndex(
+            _ = migrationBuilder.RenameIndex(
                 name: "IX_TodoTaskTags_TagName",
                 table: "TodoTaskTagEntity",
                 newName: "IX_TodoTaskTagEntity_TagName");
 
-            migrationBuilder.AddPrimaryKey(
+            _ = migrationBuilder.AddPrimaryKey(
                 name: "PK_TodoTaskTagEntity",
                 table: "TodoTaskTagEntity",
                 column: "Id");
 
-            migrationBuilder.AddForeignKey(
+            _ = migrationBuilder.AddForeignKey(
                 name: "FK_TodoTaskEntityTodoTaskTagEntity_TodoTaskTagEntity_TagsId",
                 table: "TodoTaskEntityTodoTaskTagEntity",
                 column: "TagsId",

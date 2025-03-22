@@ -74,7 +74,7 @@ public class TodoTaskController : ControllerBase
         try
         {
             bool result = this.todoTaskDatabaseService.DeleteById(id);
-            this.todoTaskDatabaseService.Save();
+            await this.todoTaskDatabaseService.SaveAsync();
 
             if (result)
             {
@@ -111,7 +111,7 @@ public class TodoTaskController : ControllerBase
 
             bool result = this.todoTaskDatabaseService.Update(todoTaskToUpdate);
 
-            this.todoTaskDatabaseService.Save();
+            await this.todoTaskDatabaseService.SaveAsync();
 
             if (result)
             {

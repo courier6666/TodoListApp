@@ -12,5 +12,9 @@ namespace TodoListApp.WebApi.Services.Interfaces
         Task<ModifyTodoTaskTagsResult> RemoveTagFromTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null);
 
         Task<TodoTaskTag?> GetByTagNameAsync(string tagName, CancellationToken? token = null);
+
+        Task<IEnumerable<TodoTaskTag>?> GetAssignedTagsForTaskAsync(long taskId, CancellationToken? token = null);
+
+        Task<IEnumerable<TodoTaskTag>?> GetUnassignedTagsForTaskAsync(long taskId, CancellationToken? token = null);
     }
 }
