@@ -4,7 +4,7 @@
     // Gettting return url that will be passed to next pages from this page.
 
     var returnUrl = QueryHelpers.AddQueryString(this.Context.Request.Path.ToString(), this.Context.Request.Query);
-    this.ViewData["returnUrl"] = returnUrl;
+    this.ViewData["returnUrlReferal"] = returnUrl;
 }
 
 @model TodoListApp.WebApp.ViewModel.TodoListsIndexPageViewModel

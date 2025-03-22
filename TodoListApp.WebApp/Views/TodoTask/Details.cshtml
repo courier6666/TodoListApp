@@ -7,6 +7,10 @@
 
     var returnUrl = $"{request.Scheme}://{request.Host}{QueryHelpers.AddQueryString(request.Path.ToString(), request.Query)}";
 
+    // Getting url of the previous page
+
+    var returnUrlReferal = this.ViewData["returnUrlReferal"] as string ?? string.Empty;
+
     // Adding previous return url to chain return urls in order to get to the first initial page
     if (this.ViewData.ContainsKey("returnUrlReferal"))
     {
@@ -16,7 +20,7 @@
         var queryParams = QueryHelpers.
             ParseQuery(uri.Query).ToDictionary(i => i.Key, i => i.Value);
 
-        queryParams["returnUrl"] = this.ViewData["returnUrlReferal"] as string ?? string.Empty;
+        queryParams["returnUrl"] = returnUrlReferal;
 
         returnUrl = QueryHelpers.AddQueryString(uri.AbsolutePath, queryParams);
     }
@@ -24,6 +28,8 @@
     {
         returnUrl = returnUrl ?? "/";
     }
+
+    this.ViewData["returnUrlReferal"] = returnUrl;
 
     string statusAction = default!;
     string statusActionLabel = default!;
@@ -138,7 +144,7 @@
             @*
             Return Url referal is previous page, from where we got to this page
             *@
-            <a class="btn btn-dark" href='@(this.ViewData["returnUrlReferal"] as string ?? string.Empty)'>Back</a>
+            <a class="btn btn-dark" href='@returnUrlReferal'>Back</a>
         </div>
     </div>
 </div>

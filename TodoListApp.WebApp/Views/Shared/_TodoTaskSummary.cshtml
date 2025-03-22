@@ -1,23 +1,7 @@
 @model TodoTaskModel
 
 @{
-    var returnUrl = string.Empty;
-
-    if (this.ViewData.ContainsKey("returnUrlReferal") && this.ViewData.ContainsKey("returnUrl"))
-    {
-        Uri uri = new Uri(this.ViewData["returnUrl"] as string ?? string.Empty);
-
-        var queryParams = QueryHelpers.
-            ParseQuery(uri.Query).ToDictionary(i => i.Key, i => i.Value);
-
-        queryParams["returnUrl"] = this.ViewData["returnUrlReferal"] as string ?? string.Empty;
-
-        returnUrl = QueryHelpers.AddQueryString(uri.AbsolutePath, queryParams);
-    }
-    else
-    {
-        returnUrl = this.ViewData["returnUrl"] as string ?? "/";
-    }
+    var returnUrl = this.ViewData["returnUrlReferal"] ?? string.Empty;
 
     bool isAssigned = ViewData.ContainsKey("isAssigned");
     string statusAction = default!;
@@ -64,6 +48,15 @@
             @Model.Title
             <span class="badge @(badgeColor)">@badgeLabel</span>
         </h5>
+        @if (Model.Tags != null && Model.Tags.Any())
+        {
+            <div class="d-flex">
+                @foreach (var tag in Model.Tags)
+                {
+                    <a class="badge bg-info" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag.TagName)'>#@tag.TagName</a>
+                }
+            </div>
+        }
         <p class="card-text">
             @Model.Description
         </p>
@@ -110,7 +103,7 @@
                 }
 
                 <form asp-action="@statusAction" asp-controller="TodoTask" asp-route-taskId="@Model.Id" method="post">
-                    <input type="hidden" name="returnUrl" value="@returnUrl"/>
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
                     <button class="btn btn-primary" type="submit">@statusActionLabel</button>
                 </form>
             }

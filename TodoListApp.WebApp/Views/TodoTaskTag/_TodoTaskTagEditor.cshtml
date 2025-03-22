@@ -1,0 +1,5 @@
+@model TodoTaskTagEditorViewModel
+
+@{
+    string returnUrlReferal = this.ViewData["returnUrlReferal"] as string ?? Url.Action("Index", "TodoTask") ?? "/";
+}

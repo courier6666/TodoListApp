@@ -46,8 +46,11 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
 
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTagIdPaginatedAsync(long todoTaskTagId, int page, int pageLength, CancellationToken? token = null)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}/by-tag-id/{todoTaskTagId}");
+            await this.httpClient.GetAsync($"{BaseUrl}/by-tag-id/{todoTaskTagId}?page={page}&pageLength={pageLength}");
 
         if (!response.IsSuccessStatusCode)
         {
@@ -88,8 +91,11 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
 
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTagNamePaginatedAsync(string todoTaskTagName, int page, int pageLength, CancellationToken? token = null)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}/by-tag/{todoTaskTagName}");
+            await this.httpClient.GetAsync($"{BaseUrl}/by-tag/{todoTaskTagName}?page={page}&pageLength={pageLength}");
 
         if (!response.IsSuccessStatusCode)
         {

@@ -24,7 +24,7 @@
     <div class="col-md-4">
         <form asp-action="@Model.Action" asp-controller="TodoTask" asp-route-id="@(Model.IsCreatedFromTodoListPage ? Model.TodoTask.TodoListId : Model.TodoTask.Id)" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="@Model.ReturnUrl" id="returnUrl" name="returnUrl" />
+            <input type="hidden" asp-for="@returnUrlReferal" id="returnUrl" name="returnUrl" />
             @if ((todoTaskModel.Id ?? 0) != 0)
             {
                 <div class="form-group">

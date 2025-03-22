@@ -20,7 +20,7 @@ public class TodoTaskSearchbyTagController : ControllerBase
         this.todoTaskDatabaseService = todoTaskDatabaseService;
     }
 
-    [HttpGet("/by-tag-id/{tagId:long}")]
+    [HttpGet("by-tag-id/{tagId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -83,7 +83,7 @@ public class TodoTaskSearchbyTagController : ControllerBase
         }
     }
 
-    [HttpGet("/by-tag/{tagName}")]
+    [HttpGet("by-tag/{tagName}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]

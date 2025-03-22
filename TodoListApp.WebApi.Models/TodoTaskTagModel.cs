@@ -17,6 +17,6 @@ namespace TodoListApp.WebApi.Models
         [StringMustNotContainSymbols(' ')]
         public string TagName { get; set; } = default!;
 
-        public ICollection<TodoTaskModel> Tasks { get; set; } = default!;
+        public ICollection<TodoTaskModel>? Tasks { get; set; } = default!;
     }
 }

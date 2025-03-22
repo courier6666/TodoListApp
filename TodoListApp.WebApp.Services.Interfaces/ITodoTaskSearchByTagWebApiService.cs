@@ -7,7 +7,7 @@ using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApp.Models;
 
 namespace TodoListApp.WebApp.Services.Interfaces;
-public interface ITodoTaskFinderByTagWebApiService
+public interface ITodoTaskSearchByTagWebApiService
 {
     Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTagIdAsync(long todoTaskTagId, CancellationToken? token = null);
 

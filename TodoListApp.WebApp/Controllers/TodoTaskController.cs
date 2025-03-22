@@ -1,6 +1,7 @@
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.SharedFeatures.Enums;
+using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.MappingExtension;
@@ -18,16 +19,42 @@ public class TodoTaskController : Controller
 
     private readonly ITodoListWebApiService todoListWebApiService;
 
-    public TodoTaskController(ITodoTaskWebApiService todoTaskWebApiService, ITodoListWebApiService todoListWebApiService)
+    private readonly ITodoTaskSearchByTagWebApiService todoTaskSearchByTagWebApiService;
+
+    public TodoTaskController(ITodoTaskWebApiService todoTaskWebApiService,
+        ITodoListWebApiService todoListWebApiService,
+        ITodoTaskSearchByTagWebApiService todoTaskSearchByTagWebApiService)
     {
         this.todoTaskWebApiService = todoTaskWebApiService;
         this.todoListWebApiService = todoListWebApiService;
+        this.todoTaskSearchByTagWebApiService = todoTaskSearchByTagWebApiService;
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index([FromQuery] int page = 1, [FromQuery] string? title = null)
+    public async Task<IActionResult> Index([FromQuery] int page = 1, [FromQuery] string? prompt = null)
     {
-        var result = await this.todoTaskWebApiService.GetAllTodoTasksByTitlePaginatedAsync(title, page, this.pageSize);
+        Result<PagingInfo<TodoTask>> result;
+
+        string resultLabel = string.Empty;
+
+        if (prompt != null && prompt.StartsWith("#", StringComparison.InvariantCulture) && !prompt.Any(c => char.IsWhiteSpace(c)))
+        {
+            result = await this.todoTaskSearchByTagWebApiService.GetAllTodoTasksByTagNamePaginatedAsync(prompt[1..], page, this.pageSize);
+            resultLabel = $"Tasks found by tag {prompt}.";
+        }
+        else
+        {
+            result = await this.todoTaskWebApiService.GetAllTodoTasksByTitlePaginatedAsync(prompt, page, this.pageSize);
+            if (!string.IsNullOrWhiteSpace(prompt))
+            {
+                resultLabel = $"Tasks found by title {prompt}.";
+            }
+            else
+            {
+                resultLabel = null!;
+            }
+        }
+
         if (result.Failed)
         {
             return this.StatusCode(result.StatusCode);
@@ -45,7 +72,8 @@ public class TodoTaskController : Controller
                 HasPreviousPage = result.Value.HasPreviousPage,
                 TotalPages = result.Value.Pages,
             },
-            Title = title,
+            Prompt = prompt,
+            SearchResultLabel = resultLabel,
         });
     }
 
@@ -163,6 +191,7 @@ public class TodoTaskController : Controller
     {
         if (!this.ModelState.IsValid)
         {
+            this.ViewData["returnUrlReferal"] = returnUrl;
             return this.Redirect(returnUrl);
         }
 
@@ -189,7 +218,8 @@ public class TodoTaskController : Controller
     {
         if (!this.ModelState.IsValid)
         {
-            return this.View("Edit", (todoTaskModel, returnUrl));
+            this.ViewData["returnUrlReferal"] = returnUrl;
+            return this.View("Edit", todoTaskModel);
         }
 
         var todoTask = todoTaskModel.MapTodoTask();
@@ -273,11 +303,6 @@ public class TodoTaskController : Controller
     [Route("TodoTask/Details/{id:long}")]
     public async Task<IActionResult> Details(long id, [FromQuery] string returnUrl = "/")
     {
-        if (string.IsNullOrWhiteSpace(this.TempData["returnUrlReferer"] as string))
-        {
-            this.TempData["returnUrlReferer"] = returnUrl;
-        }
-
         if (!this.ModelState.IsValid)
         {
             return this.Redirect(returnUrl);

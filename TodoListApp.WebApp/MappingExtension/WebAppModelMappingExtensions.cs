@@ -47,6 +47,7 @@ public static class WebAppModelMappingExtensions
             StatusId = todoTask.StatusId,
             TodoListId = todoTask.TodoListId,
             Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status},
+            Tags = todoTask.Tags?.Select(t => t.MapToTodoTaskTagModel()).ToList() ?? null!,
         };
     }
 
@@ -66,6 +67,31 @@ public static class WebAppModelMappingExtensions
             StatusId = todoTaskModel.StatusId,
             TodoListId = todoTaskModel.TodoListId,
             Status = todoTaskModel.Status == null ? null! : new TodoTaskStatus() { Id = todoTaskModel.StatusId, Status = todoTaskModel.Status.Status },
+            Tags = todoTaskModel.Tags?.Select(t => t.MapToTodoTaskTag()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskTagModel MapToTodoTaskTagModel(this TodoTaskTag todoTaskTag)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskTag);
+
+        return new TodoTaskTagModel()
+        {
+            Id = todoTaskTag.Id,
+            TagName = todoTaskTag.TagName,
+            Tasks = todoTaskTag.Tasks?.Select(t => t.MapTodoTaskModel()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskTag MapToTodoTaskTag(this TodoTaskTagModel todoTaskTagModel)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskTagModel);
+
+        return new TodoTaskTag()
+        {
+            Id = todoTaskTagModel.Id ?? 0,
+            TagName = todoTaskTagModel.TagName,
+            Tasks = todoTaskTagModel.Tasks?.Select(t => t.MapTodoTask()).ToList() ?? null!,
         };
     }
 }

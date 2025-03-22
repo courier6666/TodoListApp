@@ -35,11 +35,7 @@ public static class ServiceModelsMappingExtensions
             StatusId = todoTask.StatusId,
             Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status, },
             IsOverDue = todoTask.IsOverDue,
-            Tags = todoTask.Tags.Select(t => new TodoTaskTagModel()
-            {
-                Id = t.Id,
-                TagName = t.TagName,
-            }).ToList(),
+            Tags = todoTask.Tags?.Select(t => t.MapToTodoTaskTagModel()).ToList() ?? null!,
         };
     }
 
@@ -72,7 +68,7 @@ public static class ServiceModelsMappingExtensions
             TodoListId = todoTaskModel.TodoListId,
             Status = todoTaskModel.Status == null ? null! : new TodoTaskStatus() { Id = todoTaskModel.StatusId, Status = todoTaskModel.Status.Status, },
             IsOverDue = todoTaskModel.IsOverDue,
-            Tags = todoTaskModel.Tags.Select(t => t.MaptToTodoTaskTag()).ToList(),
+            Tags = todoTaskModel.Tags?.Select(t => t.MaptToTodoTaskTag()).ToList() ?? null!,
         };
     }
 

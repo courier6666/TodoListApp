@@ -8,7 +8,9 @@ public class TodoTasksIndexPageViewModel
 {
     public IEnumerable<TodoTaskModel> PagedTodoTasks { get; set; }
 
-    public string? Title { get; set; }
+    public string? Prompt { get; set; }
 
     public PagingInfoModel PagingInfo { get; set; }
+
+    public string? SearchResultLabel { get; set; }
 }
