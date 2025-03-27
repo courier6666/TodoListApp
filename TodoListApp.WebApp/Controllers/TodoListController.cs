@@ -50,15 +50,18 @@ public class TodoListController : Controller
     }
 
     [Route("Create")]
-    public async Task<IActionResult> Create()
+    public async Task<IActionResult> Create(string returnUrl = "/")
     {
+        this.ViewData["returnUrlReferal"] = returnUrl;
         return await Task.FromResult(this.View("Create", new TodoListModel()));
     }
 
     [HttpPost]
     [Route("Create")]
-    public async Task<IActionResult> Create([FromForm] TodoListModel todoListModel)
+    public async Task<IActionResult> Create([FromForm] TodoListModel todoListModel, string returnUrl = "/")
     {
+        this.ViewData["returnUrlReferal"] = returnUrl;
+
         if (!this.ModelState.IsValid)
         {
             return this.View("Create", todoListModel);

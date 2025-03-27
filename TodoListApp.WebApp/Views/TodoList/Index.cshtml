@@ -19,7 +19,7 @@
 
 
     <div class="m-1 text-center">
-        <a class="btn btn-primary" asp-controller="TodoList" asp-action="Create">Create New Todo List</a>
+        <a class="btn btn-primary" asp-controller="TodoList" asp-action="Create" asp-route-returnUrl="@returnUrl">Create New Todo List</a>
     </div>
 
     @if (Model.PagedTodoLists.Any())

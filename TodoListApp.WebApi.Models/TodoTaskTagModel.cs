@@ -9,7 +9,7 @@ namespace TodoListApp.WebApi.Models
 
         [Required]
         [MaxLength(100)]
-        [StringMustNotContainSymbols(' ')]
+        [TagName]
         public string TagName { get; set; } = default!;
 
         public ICollection<TodoTaskModel>? Tasks { get; set; } = default!;

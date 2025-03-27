@@ -2,7 +2,7 @@
 
 @{
     var returnUrl = QueryHelpers.AddQueryString(this.Context.Request.Path.ToString(), this.Context.Request.Query);
-    this.ViewData["returnUrl"] = returnUrl;
+    this.ViewData["returnUrlReferal"] = returnUrl;
 }
 
 <div class="container">
@@ -37,7 +37,11 @@
              class="d-flex flex-row shadow-sm m-2"
              number-of-pages-from-selected-page-visible="3"
              page-left-symbol="fa-solid fa-angle-left black"
-             page-right-symbol="fa-solid fa-angle-right"></div>
+        page-right-symbol="fa-solid fa-angle-right"></div>
+    }
+    else
+    {
+        <label class="text-muted">No tasks were found</label>
     }
 </div>
 

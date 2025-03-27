@@ -60,15 +60,15 @@ public class TodoTaskController : Controller
             }
         }
 
-        if (result.Failed)
+        if (result.Failed && result.StatusCode == StatusCodes.Status500InternalServerError)
         {
             return this.StatusCode(result.StatusCode);
         }
 
         return this.View("Index", new TodoTasksIndexPageViewModel()
         {
-            PagedTodoTasks = result.Value!.Items.Select(t => t.MapTodoTaskModel()),
-            PagingInfo = new PagingInfoModel()
+            PagedTodoTasks = result.Value?.Items.Select(t => t.MapTodoTaskModel()) ?? Enumerable.Empty<TodoTaskModel>(),
+            PagingInfo = (result.Value != null) ? new PagingInfoModel()
             {
                 Page = result.Value!.Page,
                 PageSize = this.pageSize,
@@ -76,7 +76,8 @@ public class TodoTaskController : Controller
                 HasNextPage = result.Value.HasNextPage,
                 HasPreviousPage = result.Value.HasPreviousPage,
                 TotalPages = result.Value.Pages,
-            },
+            }
+            : null!,
             Prompt = prompt,
             SearchResultLabel = resultLabel,
         });
@@ -109,8 +110,12 @@ public class TodoTaskController : Controller
 
     [HttpPost]
     [Route("TodoList/{id:long}/AddTodoTask")]
-    public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel)
+    public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] ICollection<TodoTaskTagModel>? tagsAdded = null, string returnUrl = "/")
     {
+        ArgumentNullException.ThrowIfNull(todoTaskModel);
+
+        todoTaskModel.Tags = tagsAdded;
+
         var foundTodoList = await this.todoListWebApiService.GetByIdAsync(id);
 
         if (!foundTodoList.IsSuccess)
@@ -118,6 +123,7 @@ public class TodoTaskController : Controller
             return this.StatusCode(foundTodoList.StatusCode);
         }
 
+        this.ViewData["returnUrlReferal"] = returnUrl;
         if (!this.ModelState.IsValid)
         {
             return this.View("AddTodoTask", todoTaskModel);
@@ -136,7 +142,7 @@ public class TodoTaskController : Controller
             return this.View("AddTodoTask", todoTaskModel);
         }
 
-        return this.RedirectToAction("Details", "TodoList", new object[] { id });
+        return this.RedirectToAction("Details", "TodoList", new { id, returnUrl });
     }
 
     [HttpGet]

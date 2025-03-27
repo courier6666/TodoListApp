@@ -16,6 +16,6 @@ namespace TodoListApp.WebApp.ViewModel
 
         public bool IsCreatedFromTodoListPage { get; set; }
 
-        public string ReturnUrl { get; set; } = "/";
+        public bool IncludeTagsForm { get; set; }
     }
 }

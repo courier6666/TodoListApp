@@ -14,5 +14,4 @@ namespace TodoListApp.WebApp.ViewModel
 
         public bool AllReadonly { get; set; }
     }
-
 }

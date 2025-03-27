@@ -7,6 +7,8 @@
     string returnUrlReferal = this.ViewData["returnUrlReferal"] as string ?? Url.Action("Index", "TodoTask") ?? "/";
 
     TodoTaskModel todoTaskModel = Model.TodoTask;
+    List<TodoTaskTagModel> tagsAdded = todoTaskModel.Tags?.ToList() ?? [];
+
     IEnumerable<(long, string)> statuses = new[]
     {
         ((long)1, "Not Started"),
@@ -23,7 +25,7 @@
 <div class="row">
     <div class="col-md-4">
         <form asp-action="@Model.Action" asp-controller="TodoTask" asp-route-id="@(Model.IsCreatedFromTodoListPage ? Model.TodoTask.TodoListId : Model.TodoTask.Id)" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="All" class="text-danger"></div>
             <input type="hidden" asp-for="@returnUrlReferal" id="returnUrl" name="returnUrl" />
             @if ((todoTaskModel.Id ?? 0) != 0)
             {
@@ -103,7 +105,7 @@
             </div>
             <div class="form-group">
                 <label asp-for="@todoTaskModel.CreatedDate" class="control-label" for="CreatedDate"></label>
-                <input asp-for="@todoTaskModel.CreatedDate" class="form-control" name="CreatedDate" readonly/>
+                <input asp-for="@todoTaskModel.CreatedDate" class="form-control" name="CreatedDate" readonly />
                 <span asp-validation-for="@todoTaskModel.CreatedDate" class="text-danger"></span>
             </div>
             <div class="form-group">
@@ -132,6 +134,33 @@
 
                 <span asp-validation-for="@todoTaskModel.AssigneeId" class="text-danger"></span>
             </div>
+            @if (Model.IncludeTagsForm)
+            {
+                <h4>Tags</h4>
+                <div class="form-group">
+                    <label class="control-label" for="tagInput">Tag Name</label>
+                    <input class="form-control" id="tagInput"/>
+                    <div class="mt-2">
+                        <button type="button" class="btn btn-primary" onclick="onAddNewTagButtonClick()">Add Tag</button>
+                    </div>
+                </div>
+                <div class="card shadow-sm mt-2">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-2 justify-content-start" id="tagsPanel">
+                            @for (int i = 0; i < tagsAdded.Count; ++i)
+                            {
+                                <div id="tag@(i)">
+                                    <input type="hidden" name="tagsAdded[@i].Id" value="@tagsAdded[i].Id" />
+                                    <input type="hidden" name="tagsAdded[@i].TagName" value="@tagsAdded[i].TagName" />
+                                    <button type="button" class="badge bg-primary text-white py-2 px-3 mb-2" onclick="onRemoveTagButtonClick(@i)">
+                                        @tagsAdded[i].TagName
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
             <div class="mt-2">
                 <button type="submit" class="btn btn-primary">@Model.ButtonActionName</button>
                 <a class="btn btn-secondary" href="@returnUrlReferal">Cancel</a>
@@ -139,3 +168,8 @@
         </form>
     </div>
 </div>
+
+@if (Model.IncludeTagsForm)
+{
+    <script src="~/js/TodoTask/addTagFormForTodoTask.js"></script>
+}
