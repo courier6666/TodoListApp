@@ -27,12 +27,14 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
 
     public void Add(TodoTaskTag entity)
     {
-        _ = this.dbContext.Add(entity);
+        var newEntity = entity.MapToTodoTaskTag();
+        _ = this.dbContext.Add(newEntity);
     }
 
     public async Task AddAsync(TodoTaskTag entity, CancellationToken? token = null)
     {
-        _ = await this.dbContext.AddAsync(token ?? CancellationToken.None);
+        var newEntity = entity.MapToTodoTaskTag();
+        _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
     }
 
     public async Task<ModifyTodoTaskTagsResult> AddExistingTagToTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)

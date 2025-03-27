@@ -92,6 +92,21 @@ public static class EntityModelMappingExtension
         };
     }
 
+    public static TodoTaskEntity MapToTodoTaskEntityNoTags(this TodoTask todoTask)
+    {
+        return new TodoTaskEntity()
+        {
+            Id = todoTask.Id,
+            AssigneeId = todoTask.AssigneeId,
+            CreatedDate = todoTask.CreatedDate,
+            Description = todoTask.Description,
+            StatusId = todoTask.StatusId,
+            TaskDueDate = todoTask.TaskDueDate,
+            Title = todoTask.Title,
+            TodoListId = todoTask.TodoListId,
+        };
+    }
+
     public static TodoTaskTag MapToTodoTaskTag(this TodoTaskTagEntity tag)
     {
         return new TodoTaskTag()
@@ -99,6 +114,16 @@ public static class EntityModelMappingExtension
             Id = tag.Id,
             TagName = tag.TagName,
             Tasks = tag.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskTagEntity MapToTodoTaskTag(this TodoTaskTag tag)
+    {
+        return new TodoTaskTagEntity()
+        {
+            Id = tag.Id,
+            TagName = tag.TagName,
+            Tasks = tag.Tasks?.Select(t => t.MapToTodoTaskEntity()).ToList() ?? null!,
         };
     }
 }

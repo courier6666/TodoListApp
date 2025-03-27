@@ -22,24 +22,76 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
     public void Add(TodoTask entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         if (!this.dbContext.TodoTasksStatuses.Any(s => s.Id == entity.StatusId))
         {
             throw new InvalidOperationException("TaskStatus ID does not exists.");
         }
 
-        var newEntity = entity.MapToTodoTaskEntity();
+        var newEntity = entity.MapToTodoTaskEntityNoTags();
         _ = this.dbContext.Add(newEntity);
+        if (entity.Tags == null || entity.Tags.Count == 0)
+        {
+            return;
+        }
+
+        var existingTags = this.dbContext.TodoTaskTags.
+            Where(t => entity.Tags.Select(tag => tag.TagName).Contains(t.TagName)).
+            ToList();
+
+        var existingTagsNameHashSet = new HashSet<string>(existingTags.Select(t => t.TagName));
+
+        foreach (var tag in existingTags)
+        {
+            newEntity.Tags.Add(tag);
+        }
+
+        foreach (var tag in entity.Tags.Where(t => !existingTagsNameHashSet.Contains(t.TagName)))
+        {
+            newEntity.Tags.Add(new TodoTaskTagEntity()
+            {
+                TagName = tag.TagName,
+            });
+        }
     }
 
     public async Task AddAsync(TodoTask entity, CancellationToken? token = null)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         if (!await this.dbContext.TodoTasksStatuses.AnyAsync(s => s.Id == entity.StatusId, token ?? CancellationToken.None))
         {
             throw new ArgumentException("TaskStatus ID does not exist.", nameof(entity));
         }
 
-        var newEntity = entity.MapToTodoTaskEntity();
+        var newEntity = entity.MapToTodoTaskEntityNoTags();
         _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
+        if (entity.Tags == null || entity.Tags.Count == 0)
+        {
+            return;
+        }
+
+        newEntity.Tags = new List<TodoTaskTagEntity>();
+
+        var existingTags = await this.dbContext.TodoTaskTags.
+            Where(t => entity.Tags.Select(tag => tag.TagName).Contains(t.TagName)).
+            ToListAsync(token ?? CancellationToken.None);
+
+        var existingTagsNameHashSet = new HashSet<string>(existingTags.Select(t => t.TagName));
+
+        foreach (var tag in existingTags)
+        {
+            newEntity.Tags.Add(tag);
+        }
+
+        foreach (var tag in entity.Tags.Where(t => !existingTagsNameHashSet.Contains(t.TagName)))
+        {
+            newEntity.Tags.Add(new TodoTaskTagEntity()
+            {
+                TagName = tag.TagName,
+            });
+        }
     }
 
     public async Task<ChangeTaskStatusResult> ChangeAssignedTaskStatusAsync(long assigneeId, long taskId, string status, CancellationToken? token = null)
