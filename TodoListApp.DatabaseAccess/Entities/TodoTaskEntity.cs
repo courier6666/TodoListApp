@@ -30,5 +30,7 @@ namespace TodoListApp.DatabaseAccess.Entities
         public TodoListEntity TodoList { get; set; } = default!;
 
         public virtual ICollection<TodoTaskTagEntity> Tags { get; set; } = default!;
+
+        public virtual ICollection<TodoTaskCommentEntity> Comments { get; set; } = default!;
     }
 }

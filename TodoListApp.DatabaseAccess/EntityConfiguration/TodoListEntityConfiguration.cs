@@ -16,10 +16,12 @@ public class TodoListEntityConfiguration : IEntityTypeConfiguration<TodoListEnti
                 IsRequired();
 
         _ = builder.Property(e => e.Description).
-                HasMaxLength(1024).
+                HasMaxLength(2048).
                 IsRequired();
 
         _ = builder.HasMany(e => e.Tasks).
-                WithOne(t => t.TodoList);
+                WithOne(t => t.TodoList).
+                HasForeignKey(t => t.TodoListId).
+                OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -16,7 +16,7 @@ public class TodoTaskEntityConfiguration : IEntityTypeConfiguration<TodoTaskEnti
                 IsRequired();
 
         _ = builder.Property(e => e.Description).
-                HasMaxLength(1024).
+                HasMaxLength(2048).
                 IsRequired();
 
         _ = builder.Property(e => e.AssigneeId).
@@ -40,5 +40,10 @@ public class TodoTaskEntityConfiguration : IEntityTypeConfiguration<TodoTaskEnti
 
         _ = builder.HasMany(t => t.Tags).
                 WithMany(t => t.Tasks);
+
+        _ = builder.HasMany(t => t.Comments).
+                WithOne(c => c.Task).
+                HasForeignKey(c => c.TaskId).
+                OnDelete(DeleteBehavior.Cascade);
     }
 }

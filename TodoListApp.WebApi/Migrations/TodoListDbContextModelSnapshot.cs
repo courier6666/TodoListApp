@@ -30,10 +30,13 @@ namespace TodoListApp.WebApi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long>("AuthorId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(1024)
-                        .HasColumnType("nvarchar(1024)");
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -43,6 +46,32 @@ namespace TodoListApp.WebApi.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TodoLists");
+                });
+
+            modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoTaskCommentEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AuthorId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<long>("TaskId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("TodoTaskCommentEntity");
                 });
 
             modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoTaskEntity", b =>
@@ -61,8 +90,8 @@ namespace TodoListApp.WebApi.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasMaxLength(1024)
-                        .HasColumnType("nvarchar(1024)");
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
 
                     b.Property<long>("StatusId")
                         .ValueGeneratedOnAdd()
@@ -149,6 +178,17 @@ namespace TodoListApp.WebApi.Migrations
                     b.ToTable("TodoTaskEntityTodoTaskTagEntity");
                 });
 
+            modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoTaskCommentEntity", b =>
+                {
+                    b.HasOne("TodoListApp.DatabaseAccess.Entities.TodoTaskEntity", "Task")
+                        .WithMany("Comments")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoTaskEntity", b =>
                 {
                     b.HasOne("TodoListApp.DatabaseAccess.Entities.TodoTaskStatusEntity", "Status")
@@ -186,6 +226,11 @@ namespace TodoListApp.WebApi.Migrations
             modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoListEntity", b =>
                 {
                     b.Navigation("Tasks");
+                });
+
+            modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoTaskEntity", b =>
+                {
+                    b.Navigation("Comments");
                 });
 #pragma warning restore 612, 618
         }
