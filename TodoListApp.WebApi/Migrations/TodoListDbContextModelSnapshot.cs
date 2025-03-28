@@ -64,6 +64,9 @@ namespace TodoListApp.WebApi.Migrations
                         .HasMaxLength(1024)
                         .HasColumnType("nvarchar(1024)");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<long>("TaskId")
                         .HasColumnType("bigint");
 
@@ -71,7 +74,7 @@ namespace TodoListApp.WebApi.Migrations
 
                     b.HasIndex("TaskId");
 
-                    b.ToTable("TodoTaskCommentEntity");
+                    b.ToTable("TodoTaskComments");
                 });
 
             modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoTaskEntity", b =>

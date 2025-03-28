@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using TodoListApp.DatabaseAccess;
+using TodoListApp.SharedFeatures.Paging;
+using TodoListApp.WebApi.Services.Interfaces;
+using TodoListApp.WebApi.Services.MappingExtensions;
+using TodoListApp.WebApi.Services.Models;
+
+namespace TodoListApp.WebApi.Services
+{
+    public class TodoTaskCommentDatabaseService : ITodoTaskCommentDatabaseService
+    {
+        private readonly TodoListDbContext dbContext;
+
+        public TodoTaskCommentDatabaseService(TodoListDbContext dbContext)
+        {
+            ArgumentNullException.ThrowIfNull(dbContext);
+
+            this.dbContext = dbContext;
+        }
+
+        public void Add(TodoTaskComment entity)
+        {
+            ArgumentNullException.ThrowIfNull(entity);
+
+            var newEntity = entity.MapToTodoTaskCommentEntity();
+            _ = this.dbContext.Add(newEntity);
+        }
+
+        public async Task AddAsync(TodoTaskComment entity, CancellationToken? token = null)
+        {
+            ArgumentNullException.ThrowIfNull(entity);
+
+            var newEntity = entity.MapToTodoTaskCommentEntity();
+            _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
+        }
+
+        public bool DeleteById(long id)
+        {
+            var foundComment = this.dbContext.TodoTaskComments.Find(id);
+            if (foundComment == null)
+            {
+                return false;
+            }
+
+            _ = this.dbContext.TodoTaskComments.Remove(foundComment);
+            return true;
+        }
+
+        public async Task<IEnumerable<TodoTaskComment>> GetAllAsync(CancellationToken? token = null)
+        {
+            return await this.dbContext.TodoTaskComments.
+                AsNoTracking().
+                Select(c => c.MapToTodoTaskComment()).
+                ToListAsync(token ?? CancellationToken.None);
+        }
+
+        public async Task<IEnumerable<TodoTaskComment>?> GetAllCommentsForTaskAsync(long todoTaskId, CancellationToken? token = null)
+        {
+            var foundTask = await this.dbContext.TodoTaskComments.
+                FindAsync(todoTaskId, token ?? CancellationToken.None);
+
+            if (foundTask == null)
+            {
+                return null;
+            }
+
+            return await this.dbContext.TodoTaskComments.
+                AsNoTracking().
+                Where(c => c.TaskId == todoTaskId).
+                Select(c => c.MapToTodoTaskComment()).
+                ToListAsync(token ?? CancellationToken.None);
+        }
+
+        public async Task<PagingInfo<TodoTaskComment>?> GetAllCommentsForTaskPaginatedAsync(long todoTaskId, int page, int pageLength, CancellationToken? token = null)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+            var foundTask = await this.dbContext.TodoTaskComments.
+                FindAsync(todoTaskId, token ?? CancellationToken.None);
+
+            if (foundTask == null)
+            {
+                return null;
+            }
+
+            var query = this.dbContext.TodoTaskComments.
+                AsNoTracking().
+                Where(c => c.TaskId == todoTaskId);
+
+            var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+
+            var pagedItems = await query.Skip((page - 1) * pageLength).Take(pageLength)
+                .Select(c => c.MapToTodoTaskComment()).ToListAsync(token ?? CancellationToken.None);
+
+            return new PagingInfo<TodoTaskComment>(pagedItems, totalCount, page, pageLength);
+        }
+
+        public async Task<PagingInfo<TodoTaskComment>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+            var query = this.dbContext.TodoTaskComments.AsNoTracking();
+
+            var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+
+            var pagedItems = await query.Skip((page - 1) * pageLength).Take(pageLength)
+                .Select(c => c.MapToTodoTaskComment()).ToListAsync(token ?? CancellationToken.None);
+
+            return new PagingInfo<TodoTaskComment>(pagedItems, totalCount, page, pageLength);
+        }
+
+        public async Task<TodoTaskComment?> GetByIdAsync(long id, CancellationToken? token = null)
+        {
+            var foundComment = await this.dbContext.TodoTaskComments.
+                AsNoTracking().
+                FirstOrDefaultAsync(c => c.Id == id, token ?? CancellationToken.None);
+
+            return foundComment?.MapToTodoTaskComment() ?? null;
+        }
+
+        public void Save()
+        {
+            _ = this.dbContext.SaveChanges();
+        }
+
+        public async Task SaveAsync(CancellationToken? token = null)
+        {
+            _ = await this.dbContext.SaveChangesAsync(token ?? CancellationToken.None);
+        }
+
+        public bool Update(TodoTaskComment entity)
+        {
+            ArgumentNullException.ThrowIfNull(entity);
+
+            var foundTodoTaskComment = this.dbContext.TodoTaskComments.Find(entity.Id);
+            if (foundTodoTaskComment == null)
+            {
+                return false;
+            }
+
+            entity.MapToExistingTodoTaskCommentEntity(foundTodoTaskComment);
+
+            _ = this.dbContext.Update(foundTodoTaskComment);
+            return true;
+        }
+    }
+}

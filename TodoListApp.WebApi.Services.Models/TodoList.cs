@@ -5,5 +5,7 @@ public class TodoList : ServiceModel
 
     public string Description { get; set; } = default!;
 
+    public long AuthorId { get; set; }
+
     public virtual ICollection<TodoTask> Tasks { get; set; } = default!;
 }

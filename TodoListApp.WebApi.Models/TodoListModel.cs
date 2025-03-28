@@ -10,9 +10,11 @@ public class TodoListModel
     [Required]
     public string Title { get; set; } = default!;
 
-    [MaxLength(1024)]
+    [MaxLength(2048)]
     [Required]
     public string Description { get; set; } = default!;
+
+    public long AuthorId { get; set; }
 
     public IEnumerable<TodoTaskModel>? Tasks { get; set; } = default!;
 }

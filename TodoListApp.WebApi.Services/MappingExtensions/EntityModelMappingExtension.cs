@@ -51,6 +51,7 @@ public static class EntityModelMappingExtension
                 Id = t.Id,
                 TagName = t.TagName,
             }).ToList(),
+            Comments = entity.Comments?.Select(c => c.MapToTodoTaskComment()).ToList() ?? null!,
         };
     }
 
@@ -89,6 +90,7 @@ public static class EntityModelMappingExtension
                 Id = t.Id,
                 TagName = t.TagName,
             }).ToList() ?? null!,
+            Comments = todoTask.Comments?.Select(c => c.MapToTodoTaskCommentEntity()).ToList() ?? null!,
         };
     }
 
@@ -104,6 +106,7 @@ public static class EntityModelMappingExtension
             TaskDueDate = todoTask.TaskDueDate,
             Title = todoTask.Title,
             TodoListId = todoTask.TodoListId,
+            Comments = todoTask.Comments?.Select(c => c.MapToTodoTaskCommentEntity()).ToList() ?? null!,
         };
     }
 
@@ -125,5 +128,47 @@ public static class EntityModelMappingExtension
             TagName = tag.TagName,
             Tasks = tag.Tasks?.Select(t => t.MapToTodoTaskEntity()).ToList() ?? null!,
         };
+    }
+
+    public static TodoTaskComment MapToTodoTaskComment(this TodoTaskCommentEntity comment)
+    {
+        return new TodoTaskComment()
+        {
+            Id = comment.Id,
+            Content = comment.Content,
+            CreatedAt = comment.CreatedAt,
+            TaskId = comment.TaskId,
+            AuthorId = comment.AuthorId,
+        };
+    }
+
+    public static TodoTaskCommentEntity MapToTodoTaskCommentEntity(this TodoTaskComment comment)
+    {
+        var newCommentEntity = new TodoTaskCommentEntity()
+        {
+            Id = comment.Id,
+            Content = comment.Content,
+            TaskId = comment.TaskId,
+            AuthorId = comment.AuthorId,
+        };
+
+        if (comment.CreatedAt != null)
+        {
+            newCommentEntity.CreatedAt = comment.CreatedAt.Value;
+        }
+
+        return newCommentEntity;
+    }
+
+    public static void MapToExistingTodoTaskCommentEntity(this TodoTaskComment comment, TodoTaskCommentEntity entity)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        ArgumentNullException.ThrowIfNull(comment);
+
+        entity.Id = comment.Id;
+        entity.Content = comment.Content;
+        entity.CreatedAt = comment.CreatedAt ?? entity.CreatedAt;
+        entity.TaskId = comment.TaskId;
+        entity.AuthorId = comment.AuthorId;
     }
 }

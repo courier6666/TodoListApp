@@ -18,6 +18,8 @@ public class TodoListDbContext : DbContext
 
     public DbSet<TodoTaskTagEntity> TodoTaskTags { get; set; }
 
+    public DbSet<TodoTaskCommentEntity> TodoTaskComments { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

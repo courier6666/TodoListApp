@@ -22,4 +22,6 @@ public class TodoTask : ServiceModel
     public bool IsOverDue { get; set; }
 
     public ICollection<TodoTaskTag> Tags { get; set; } = default!;
+
+    public ICollection<TodoTaskComment> Comments { get; set; } = default!;
 }

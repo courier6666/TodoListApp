@@ -17,7 +17,14 @@ public class TodoTaskCommentEntityConfiguration : IEntityTypeConfiguration<TodoT
         _ = builder.HasKey(e => e.Id);
 
         _ = builder.Property(c => c.Content).
-            HasMaxLength(1024);
+                HasMaxLength(1024).
+                IsRequired();
+
+        _ = builder.Property(c => c.CreatedAt).
+                IsRequired();
+
+        _ = builder.Property(c => c.TaskId).
+                IsRequired();
 
         _ = builder.HasOne(c => c.Task).
                 WithMany(t => t.Comments);

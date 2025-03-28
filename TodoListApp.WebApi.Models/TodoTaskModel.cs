@@ -13,7 +13,7 @@ public class TodoTaskModel
     public string Title { get; set; } = default!;
 
     [Required]
-    [MaxLength(1024)]
+    [MaxLength(2048)]
     public string Description { get; set; } = default!;
 
     [Required]
@@ -37,4 +37,6 @@ public class TodoTaskModel
     public bool IsOverDue { get; set; }
 
     public ICollection<TodoTaskTagModel>? Tags { get; set; } = default!;
+
+    public ICollection<TodoTaskCommentModel>? Comments { get; set; } = default!;
 }
