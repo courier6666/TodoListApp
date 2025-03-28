@@ -3,57 +3,49 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - TodoListApp.WebApp</title>
+    <title>@ViewData["Title"] - Todo List App</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/TodoListApp.WebApp.styles.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/lib/font-awesome/css/all.css"/>
+    <link rel="stylesheet" href="~/lib/font-awesome/css/all.css" />
 </head>
-<body>
+<body class="bg-dark text-light">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary shadow-sm">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TodoListApp.WebApp</a>
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TodoListApp</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="TodoList" asp-action="Index">Todo Lists</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="TodoTask" asp-action="Assigned">Assigned Tasks</a>
-                        </li>
+                <div class="navbar-collapse collapse d-lg-flex justify-content-between">
+                    <ul class="navbar-nav">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="TodoList" asp-action="Index">Todo Lists</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="TodoTask" asp-action="Assigned">Assigned Tasks</a></li>
                     </ul>
+                    <form class="d-flex float-end" method="get" asp-action="Index" asp-controller="TodoTask">
+                        <div class="input-group rounded-pill " id="searchBarGroup">
+                            <input name="prompt" class="form-control bg-dark text-light border-0 rounded-pill" type="search" placeholder="Search..." aria-label="Search" onfocus="setFocus(this)" onblur="resetFocus(this)">
+                            <button class="btn" type="submit">
+                                <i class="fa-solid fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
                 </div>
-                <form class="d-flex mx-auto" method="get" asp-action="Index" asp-controller="TodoTask">
-                    <div id = "searchBarGroup" class="input-group rounded-pill">
-                        <input name="prompt" class="form-control rounded-pill border-0" type="search" placeholder="Search..." aria-label="Search" onfocus="setFocus(this)" onblur="resetFocus(this)">
-                        <button class="btn btn-outline-secondary border-0 rounded-pill" type="submit">
-                            <i class="fa-solid fa-search"></i>
-                        </button>
-                    </div>
-                </form>
             </div>
         </nav>
     </header>
-    <div class="container">
+
+    <div class="container mt-4 p-4 rounded shadow">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top border-secondary footer text-muted text-center p-3">
         <div class="container">
-            &copy; 2025 - TodoListApp.WebApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2025 - TodoListApp - <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-info">Privacy</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
@@ -64,21 +56,19 @@
         searchBarGroupObj.style.borderWidth = '1px';
         searchBarGroupObj.style.borderColor = 'grey';
         searchBarGroupObj.style.borderStyle = 'solid';
+        searchBarGroupObj.style.transition = 'border 0.3s ease';
 
         function setFocus(element) {
 
             element.style.outline = 'none'; element.style.boxShadow = 'none'; element.style.borderColor = 'inherit';
-            searchBarGroupObj.style.borderWidth = '2px';
-            searchBarGroupObj.style.borderColor = 'black';
-            searchBarGroupObj.style.borderStyle = 'solid';
+            searchBarGroupObj.style.borderWidth = "2px";
+            searchBarGroupObj.style.borderColor = "#03dac6";
             console.log(1);
         }
 
         function resetFocus(element) {
-            // Reset the border to the previous style when blurred
-            searchBarGroupObj.style.borderWidth = '1px';
-            searchBarGroupObj.style.borderColor = 'grey';  // Resets to the previous border color
-            searchBarGroupObj.style.borderStyle = 'solid';
+            searchBarGroupObj.style.borderWidth = "1px";
+            searchBarGroupObj.style.borderColor = "#444";;
             console.log(2);
         }
     </script>

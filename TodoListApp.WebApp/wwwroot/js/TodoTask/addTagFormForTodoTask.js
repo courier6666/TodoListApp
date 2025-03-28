@@ -24,7 +24,7 @@ function onAddNewTagButtonClick() {
 
     let button = document.createElement("button");
     button.type = "button";
-    button.className = "badge bg-primary text-white py-2 px-3 mb-2";
+    button.className = "badge bg-light text-dark py-2 px-3 mb-2";
     button.innerHTML = tagNameAddInput.value;
 
     let childIndex = children.length;

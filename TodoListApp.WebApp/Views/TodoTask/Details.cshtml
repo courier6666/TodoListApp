@@ -3,18 +3,15 @@
 @{
     var request = this.Context.Request;
 
-    // Gettting return url that will be passed to next pages from this page.
-
+    // Getting return URL that will be passed to next pages from this page.
     var returnUrl = $"{request.Scheme}://{request.Host}{QueryHelpers.AddQueryString(request.Path.ToString(), request.Query)}";
 
-    // Getting url of the previous page
-
+    // Getting URL of the previous page
     var returnUrlReferal = this.ViewData["returnUrlReferal"] as string ?? string.Empty;
 
-    // Adding previous return url to chain return urls in order to get to the first initial page
+    // Adding previous return URL to chain return URLs in order to get to the first initial page
     if (this.ViewData.ContainsKey("returnUrlReferal"))
     {
-
         Uri uri = new Uri(returnUrl ?? string.Empty);
 
         var queryParams = QueryHelpers.
@@ -58,7 +55,7 @@
             break;
         default:
             borderForTaskCard = "border-secondary";
-            badgeColor = "bg-secodnary";
+            badgeColor = "bg-secondary";
             badgeLabel = "Not Started";
             break;
     }
@@ -71,8 +68,8 @@
     }
 }
 
-<div class="card @(borderForTaskCard) border-4 mt-2 mb-2">
-    <div class="card-header bg-light">
+<div class="card @(borderForTaskCard) border-4 mt-2 mb-2 bg-dark text-light">
+    <div class="card-header bg-dark text-light">
         <h4 class="card-title">
             @Model.Title
             <span class="badge @(badgeColor)">@badgeLabel</span>
@@ -82,7 +79,7 @@
             <div class="d-flex flex-wrap flex-row gap-2 justify-content-start">
                 @foreach (var tag in Model.Tags.Select(tag => tag.TagName))
                 {
-                    <a class="badge bg-info" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>#@tag</a>
+                    <a class="badge bg-light text-dark" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>#@tag</a>
                 }
             </div>
         }
@@ -114,18 +111,15 @@
             </p>
         }
 
-@*         @if (!string.IsNullOrEmpty(Model.Comments))
-        {
-            <p class="card-text">
-                <strong>Comments:</strong> @Model.Comments
-            </p>
-        } *@
-
         <hr>
 
-        <div class="d-flex flex-row justify-content-start gap-2">
-            <a class="btn btn-primary" asp-action="Edit" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">Edit</a>
-            <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">Delete</a>
+        <div class="d-flex flex-row justify-content-start gap-3">
+            <a class="btn btn-primary text-white border-2" asp-action="Edit" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <i class="fa fa-edit"></i> Edit
+            </a>
+            <a class="btn btn-danger text-white border-2" asp-action="Delete" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <i class="fa fa-trash"></i> Delete
+            </a>
             @if (isAssigned)
             {
                 switch (Model.StatusId)
@@ -146,15 +140,18 @@
 
                 <form asp-action="@statusAction" asp-controller="TodoTask" asp-route-taskId="@Model.Id" method="post">
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
-                    <input type="hidden" name="returnUrlReferer" value="@returnUrl"/>
-                    <button class="btn btn-primary" type="submit">@statusActionLabel</button>
+                    <input type="hidden" name="returnUrlReferer" value="@returnUrl" />
+                    <button class="btn btn-warning text-white border-2" type="submit">
+                        <i class="fa fa-play-circle"></i> @statusActionLabel
+                    </button>
                 </form>
             }
-            @*
-            Return Url referal is previous page, from where we got to this page
-            *@
-            <a class="btn btn-primary" asp-action="TaskTags" asp-controller="TodoTaskTag" asp-route-taskId="@Model.Id" asp-route-returnUrl="@returnUrl">Tags</a>
-            <a class="btn btn-dark" href='@returnUrlReferal'>Back</a>
+            <a class="btn btn-info text-white border-2" asp-action="TaskTags" asp-controller="TodoTaskTag" asp-route-taskId="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <i class="fa fa-tags"></i> Tags
+            </a>
+            <a class="btn btn-dark text-white border-2" href='@returnUrlReferal'>
+                <i class="fa fa-arrow-left"></i> Back
+            </a>
         </div>
     </div>
 </div>

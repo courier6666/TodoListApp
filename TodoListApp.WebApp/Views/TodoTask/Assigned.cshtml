@@ -31,36 +31,36 @@
     };
 }
 
-<div class="container-fluid">
+<div class="container-fluid bg-dark text-light">
     <div class="row">
-        <div class="col-3 bg-light p-3 rounded shadow position-sticky top-0" style="height: 100vh;">
+        <div class="col-3 bg-secondary p-3 rounded shadow position-sticky top-0" style="height: 100vh;">
             <form asp-action="Assigned" asp-controller="TodoTask" method="get">
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                 <div class="form-group mb-3">
                     <span></span>
                     <span asp-validation-for="@todoTaskFilter.MinCreateDate" class="text-danger"></span>
-                    <label asp-for="@todoTaskFilter.MinCreateDate" class="form-label"></label>
-                    <input asp-for="@todoTaskFilter.MinCreateDate" class="form-control" id="MinCreateDate" name="MinCreateDate" />
+                    <label asp-for="@todoTaskFilter.MinCreateDate" class="form-label text-light"></label>
+                    <input asp-for="@todoTaskFilter.MinCreateDate" class="form-control bg-dark text-light" id="MinCreateDate" name="MinCreateDate" />
                 </div>
                 <div class="form-group mb-3">
                     <span asp-validation-for="@todoTaskFilter.MaxCreateDate" class="text-danger"></span>
-                    <label asp-for="@todoTaskFilter.MaxCreateDate" class="form-label"></label>
-                    <input asp-for="@todoTaskFilter.MaxCreateDate" class="form-control" id="MaxCreateDate" name="MaxCreateDate" />
+                    <label asp-for="@todoTaskFilter.MaxCreateDate" class="form-label text-light"></label>
+                    <input asp-for="@todoTaskFilter.MaxCreateDate" class="form-control bg-dark text-light" id="MaxCreateDate" name="MaxCreateDate" />
                 </div>
                 <div class="form-group mb-3">
                     <span asp-validation-for="@todoTaskFilter.MinDueDate" class="text-danger"></span>
-                    <label asp-for="@todoTaskFilter.MinDueDate" class="form-label"></label>
-                    <input asp-for="@todoTaskFilter.MinDueDate" class="form-control" id="MinDueDate" name="MinDueDate" />
+                    <label asp-for="@todoTaskFilter.MinDueDate" class="form-label text-light"></label>
+                    <input asp-for="@todoTaskFilter.MinDueDate" class="form-control bg-dark text-light" id="MinDueDate" name="MinDueDate" />
                 </div>
                 <div class="form-group mb-3">
                     <span asp-validation-for="@todoTaskFilter.MaxDueDate" class="text-danger"></span>
-                    <label asp-for="@todoTaskFilter.MaxDueDate" class="form-label"></label>
-                    <input asp-for="@todoTaskFilter.MaxDueDate" class="form-control" id="MaxDueDate" name="MaxDueDate" />
+                    <label asp-for="@todoTaskFilter.MaxDueDate" class="form-label text-light"></label>
+                    <input asp-for="@todoTaskFilter.MaxDueDate" class="form-control bg-dark text-light" id="MaxDueDate" name="MaxDueDate" />
                 </div>
                 <div class="form-group mb-3">
                     <span asp-validation-for="@todoTaskFilter.Status" class="text-danger"></span>
-                    <label asp-for="@todoTaskFilter.Status" class="form-label"></label>
-                    <select asp-for="@todoTaskFilter.Status" name="Status" class="form-control">
+                    <label asp-for="@todoTaskFilter.Status" class="form-label text-light"></label>
+                    <select asp-for="@todoTaskFilter.Status" name="Status" class="form-control bg-dark text-light">
                         @foreach (var status in statuses)
                         {
                             @if (status.val == todoTaskFilter.Status)
@@ -80,8 +80,8 @@
                 </div>
                 <div class="form-group mb-3">
                     <span asp-validation-for="@todoTaskFilter.OrderBy" class="text-danger"></span>
-                    <label asp-for="@todoTaskFilter.OrderBy" class="form-label"></label>
-                    <select asp-for="@todoTaskFilter.OrderBy" name="OrderBy" class="form-control">
+                    <label asp-for="@todoTaskFilter.OrderBy" class="form-label text-light"></label>
+                    <select asp-for="@todoTaskFilter.OrderBy" name="OrderBy" class="form-control bg-dark text-light">
                         @foreach (var orderBy in orderByValues)
                         {
                             @if (orderBy.orderBy == todoTaskFilter.OrderBy)
@@ -101,8 +101,8 @@
                 </div>
                 <div class="form-group mb-3">
                     <span asp-validation-for="@todoTaskFilter.SortDirection" class="text-danger"></span>
-                    <label asp-for="@todoTaskFilter.SortDirection" class="form-label"></label>
-                    <select asp-for="@todoTaskFilter.SortDirection" name="SortDirection" class="form-control">
+                    <label asp-for="@todoTaskFilter.SortDirection" class="form-label text-light"></label>
+                    <select asp-for="@todoTaskFilter.SortDirection" name="SortDirection" class="form-control bg-dark text-light">
                         @foreach (var sortDirection in sortDirections)
                         {
                             @if (sortDirection.sortDirection == todoTaskFilter.SortDirection)
@@ -133,14 +133,15 @@
             @if (Model.PagedTodoTasks.Any())
             {
                 <div page-model="@Model.PagingInfo"
-                     page-action="Assigned"
-                     page-arrow-class="btn"
-                     page-class="btn p-1"
-                     page-selected-class="btn bg-black text-white p-1"
-                     class="d-flex flex-row shadow-sm m-2"
+                     page-action="Index"
+                     page-arrow-class="btn btn-outline-light mx-2"
+                     page-class="btn btn-outline-secondary p-2 rounded-3 mx-1"
+                     page-selected-class="btn btn-primary text-white p-2 rounded-3 mx-1"
+                     class="d-flex flex-row justify-content-center align-items-center shadow-sm m-4"
                      number-of-pages-from-selected-page-visible="3"
-                     page-left-symbol="fa-solid fa-angle-left black"
-                     page-right-symbol="fa-solid fa-angle-right"></div>
+                     page-left-symbol="fa-solid fa-angle-left"
+                     page-right-symbol="fa-solid fa-angle-right">
+                </div>
             }
         </div>
     </div>

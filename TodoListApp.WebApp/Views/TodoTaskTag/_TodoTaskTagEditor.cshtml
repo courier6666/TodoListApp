@@ -8,31 +8,31 @@
 <div class="row">
     <div class="col-md-4">
         <form asp-action="@Model.Action" asp-controller="TodoTaskTag" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
             <input type="hidden" asp-for="@returnUrlReferal" id="returnUrl" name="returnUrl" />
 
-            @if(Model.TaskId != null)
+            @if (Model.TaskId != null)
             {
                 <input type="hidden" asp-for="@Model.TaskId" id="taskId" name="taskId" />
             }
 
             @if ((tagModel.Id ?? 0) != 0)
             {
-                <div class="form-group">
-                    <label asp-for="@tagModel.Id" class="control-label" for="Id"></label>
-                    <input asp-for="@tagModel.Id" class="form-control" id="Id" name="Id" />
+                <div class="mb-3">
+                    <label asp-for="@tagModel.Id" class="form-label" for="Id"></label>
+                    <input asp-for="@tagModel.Id" class="form-control-plaintext bg-dark text-white" id="Id" name="Id" readonly />
                 </div>
             }
 
-            <div class="form-group">
-                <span asp-validation-for="@tagModel.TagName" class="text-danger"></span>
-                <label asp-for="@tagModel.TagName" class="control-label" for="TagName"></label>
-                <input asp-for="@tagModel.TagName" class="form-control" id="TagName" name="TagName" />
+            <div class="mb-3">
+                <label asp-for="@tagModel.TagName" class="form-label" for="TagName"></label>
+                <input asp-for="@tagModel.TagName" class="form-control bg-dark text-white" id="TagName" name="TagName" />
+                <span asp-validation-for="@tagModel.TagName" class="text-danger small"></span>
             </div>
 
-            <div class="mt-2">
-                <button type="submit" class="btn btn-primary">@Model.ButtonActionName</button>
-                <a class="btn btn-secondary" href="@returnUrlReferal">Cancel</a>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-dark btn-sm">@Model.ButtonActionName</button>
+                <a class="btn btn-outline-light btn-sm" href="@returnUrlReferal">Cancel</a>
             </div>
         </form>
     </div>

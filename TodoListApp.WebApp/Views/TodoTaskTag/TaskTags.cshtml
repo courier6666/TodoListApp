@@ -29,9 +29,9 @@
 }
 
 <div class="container-fluid">
-    <!-- Return Button with Styling -->
+    <!-- Return Button with Darker Styling -->
     <div class="d-flex justify-content-start mb-4">
-        <a class="btn btn-outline-primary" href="@returnUrlReferal">
+        <a class="btn btn-outline-light" href="@returnUrlReferal">
             <i class="bi bi-arrow-left-circle"></i> Back to Previous
         </a>
     </div>
@@ -42,7 +42,7 @@
             <h4>Assigned Tags</h4>
             @if (Model.AssignedTags != null && Model.AssignedTags.Any())
             {
-                <div class="card shadow-sm">
+                <div class="card shadow-sm bg-dark text-white">
                     <div class="card-body">
                         <div class="d-flex flex-wrap gap-2 justify-content-start">
                             @foreach (var tag in Model.AssignedTags)
@@ -51,7 +51,7 @@
                                     <input name="returnUrl" type="hidden" value="@returnUrl" />
                                     <input name="tagId" type="hidden" value="@tag.Id" />
                                     <input name="taskId" type="hidden" value="@Model.TaskId" />
-                                    <button type="submit" class="badge bg-primary text-white py-2 px-3 mb-2">
+                                    <button type="submit" class="badge bg-light text-dark py-2 px-4 mb-2 rounded-pill border-0 shadow-sm tag-button">
                                         @("#" + tag.TagName)
                                     </button>
                                 </form>
@@ -62,7 +62,7 @@
             }
             else
             {
-                <p>No tags assigned yet.</p>
+                <p class="text-light">No tags assigned yet.</p>
             }
         </div>
 
@@ -71,7 +71,7 @@
             <h4>Tags to Add</h4>
             @if (Model.UnassignedTags != null && Model.UnassignedTags.Any())
             {
-                <div class="card shadow-sm">
+                <div class="card shadow-sm bg-dark text-white">
                     <div class="card-body">
                         <div class="d-flex flex-wrap gap-2 justify-content-start">
                             @foreach (var tag in Model.UnassignedTags)
@@ -80,7 +80,7 @@
                                     <input name="returnUrl" type="hidden" value="@returnUrl" />
                                     <input name="tagId" type="hidden" value="@tag.Id" />
                                     <input name="taskId" type="hidden" value="@Model.TaskId" />
-                                    <button type="submit" class="badge bg-secondary text-white py-2 px-3 mb-2">
+                                    <button type="submit" class="badge bg-secondary text-light py-2 px-4 mb-2 rounded-pill border-0 shadow-sm tag-button">
                                         @("#" + tag.TagName)
                                     </button>
                                 </form>
@@ -91,7 +91,7 @@
             }
             else
             {
-                <p>No tags available to add.</p>
+                <p class="text-light">No tags available to add.</p>
             }
         </div>
     </div>

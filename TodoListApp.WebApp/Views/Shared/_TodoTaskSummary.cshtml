@@ -30,10 +30,12 @@
             break;
         default:
             borderForTaskCard = "border-secondary";
-            badgeColor = "bg-secodnary";
+            badgeColor = "bg-secondary";
             badgeLabel = "Not Started";
             break;
     }
+
+    // Handle overdue task
     if (Model.IsOverDue && Model.StatusId != (long)TaskStatusId.Completed)
     {
         borderForTaskCard = "border-danger";
@@ -42,7 +44,7 @@
     }
 }
 
-<div class="card @(borderForTaskCard) border-2 mt-2 mb-2">
+<div class="card bg-dark text-light @(borderForTaskCard) border-2 mt-2 mb-2">
     <div class="card-body">
         <h5 class="card-title">
             @Model.Title
@@ -53,7 +55,7 @@
             <div class="d-flex flex-wrap flex-row gap-2 justify-content-start">
                 @foreach (var tag in Model.Tags.Select(tag => tag.TagName))
                 {
-                    <a class="badge bg-info" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>#@tag</a>
+                    <a class="badge bg-light text-dark" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>#@tag</a>
                 }
             </div>
         }
@@ -61,7 +63,8 @@
             @Model.Description
         </p>
         <p class="card-text text-muted">
-            Created: @Model.CreatedDate.ToString("yyyy-MM-dd") | Due: @Model.TaskDueDate.ToString("yyyy-MM-dd")
+            <i class="fa-solid fa-calendar-days"></i> Created: @Model.CreatedDate.ToString("yyyy-MM-dd") |
+            <i class="fa-solid fa-calendar-check"></i> Due: @Model.TaskDueDate.ToString("yyyy-MM-dd")
         </p>
         <p class="card-text">
             <strong>Status:</strong> @(Model.Status?.Status ?? "Unknown")
@@ -79,11 +82,18 @@
             </p>
         }
     </div>
-    <div class="card-footer">
+    <div class="card-footer bg-dark">
         <div class="d-flex flex-row justify-content-start gap-2">
-            <a class="btn btn-primary" asp-action="Details" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">Details</a>
-            <a class="btn btn-primary" asp-action="Edit" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">Edit</a>
-            <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">Delete</a>
+            <a class="btn btn-light" asp-action="Details" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <i class="fa-solid fa-info-circle"></i> Details
+            </a>
+            <a class="btn btn-light" asp-action="Edit" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <i class="fa-solid fa-edit"></i> Edit
+            </a>
+            <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <i class="fa-solid fa-trash"></i> Delete
+            </a>
+
             @if (isAssigned)
             {
                 switch (Model.StatusId)
@@ -104,7 +114,9 @@
 
                 <form asp-action="@statusAction" asp-controller="TodoTask" asp-route-taskId="@Model.Id" method="post">
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
-                    <button class="btn btn-primary" type="submit">@statusActionLabel</button>
+                    <button class="btn btn-light" type="submit">
+                        <i class="fa-solid fa-play-circle"></i> @statusActionLabel
+                    </button>
                 </form>
             }
         </div>

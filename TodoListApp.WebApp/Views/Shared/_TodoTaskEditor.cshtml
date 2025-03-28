@@ -2,8 +2,7 @@
 @inject ITodoTaskStatusWebApiService todoTaskStatusService
 
 @{
-    // Gettting return url that will be passed to next pages from this page.
-
+    // Getting return url that will be passed to next pages from this page.
     string returnUrlReferal = this.ViewData["returnUrlReferal"] as string ?? Url.Action("Index", "TodoTask") ?? "/";
 
     TodoTaskModel todoTaskModel = Model.TodoTask;
@@ -21,17 +20,18 @@
         todoTaskModel.TaskDueDate.ToString("yyyy-MM-ddThh:mm");
 }
 
-<h3 class="bg-primary text-white text-center p-1">@Model.Title</h3>
+<h3 class="bg-dark text-light text-center p-1">@Model.Title</h3>
 <div class="row">
     <div class="col-md-4">
         <form asp-action="@Model.Action" asp-controller="TodoTask" asp-route-id="@(Model.IsCreatedFromTodoListPage ? Model.TodoTask.TodoListId : Model.TodoTask.Id)" method="post">
             <div asp-validation-summary="All" class="text-danger"></div>
             <input type="hidden" asp-for="@returnUrlReferal" id="returnUrl" name="returnUrl" />
+
             @if ((todoTaskModel.Id ?? 0) != 0)
             {
                 <div class="form-group">
                     <label asp-for="@todoTaskModel.Id" class="control-label" for="Id"></label>
-                    <input asp-for="@todoTaskModel.Id" class="form-control" readonly id="Id" name="Id" />
+                    <input asp-for="@todoTaskModel.Id" class="form-control bg-dark text-white" readonly id="Id" name="Id" />
                 </div>
             }
 
@@ -39,11 +39,11 @@
                 <label asp-for="@todoTaskModel.TodoListId" class="control-label" for="TodoListId"></label>
                 @if (Model.IsCreatedFromTodoListPage || Model.AllReadonly)
                 {
-                    <input asp-for="@todoTaskModel.TodoListId" class="form-control" readonly id="TodoListId" name="TodoListId" />
+                    <input asp-for="@todoTaskModel.TodoListId" class="form-control bg-dark text-white" readonly id="TodoListId" name="TodoListId" />
                 }
                 else
                 {
-                    <input asp-for="@todoTaskModel.TodoListId" class="form-control" readonly id="TodoListId" name="TodoListId" />
+                    <input asp-for="@todoTaskModel.TodoListId" class="form-control bg-dark text-white" id="TodoListId" name="TodoListId" />
                 }
             </div>
 
@@ -57,11 +57,11 @@
                     <label asp-for="@todoTaskModel.StatusId" class="control-label" for="StatusId"></label>
                     @if (Model.AllReadonly)
                     {
-                        <input asp-for="@todoTaskModel.StatusId" class="form-control" readonly id="StatusId" name="StatusId" />
+                        <input asp-for="@todoTaskModel.StatusId" class="form-control bg-dark text-white" readonly id="StatusId" name="StatusId" />
                     }
                     else
                     {
-                        <select asp-for="@todoTaskModel.StatusId" class="form-control" name="StatusId">
+                        <select asp-for="@todoTaskModel.StatusId" class="form-control bg-dark text-white" name="StatusId">
                             @foreach (var status in statuses)
                             {
                                 if (status.Item1 == todoTaskModel.StatusId)
@@ -82,69 +82,74 @@
                 <label asp-for="@todoTaskModel.Title" class="control-label" for="Title"></label>
                 @if (Model.AllReadonly)
                 {
-                    <input asp-for="@todoTaskModel.Title" class="form-control" id="Title" name="Title" readonly />
+                    <input asp-for="@todoTaskModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" readonly />
                 }
                 else
                 {
-                    <input asp-for="@todoTaskModel.Title" class="form-control" id="Title" name="Title" />
+                    <input asp-for="@todoTaskModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" />
                 }
                 <span asp-validation-for="@todoTaskModel.Title" class="text-danger"></span>
             </div>
+
             <div class="form-group">
                 <label asp-for="@todoTaskModel.Description" class="control-label" for="Description"></label>
                 @if (Model.AllReadonly)
                 {
-                    <input asp-for="@todoTaskModel.Description" class="form-control" id="Description" name="Description" readonly />
+                    <input asp-for="@todoTaskModel.Description" class="form-control bg-dark text-white" id="Description" name="Description" readonly />
                 }
                 else
                 {
-                    <input asp-for="@todoTaskModel.Description" class="form-control" id="Description" name="Description" />
+                    <input asp-for="@todoTaskModel.Description" class="form-control bg-dark text-white" id="Description" name="Description" />
                 }
 
                 <span asp-validation-for="@todoTaskModel.Description" class="text-danger"></span>
             </div>
+
             <div class="form-group">
                 <label asp-for="@todoTaskModel.CreatedDate" class="control-label" for="CreatedDate"></label>
-                <input asp-for="@todoTaskModel.CreatedDate" class="form-control" name="CreatedDate" readonly />
+                <input asp-for="@todoTaskModel.CreatedDate" class="form-control bg-dark text-white" name="CreatedDate" readonly />
                 <span asp-validation-for="@todoTaskModel.CreatedDate" class="text-danger"></span>
             </div>
+
             <div class="form-group">
                 <label asp-for="@todoTaskModel.TaskDueDate" class="control-label" for="TaskDueDate"></label>
                 @if (Model.AllReadonly)
                 {
-                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control" id="TaskDueDate" name="TaskDueDate" readonly value="@dateTimeValue" />
+                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control bg-dark text-white" id="TaskDueDate" name="TaskDueDate" readonly value="@dateTimeValue" />
                 }
                 else
                 {
-                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control" id="TaskDueDate" name="TaskDueDate" value="@dateTimeValue" />
+                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control bg-dark text-white" id="TaskDueDate" name="TaskDueDate" value="@dateTimeValue" />
                 }
 
                 <span asp-validation-for="@todoTaskModel.TaskDueDate" class="text-danger"></span>
             </div>
+
             <div class="form-group">
                 <label asp-for="@todoTaskModel.AssigneeId" class="control-label" for="AssigneeId"></label>
                 @if (Model.AllReadonly)
                 {
-                    <input asp-for="@todoTaskModel.AssigneeId" class="form-control" id="AssigneeId" name="AssigneeId" readonly />
+                    <input asp-for="@todoTaskModel.AssigneeId" class="form-control bg-dark text-white" id="AssigneeId" name="AssigneeId" readonly />
                 }
                 else
                 {
-                    <input asp-for="@todoTaskModel.AssigneeId" class="form-control" id="AssigneeId" name="AssigneeId" />
+                    <input asp-for="@todoTaskModel.AssigneeId" class="form-control bg-dark text-white" id="AssigneeId" name="AssigneeId" />
                 }
 
                 <span asp-validation-for="@todoTaskModel.AssigneeId" class="text-danger"></span>
             </div>
+
             @if (Model.IncludeTagsForm)
             {
-                <h4>Tags</h4>
+                <h4 class="text-light">Tags</h4>
                 <div class="form-group">
                     <label class="control-label" for="tagInput">Tag Name</label>
-                    <input class="form-control" id="tagInput"/>
+                    <input class="form-control bg-dark text-white" id="tagInput" />
                     <div class="mt-2">
-                        <button type="button" class="btn btn-primary" onclick="onAddNewTagButtonClick()">Add Tag</button>
+                        <button type="button" class="btn btn-dark" onclick="onAddNewTagButtonClick()">Add Tag</button>
                     </div>
                 </div>
-                <div class="card shadow-sm mt-2">
+                <div class="card shadow-sm mt-2 bg-dark text-light">
                     <div class="card-body">
                         <div class="d-flex flex-wrap gap-2 justify-content-start" id="tagsPanel">
                             @for (int i = 0; i < tagsAdded.Count; ++i)
@@ -152,7 +157,7 @@
                                 <div id="tag@(i)">
                                     <input type="hidden" name="tagsAdded[@i].Id" value="@tagsAdded[i].Id" />
                                     <input type="hidden" name="tagsAdded[@i].TagName" value="@tagsAdded[i].TagName" />
-                                    <button type="button" class="badge bg-primary text-white py-2 px-3 mb-2" onclick="onRemoveTagButtonClick(@i)">
+                                    <button type="button" class="badge bg-light text-dark py-2 px-3 mb-2" onclick="onRemoveTagButtonClick(@i)">
                                         @tagsAdded[i].TagName
                                     </button>
                                 </div>
@@ -161,8 +166,9 @@
                     </div>
                 </div>
             }
+
             <div class="mt-2">
-                <button type="submit" class="btn btn-primary">@Model.ButtonActionName</button>
+                <button type="submit" class="btn btn-dark">@Model.ButtonActionName</button>
                 <a class="btn btn-secondary" href="@returnUrlReferal">Cancel</a>
             </div>
         </form>

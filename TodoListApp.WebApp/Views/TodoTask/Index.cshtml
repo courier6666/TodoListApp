@@ -13,9 +13,9 @@
         </h2>
     }
     <form class="d-flex mx-auto" method="get" asp-action="Index" asp-controller="TodoTask">
-        <div id="searchBarGroupIndex" class="input-group rounded-pill">
-            <input name="prompt" asp-for="@Model.Prompt" class="form-control rounded-pill border-0" type="search" placeholder="Search..." aria-label="Search" onfocus="setFocus(this)" onblur="resetFocus(this)">
-            <button class="btn btn-outline-secondary border-0 rounded-pill" type="submit">
+        <div class="input-group rounded-pill " id="searchBarGroup">
+            <input name="prompt" value="@Model.Prompt" class="form-control bg-dark text-light border-0 rounded-pill" type="search" placeholder="Search..." aria-label="Search" onfocus="setFocus(this)" onblur="resetFocus(this)">
+            <button class="btn" type="submit">
                 <i class="fa-solid fa-search"></i>
             </button>
         </div>
@@ -31,13 +31,14 @@
     {
         <div page-model="@Model.PagingInfo"
              page-action="Index"
-             page-arrow-class="btn"
-             page-class="btn p-1"
-             page-selected-class="btn bg-black text-white p-1"
-             class="d-flex flex-row shadow-sm m-2"
+             page-arrow-class="btn btn-outline-light mx-2"
+             page-class="btn btn-outline-secondary p-2 rounded-3 mx-1"
+             page-selected-class="btn btn-primary text-white p-2 rounded-3 mx-1"
+             class="d-flex flex-row justify-content-center align-items-center shadow-sm m-4"
              number-of-pages-from-selected-page-visible="3"
-             page-left-symbol="fa-solid fa-angle-left black"
-        page-right-symbol="fa-solid fa-angle-right"></div>
+             page-left-symbol="fa-solid fa-angle-left"
+             page-right-symbol="fa-solid fa-angle-right">
+        </div>
     }
     else
     {
@@ -46,25 +47,22 @@
 </div>
 
 <script>
-    let searchBarGroupObj = document.getElementById("searchBarGroupIndex");
+    let searchBarGroupObj = document.getElementById("searchBarGroup");
     searchBarGroupObj.style.borderWidth = '1px';
-    searchBarGroupObj.style.borderColor = 'grey';
+    searchBarGroupObj.style.borderColor = '#444';
     searchBarGroupObj.style.borderStyle = 'solid';
+    searchBarGroupObj.style.transition = 'border 0.3s ease'; // Smooth transition
 
     function setFocus(element) {
-
-        element.style.outline = 'none'; element.style.boxShadow = 'none'; element.style.borderColor = 'inherit';
-        searchBarGroupObj.style.borderWidth = '2px';
-        searchBarGroupObj.style.borderColor = 'black';
-        searchBarGroupObj.style.borderStyle = 'solid';
-        console.log(1);
+        element.style.outline = 'none';
+        element.style.boxShadow = 'none';
+        element.style.borderColor = 'inherit';
+        searchBarGroupObj.style.borderWidth = "2px";
+        searchBarGroupObj.style.borderColor = "#03dac6"; // Greenish color for focus
     }
 
     function resetFocus(element) {
-        // Reset the border to the previous style when blurred
-        searchBarGroupObj.style.borderWidth = '1px';
-        searchBarGroupObj.style.borderColor = 'grey';  // Resets to the previous border color
-        searchBarGroupObj.style.borderStyle = 'solid';
-        console.log(2);
+        searchBarGroupObj.style.borderWidth = "1px";
+        searchBarGroupObj.style.borderColor = "#444"; // Default border color
     }
 </script>
