@@ -36,6 +36,7 @@ public static class ServiceModelsMappingExtensions
             Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status, },
             IsOverDue = todoTask.IsOverDue,
             Tags = todoTask.Tags?.Select(t => t.MapToTodoTaskTagModel()).ToList() ?? null!,
+            Comments = todoTask.Comments?.Select(c => c.MapToTodoTaskCommentModel()).ToList() ?? null!,
         };
     }
 
@@ -49,6 +50,20 @@ public static class ServiceModelsMappingExtensions
             Id = todoTaskTag.Id,
             TagName = todoTaskTag.TagName,
             Tasks = todoTaskTag.Tasks?.Select(t => t.MapToTodoTaskModel()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskCommentModel MapToTodoTaskCommentModel(this TodoTaskComment todoTaskComment)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskComment);
+
+        return new TodoTaskCommentModel()
+        {
+            Id = todoTaskComment.Id,
+            AuthorId = todoTaskComment.AuthorId,
+            Content = todoTaskComment.Content,
+            CreatedAt = todoTaskComment.CreatedAt,
+            TaskId = todoTaskComment.TaskId,
         };
     }
 
@@ -69,6 +84,7 @@ public static class ServiceModelsMappingExtensions
             Status = todoTaskModel.Status == null ? null! : new TodoTaskStatus() { Id = todoTaskModel.StatusId, Status = todoTaskModel.Status.Status, },
             IsOverDue = todoTaskModel.IsOverDue,
             Tags = todoTaskModel.Tags?.Select(t => t.MaptToTodoTaskTag()).ToList() ?? null!,
+            Comments = todoTaskModel.Comments?.Select(c => c.MapToTodoTaskComment()).ToList() ?? null!,
         };
     }
 
@@ -94,6 +110,20 @@ public static class ServiceModelsMappingExtensions
             Id = todoTaskTagModel.Id ?? 0,
             TagName = todoTaskTagModel.TagName,
             Tasks = todoTaskTagModel.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskComment MapToTodoTaskComment(this TodoTaskCommentModel todoTaskCommentModel)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskCommentModel);
+
+        return new TodoTaskComment()
+        {
+            Id = todoTaskCommentModel.Id ?? 0,
+            AuthorId = todoTaskCommentModel.AuthorId,
+            Content = todoTaskCommentModel.Content,
+            CreatedAt = todoTaskCommentModel.CreatedAt,
+            TaskId = todoTaskCommentModel.TaskId,
         };
     }
 }

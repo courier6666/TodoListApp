@@ -27,6 +27,11 @@ namespace TodoListApp.WebApi.Services
         {
             ArgumentNullException.ThrowIfNull(entity);
 
+            if (this.dbContext.TodoTasks.Find(entity.TaskId) != null)
+            {
+                throw new ArgumentException($"Task by id '{entity.TaskId}' not found!");
+            }
+
             var newEntity = entity.MapToTodoTaskCommentEntity();
             _ = this.dbContext.Add(newEntity);
         }
@@ -34,6 +39,11 @@ namespace TodoListApp.WebApi.Services
         public async Task AddAsync(TodoTaskComment entity, CancellationToken? token = null)
         {
             ArgumentNullException.ThrowIfNull(entity);
+
+            if (await this.dbContext.TodoTasks.FindAsync(entity.TaskId) != null)
+            {
+                throw new ArgumentException($"Task by id '{entity.TaskId}' not found!");
+            }
 
             var newEntity = entity.MapToTodoTaskCommentEntity();
             _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);

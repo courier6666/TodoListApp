@@ -28,7 +28,7 @@ public class TodoTaskController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> Add(TodoTaskModel todoList)
+    public async Task<IActionResult> Add(TodoTaskModel todoTask)
     {
         if (!this.ModelState.IsValid)
         {
@@ -38,7 +38,7 @@ public class TodoTaskController : ControllerBase
 
         try
         {
-            await this.todoTaskDatabaseService.AddAsync(todoList.MapToTodoTask());
+            await this.todoTaskDatabaseService.AddAsync(todoTask.MapToTodoTask());
             await this.todoTaskDatabaseService.SaveAsync();
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
@@ -49,7 +49,7 @@ public class TodoTaskController : ControllerBase
         {
             this.logger.LogError(ex.Message, ex);
             return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                $"Status not found by id '{todoList.StatusId}'!"));
+                $"Status not found by id '{todoTask.StatusId}'!"));
         }
         catch (DbUpdateException ex)
         {
@@ -277,7 +277,6 @@ public class TodoTaskController : ControllerBase
                 await this.todoTaskDatabaseService.GetAllTodoTasksByTitleAsync(title);
 
             return this.Ok(todoTasks.Select(t => t.MapToTodoTaskModel()));
-
         }
         catch (ArgumentException ex)
         {
