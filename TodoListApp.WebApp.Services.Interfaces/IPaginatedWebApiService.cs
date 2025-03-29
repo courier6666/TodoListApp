@@ -6,6 +6,6 @@ namespace TodoListApp.WebApp.Services.Interfaces
     public interface IPaginatedWebApiService<TModel>
         where TModel : ServiceModel
     {
-        Task<Result<PagingInfo<TModel>>> GetAtPageAsync(int page, int pageLength);
+        Task<Result<PagingInfo<TModel>>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null);
     }
 }

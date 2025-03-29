@@ -5,5 +5,7 @@ public class TodoListWebApiModel : ApiModel
 
     public string Description { get; set; } = default!;
 
+    public long AuthorId { get; set; }
+
     public ICollection<TodoTaskWebApiModel>? Tasks { get; set; } = default!;
 }

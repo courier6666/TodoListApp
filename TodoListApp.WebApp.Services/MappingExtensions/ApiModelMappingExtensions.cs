@@ -51,6 +51,7 @@ public static class ApiModelMappingExtensions
             TodoListId = todoTaskWebApiModel.TodoListId,
             IsOverDue = todoTaskWebApiModel.IsOverDue,
             Tags = todoTaskWebApiModel.Tags?.Select(t => t.MapToTodoTaskTag()).ToList() ?? null!,
+            Comments = todoTaskWebApiModel.Comments?.Select(c => c.MapToTodoTaskComment()).ToList() ?? null!,
         };
     }
 
@@ -75,6 +76,7 @@ public static class ApiModelMappingExtensions
             TodoListId = todoTask.TodoListId,
             IsOverDue = todoTask.IsOverDue,
             Tags = todoTask.Tags?.Select(t => t.MapToTodoTaskTagWebApiModel()).ToList() ?? null!,
+            Comments = todoTask.Comments?.Select(c => c.MapTodoTaskCommentWebApiModel()).ToList() ?? null!,
         };
     }
 
@@ -99,6 +101,34 @@ public static class ApiModelMappingExtensions
             Id = todoTaskTag.Id,
             TagName = todoTaskTag.TagName,
             Tasks = todoTaskTag.Tasks?.Select(t => t.MapToTodoTaskWebApiModel()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskComment MapToTodoTaskComment(this TodoTaskCommentWebApiModel todoTaskCommentWebApiModel)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskCommentWebApiModel);
+
+        return new TodoTaskComment()
+        {
+            Id = todoTaskCommentWebApiModel.Id ?? 0,
+            AuthorId = todoTaskCommentWebApiModel.AuthorId,
+            Content = todoTaskCommentWebApiModel.Content,
+            CreatedAt = todoTaskCommentWebApiModel.CreatedAt,
+            TaskId = todoTaskCommentWebApiModel.TaskId,
+        };
+    }
+
+    public static TodoTaskCommentWebApiModel MapTodoTaskCommentWebApiModel(this TodoTaskComment todoTaskComment)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskComment);
+
+        return new TodoTaskCommentWebApiModel()
+        {
+            Id = todoTaskComment.Id,
+            AuthorId = todoTaskComment.AuthorId,
+            Content = todoTaskComment.Content,
+            CreatedAt = todoTaskComment.CreatedAt,
+            TaskId = todoTaskComment.TaskId,
         };
     }
 }

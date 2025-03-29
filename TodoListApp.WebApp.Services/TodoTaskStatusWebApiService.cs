@@ -15,10 +15,10 @@ public class TodoTaskStatusWebApiService : ITodoTaskStatusWebApiService
         this.httpClient = clientFactory.CreateClient("TodoListAppWebApi");
     }
 
-    public async Task<Result<IEnumerable<TodoTaskStatus>>> GetAllStatusesAsync()
+    public async Task<Result<IEnumerable<TodoTaskStatus>>> GetAllStatusesAsync(CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}");
+            await this.httpClient.GetAsync(new Uri($"{BaseUrl}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {

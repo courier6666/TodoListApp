@@ -26,14 +26,14 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
     public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTagIdAsync(long todoTaskTagId, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}/by-tag-id/{todoTaskTagId}");
+            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/by-tag-id/{todoTaskTagId}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
             return Result<IEnumerable<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
         }
 
-        var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>();
+        var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
 
         if (todoTaskWebApiModels is null)
         {
@@ -50,14 +50,14 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}/by-tag-id/{todoTaskTagId}?page={page}&pageLength={pageLength}");
+            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/by-tag-id/{todoTaskTagId}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
             return Result<PagingInfo<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
         }
 
-        var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>();
+        var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
 
         if (pagedTodoTaskWebApiModels is null)
         {
@@ -71,14 +71,14 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
     public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTagNameAsync(string todoTaskTagName, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}/by-tag/{todoTaskTagName}");
+            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/by-tag/{todoTaskTagName}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
             return Result<IEnumerable<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
         }
 
-        var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>();
+        var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
 
         if (todoTaskWebApiModels is null)
         {
@@ -95,14 +95,14 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}/by-tag/{todoTaskTagName}?page={page}&pageLength={pageLength}");
+            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/by-tag/{todoTaskTagName}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
             return Result<PagingInfo<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
         }
 
-        var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>();
+        var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
 
         if (pagedTodoTaskWebApiModels is null)
         {
