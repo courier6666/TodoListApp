@@ -22,6 +22,7 @@ builder.Services.AddScoped<ITodoTaskWebApiService, TodoTaskWebApiService>();
 builder.Services.AddScoped<ITodoTaskStatusWebApiService, TodoTaskStatusWebApiService>();
 builder.Services.AddScoped<ITodoTaskTagWebApiService, TodoTaskTagWebApiService>();
 builder.Services.AddScoped<ITodoTaskSearchByTagWebApiService, TodoTaskSearchByTagWebApiService>();
+builder.Services.AddScoped<ITodoTaskCommentWebApiService, TodoTaskCommentWebApiService>();
 
 var app = builder.Build();
 

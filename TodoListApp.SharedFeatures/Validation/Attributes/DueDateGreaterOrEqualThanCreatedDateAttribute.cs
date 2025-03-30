@@ -22,7 +22,11 @@ public sealed class DueDateGreaterOrEqualThanCreatedDateAttribute : ValidationAt
 
     public override bool IsValid(object? value)
     {
-        ArgumentNullException.ThrowIfNull(value);
+        if (value == null)
+        {
+            return true;
+        }
+
         Type type = value.GetType();
 
         PropertyInfo createDateProperty = type.GetProperty(this.createDatePropertyName) ?? throw new ArgumentException($"Provided value does not contain property '{this.createDatePropertyName}'.");

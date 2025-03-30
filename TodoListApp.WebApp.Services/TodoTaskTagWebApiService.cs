@@ -11,9 +11,9 @@ using TodoListApp.WebApp.Services.MappingExtensions;
 namespace TodoListApp.WebApp.Services;
 public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
 {
-    private const string BaseUrl = "todotasktags";
+    private const string BaseResourceUrl = "todotasktags";
 
-    private const string TasksApiBaseUrl = "todotasks";
+    private const string TasksApiBaseResourceUrl = "todotasks";
 
     private readonly HttpClient httpClient;
 
@@ -32,7 +32,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
                 Encoding.UTF8,
                 "application/json");
 
-        using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{BaseUrl}"), jsonContent, token ?? CancellationToken.None);
+        using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}"), jsonContent, token ?? CancellationToken.None);
 
         if (response.IsSuccessStatusCode)
         {
@@ -47,7 +47,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         using StringContent jsonContent =
             new StringContent(string.Empty);
 
-        using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{TasksApiBaseUrl}/{todoTaskId}/{BaseUrl}/{todoTaskTagId}"), jsonContent, token ?? CancellationToken.None);
+        using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{todoTaskId}/{BaseResourceUrl}/{todoTaskTagId}"), jsonContent, token ?? CancellationToken.None);
 
         if (response.IsSuccessStatusCode)
         {
@@ -67,7 +67,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
                 Encoding.UTF8,
                 "application/json");
 
-        using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{TasksApiBaseUrl}/{todoTaskId}/{BaseUrl}"), jsonContent, token ?? CancellationToken.None);
+        using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{todoTaskId}/{BaseResourceUrl}"), jsonContent, token ?? CancellationToken.None);
 
         if (response.IsSuccessStatusCode)
         {
@@ -79,7 +79,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
 
     public async Task<Result> DeleteAsync(long id, CancellationToken? token = null)
     {
-        using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{BaseUrl}/{id}"), token ?? CancellationToken.None);
+        using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{id}"), token ?? CancellationToken.None);
 
         if (response.IsSuccessStatusCode)
         {
@@ -92,7 +92,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
     public async Task<Result<IEnumerable<TodoTaskTag>>> GetAssignedTagsForTaskAsync(long taskId, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{TasksApiBaseUrl}/{taskId}/{BaseUrl}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{taskId}/{BaseResourceUrl}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -115,7 +115,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
     public async Task<Result<IEnumerable<TodoTaskTag>>> GetAsync(CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -141,7 +141,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -164,7 +164,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
     public async Task<Result<TodoTaskTag>> GetByIdAsync(long id, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/{id}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{id}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -184,7 +184,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
     public async Task<Result<TodoTaskTag>> GetByTagNameAsync(string tagName, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/byname/{tagName}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/byname/{tagName}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -204,7 +204,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
     public async Task<Result<IEnumerable<TodoTaskTag>>> GetUnassignedTagsForTaskAsync(long taskId, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{TasksApiBaseUrl}/{taskId}/{BaseUrl}/unassigned"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{taskId}/{BaseResourceUrl}/unassigned"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -226,7 +226,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
 
     public async Task<Result> RemoveTagFromTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)
     {
-        using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{TasksApiBaseUrl}/{todoTaskId}/{BaseUrl}/{todoTaskTagId}"), token ?? CancellationToken.None);
+        using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{todoTaskId}/{BaseResourceUrl}/{todoTaskTagId}"), token ?? CancellationToken.None);
 
         if (response.IsSuccessStatusCode)
         {
@@ -246,7 +246,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
                 Encoding.UTF8,
                 "application/json");
 
-        using HttpResponseMessage response = await this.httpClient.PutAsync(new Uri($"{BaseUrl}/{apiModel.Id}"), jsonContent, token ?? CancellationToken.None);
+        using HttpResponseMessage response = await this.httpClient.PutAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{apiModel.Id}"), jsonContent, token ?? CancellationToken.None);
 
         if (response.IsSuccessStatusCode)
         {

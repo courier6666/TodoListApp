@@ -21,13 +21,17 @@ public class TodoTaskController : Controller
 
     private readonly ITodoTaskSearchByTagWebApiService todoTaskSearchByTagWebApiService;
 
+    private readonly ITodoTaskCommentWebApiService todoTaskCommentWebApiService;
+
     public TodoTaskController(ITodoTaskWebApiService todoTaskWebApiService,
         ITodoListWebApiService todoListWebApiService,
-        ITodoTaskSearchByTagWebApiService todoTaskSearchByTagWebApiService)
+        ITodoTaskSearchByTagWebApiService todoTaskSearchByTagWebApiService,
+        ITodoTaskCommentWebApiService todoTaskCommentWebApiService)
     {
         this.todoTaskWebApiService = todoTaskWebApiService;
         this.todoListWebApiService = todoListWebApiService;
         this.todoTaskSearchByTagWebApiService = todoTaskSearchByTagWebApiService;
+        this.todoTaskCommentWebApiService = todoTaskCommentWebApiService;
     }
 
     [HttpGet]
@@ -312,7 +316,7 @@ public class TodoTaskController : Controller
 
     [HttpGet]
     [Route("TodoTask/Details/{id:long}")]
-    public async Task<IActionResult> Details(long id, [FromQuery] string returnUrl = "/")
+    public async Task<IActionResult> Details(long id, [FromQuery] string returnUrl = "/", [FromQuery] int page = 1)
     {
         if (!this.ModelState.IsValid)
         {
@@ -332,8 +336,35 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
+        var commentsResult = await this.todoTaskCommentWebApiService.GetAllCommentsForTaskPaginatedAsync(id, page, this.pageSize);
+
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            return this.StatusCode(result.StatusCode);
+        }
+
+        result.Value!.Comments = commentsResult.Value!.Items;
+
         this.ViewData["returnUrlReferal"] = returnUrl;
-        return this.View("Details", result.Value!.MapTodoTaskModel());
+        return this.View("Details", new TodoTaskDetailViewModel()
+        {
+            Task = result.Value.MapTodoTaskModel(),
+            PagingInfoForComments = new PagingInfoModel()
+            {
+                HasNextPage = commentsResult.Value!.HasNextPage,
+                HasPreviousPage = commentsResult.Value!.HasPreviousPage,
+                Page = commentsResult.Value!.Page,
+                PageSize = commentsResult.Value!.PageLength,
+                TotalCount = commentsResult.Value!.TotalCount,
+                TotalPages = commentsResult.Value!.Pages,
+            },
+        });
     }
 
     [HttpPost]

@@ -27,7 +27,7 @@ namespace TodoListApp.WebApi.Services
         {
             ArgumentNullException.ThrowIfNull(entity);
 
-            if (this.dbContext.TodoTasks.Find(entity.TaskId) != null)
+            if (this.dbContext.TodoTasks.Find(entity.TaskId) == null)
             {
                 throw new ArgumentException($"Task by id '{entity.TaskId}' not found!");
             }
@@ -40,7 +40,7 @@ namespace TodoListApp.WebApi.Services
         {
             ArgumentNullException.ThrowIfNull(entity);
 
-            if (await this.dbContext.TodoTasks.FindAsync(entity.TaskId) != null)
+            if (await this.dbContext.TodoTasks.FindAsync(entity.TaskId) == null)
             {
                 throw new ArgumentException($"Task by id '{entity.TaskId}' not found!");
             }

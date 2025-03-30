@@ -14,7 +14,7 @@ using TodoListApp.WebApp.Services.MappingExtensions;
 namespace TodoListApp.WebApp.Services;
 public class TodoTaskWebApiService : ITodoTaskWebApiService
 {
-    private const string BaseUrl = "todotasks";
+    private const string BaseResourceUrl = "todotasks";
 
     private readonly HttpClient httpClient;
 
@@ -35,7 +35,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
                 Encoding.UTF8,
                 "application/json");
 
-        using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{BaseUrl}"), jsonContent, token ?? CancellationToken.None);
+        using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}"), jsonContent, token ?? CancellationToken.None);
 
         if (response.IsSuccessStatusCode)
         {
@@ -51,7 +51,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
 
         using HttpResponseMessage response =
             await this.httpClient.PatchAsync(
-                new Uri($"{BaseUrl}/assigned/{assigneeId}/{taskId}/status/{statusId}"),
+                new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{assigneeId}/{taskId}/status/{statusId}"),
                 content,
                 token ?? CancellationToken.None);
 
@@ -73,7 +73,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
 
         using HttpResponseMessage response =
             await this.httpClient.PatchAsync(
-                new Uri($"{BaseUrl}/assigned/{assigneeId}/{taskId}/status"),
+                new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{assigneeId}/{taskId}/status"),
                 jsonContent,
                 token ?? CancellationToken.None);
 
@@ -92,7 +92,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
 
         using HttpResponseMessage response =
             await this.httpClient.PatchAsync(
-                new Uri($"{BaseUrl}/{taskId}/status/{statusId}"),
+                new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{taskId}/status/{statusId}"),
                 jsonContent,
                 token ?? CancellationToken.None);
 
@@ -114,7 +114,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
 
         using HttpResponseMessage response =
             await this.httpClient.PatchAsync(
-                new Uri($"{BaseUrl}/{taskId}/status"),
+                new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{taskId}/status"),
                 jsonContent,
                 token ?? CancellationToken.None);
 
@@ -128,7 +128,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
 
     public async Task<Result> DeleteAsync(long id, CancellationToken? token = null)
     {
-        using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{BaseUrl}/{id}"), token ?? CancellationToken.None);
+        using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{id}"), token ?? CancellationToken.None);
 
         if (response.IsSuccessStatusCode)
         {
@@ -141,7 +141,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     public async Task<Result<IEnumerable<TodoTask>>> GetAllFilteredAssignedTasksAsync(long assigneedId, TodoTaskFilter? todoTaskFilter, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/assigned/{assigneedId}?{GetQueryStringFromTodoTaskFilter(todoTaskFilter, false)}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{assigneedId}?{GetQueryStringFromTodoTaskFilter(todoTaskFilter, false)}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -165,7 +165,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/assigned/{assigneedId}?{GetQueryStringFromTodoTaskFilter(todoTaskFilter, false)}&page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{assigneedId}?{GetQueryStringFromTodoTaskFilter(todoTaskFilter, false)}&page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -186,7 +186,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     public async Task<Result<IEnumerable<TodoTask>>> GetAsync(CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -210,7 +210,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -231,7 +231,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     public async Task<Result<TodoTask>> GetByIdAsync(long id, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/{id}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{id}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -258,7 +258,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
                 Encoding.UTF8,
                 "application/json");
 
-        using HttpResponseMessage response = await this.httpClient.PutAsync(new Uri($"{BaseUrl}/{apiModel.Id}"), jsonContent, token ?? CancellationToken.None);
+        using HttpResponseMessage response = await this.httpClient.PutAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{apiModel.Id}"), jsonContent, token ?? CancellationToken.None);
 
         if (response.IsSuccessStatusCode)
         {
@@ -274,7 +274,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}?page={page}&pageLength={pageLength}{(!string.IsNullOrWhiteSpace(title) ? "&title=" + title : string.Empty)}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}{(!string.IsNullOrWhiteSpace(title) ? "&title=" + title : string.Empty)}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -295,7 +295,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTitleAsync(string title, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{BaseUrl}{(string.IsNullOrWhiteSpace(title) ? "?title=" + title : string.Empty)}", token ?? CancellationToken.None);
+            await this.httpClient.GetAsync($"{this.httpClient.BaseAddress}{BaseResourceUrl}{(string.IsNullOrWhiteSpace(title) ? "?title=" + title : string.Empty)}", token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {

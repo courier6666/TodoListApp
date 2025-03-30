@@ -6,7 +6,7 @@ using TodoListApp.WebApp.Services.Interfaces;
 namespace TodoListApp.WebApp.Services;
 public class TodoTaskStatusWebApiService : ITodoTaskStatusWebApiService
 {
-    private const string BaseUrl = "todotaskstatuses";
+    private const string BaseResourceUrl = "todotaskstatuses";
 
     private readonly HttpClient httpClient;
 
@@ -18,7 +18,7 @@ public class TodoTaskStatusWebApiService : ITodoTaskStatusWebApiService
     public async Task<Result<IEnumerable<TodoTaskStatus>>> GetAllStatusesAsync(CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {

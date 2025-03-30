@@ -14,7 +14,7 @@ using TodoListApp.WebApp.Services.MappingExtensions;
 namespace TodoListApp.WebApp.Services;
 public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiService
 {
-    private const string BaseUrl = "todotasks";
+    private const string BaseResourceUrl = "todotasks";
 
     private readonly HttpClient httpClient;
 
@@ -26,7 +26,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
     public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTagIdAsync(long todoTaskTagId, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/by-tag-id/{todoTaskTagId}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/by-tag-id/{todoTaskTagId}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -50,7 +50,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/by-tag-id/{todoTaskTagId}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/by-tag-id/{todoTaskTagId}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -71,7 +71,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
     public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTagNameAsync(string todoTaskTagName, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/by-tag/{todoTaskTagName}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/by-tag/{todoTaskTagName}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
@@ -95,7 +95,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync(new Uri($"{BaseUrl}/by-tag/{todoTaskTagName}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/by-tag/{todoTaskTagName}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {
