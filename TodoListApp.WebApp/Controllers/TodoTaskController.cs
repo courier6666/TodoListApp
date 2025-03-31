@@ -338,15 +338,15 @@ public class TodoTaskController : Controller
 
         var commentsResult = await this.todoTaskCommentWebApiService.GetAllCommentsForTaskPaginatedAsync(id, page, this.pageSize);
 
-        if (result.Failed)
+        if (commentsResult.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            if (commentsResult.StatusCode != StatusCodes.Status400BadRequest)
             {
-                return this.StatusCode(result.StatusCode);
+                return this.StatusCode(commentsResult.StatusCode);
             }
 
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
-            return this.StatusCode(result.StatusCode);
+            this.ModelState.AddModelError("Bad request.", commentsResult.ErrorDescription ?? string.Empty);
+            return this.StatusCode(commentsResult.StatusCode);
         }
 
         result.Value!.Comments = commentsResult.Value!.Items;

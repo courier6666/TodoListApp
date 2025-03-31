@@ -1,0 +1,44 @@
+@model TodoTaskCommentEditorViewModel
+
+@{
+    TodoTaskCommentModel todoTaskCommentModel = Model.Comment;
+    string returnUrl = this.ViewData["returnUrlReferal"] as string ?? Url.Action("Index", "TodoList") ?? "/";
+}
+
+<h3 class="bg-dark text-light text-center py-2">@Model.Title</h3>
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="@Model.Action" asp-controller="TodoTaskComment" asp-route-id="@todoTaskCommentModel.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="@returnUrl" name="returnUrl" value="@returnUrl" />
+            <input type="hidden" asp-for="@todoTaskCommentModel.CreatedAt"/>
+            <input type="hidden" asp-for="@todoTaskCommentModel.AuthorId"/>
+            <input type="hidden" asp-for="@todoTaskCommentModel.TaskId" />
+
+            @if ((todoTaskCommentModel.Id ?? 0) != 0)
+            {
+                <div class="mb-3">
+                    <label asp-for="@todoTaskCommentModel.Id" class="form-label" for="Id"></label>
+                    <input asp-for="@todoTaskCommentModel.Id" class="form-control bg-dark text-white" readonly id="Id" name="Id" />
+                </div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="@todoTaskCommentModel.Content" class="form-label" for="Content"></label>
+                @if (Model.AllReadonly)
+                {
+                    <input asp-for="@todoTaskCommentModel.Content" class="form-control bg-dark text-white" id="Content" name="Content" readonly />
+                }
+                else
+                {
+                    <input asp-for="@todoTaskCommentModel.Content" class="form-control bg-dark text-white" id="Content" name="Content" />
+                }
+                <span asp-validation-for="@todoTaskCommentModel.Content" class="text-danger small"></span>
+            </div>
+            <div class="mt-3">
+                <button type="submit" class="btn btn-dark btn-sm">@Model.ButtonActionName</button>
+                <a class="btn btn-outline-light btn-sm" href="@returnUrl">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

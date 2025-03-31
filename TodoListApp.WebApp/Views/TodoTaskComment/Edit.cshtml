@@ -1,0 +1,8 @@
+@model TodoTaskCommentModel
+
+<partial name="_TodoTaskCommentEditor" model='new TodoTaskCommentEditorViewModel(){Comment = Model, Action = "EditComment", Title = "Edit", ButtonActionName = "Edit"}' />
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

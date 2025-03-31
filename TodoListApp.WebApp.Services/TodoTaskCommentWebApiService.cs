@@ -88,7 +88,7 @@ namespace TodoListApp.WebApp.Services
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
             using HttpResponseMessage response =
-                await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{todoTaskId}/comments?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
+                await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{todoTaskId}/comments?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
             if (!response.IsSuccessStatusCode)
             {

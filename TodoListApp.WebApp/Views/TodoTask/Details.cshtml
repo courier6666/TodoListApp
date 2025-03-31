@@ -68,6 +68,8 @@
         badgeColor = "bg-danger";
         badgeLabel = "Overdue";
     }
+
+    var emptyComment = new TodoTaskCommentModel();
 }
 
 <div class="card @(borderForTaskCard) border-4 mt-2 mb-2 bg-dark text-light">
@@ -157,6 +159,36 @@
     </div>
 </div>
 
+<form asp-action="AddComment" asp-controller="TodoTaskComment" asp-route-taskId="@todoTaskModel.Id" method="post" class="mt-3">
+    <input type="hidden" name="returnUrl" value="@returnUrl"/>
+    <div class="mb-2 position-relative">
+        <textarea asp-for="@emptyComment.Content" name="todoTaskCommentModel.Content" id="commentInput"
+                  oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
+                  class="form-control bg-dark text-white rounded-3 border-2 p-2 pb-4"
+                  placeholder="Write a comment..." maxlength="1024"
+                  rows="1" style="resize: none; overflow: hidden;"></textarea>
+
+        <small id="charCount" class="position-absolute end-0 bottom-0 me-2 mb-1 text-muted">
+            1024
+        </small>
+    </div>
+
+    <button class="btn btn-success text-white border-2" type="submit">
+        Comment
+    </button>
+</form>
+
+<script>
+    const inputField = document.getElementById("commentInput");
+    const charCount = document.getElementById("charCount");
+    const maxChars = 1024;
+
+    inputField.addEventListener("input", () => {
+        charCount.textContent = maxChars - inputField.value.length;
+    });
+</script>
+
+
 @foreach(var comment in todoTaskModel.Comments ?? Enumerable.Empty<TodoTaskCommentModel>())
 {
     <partial name="_TodoTaskCommentSummary" model="comment"/>
@@ -175,4 +207,8 @@
          page-left-symbol="fa-solid fa-angle-left"
          page-right-symbol="fa-solid fa-angle-right">
     </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
 }

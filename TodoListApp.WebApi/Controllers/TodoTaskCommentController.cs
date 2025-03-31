@@ -201,7 +201,7 @@ public class TodoTaskCommentController : ControllerBase
         }
     }
 
-    [HttpGet("api/todotasks/{taskId:long}/comments")]
+    [HttpGet("/api/todotasks/{taskId:long}/comments")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

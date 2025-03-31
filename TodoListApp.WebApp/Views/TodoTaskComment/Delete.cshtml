@@ -1,0 +1,8 @@
+@model TodoTaskCommentModel
+
+<partial name="_TodoTaskCommentEditor" model='new TodoTaskCommentEditorViewModel(){Comment = Model, Action = "DeleteCommentRequest", Title = "Delete", ButtonActionName = "Delete", AllReadonly = true}' />
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

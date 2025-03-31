@@ -66,12 +66,13 @@ namespace TodoListApp.WebApi.Services
             return await this.dbContext.TodoTaskComments.
                 AsNoTracking().
                 Select(c => c.MapToTodoTaskComment()).
+                OrderByDescending(c => c.CreatedAt).
                 ToListAsync(token ?? CancellationToken.None);
         }
 
         public async Task<IEnumerable<TodoTaskComment>?> GetAllCommentsForTaskAsync(long todoTaskId, CancellationToken? token = null)
         {
-            var foundTask = await this.dbContext.TodoTaskComments.
+            var foundTask = await this.dbContext.TodoTasks.
                 FindAsync(todoTaskId, token ?? CancellationToken.None);
 
             if (foundTask == null)
@@ -83,6 +84,7 @@ namespace TodoListApp.WebApi.Services
                 AsNoTracking().
                 Where(c => c.TaskId == todoTaskId).
                 Select(c => c.MapToTodoTaskComment()).
+                OrderByDescending(c => c.CreatedAt).
                 ToListAsync(token ?? CancellationToken.None);
         }
 
@@ -91,7 +93,7 @@ namespace TodoListApp.WebApi.Services
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
-            var foundTask = await this.dbContext.TodoTaskComments.
+            var foundTask = await this.dbContext.TodoTasks.
                 FindAsync(todoTaskId, token ?? CancellationToken.None);
 
             if (foundTask == null)
@@ -101,7 +103,8 @@ namespace TodoListApp.WebApi.Services
 
             var query = this.dbContext.TodoTaskComments.
                 AsNoTracking().
-                Where(c => c.TaskId == todoTaskId);
+                Where(c => c.TaskId == todoTaskId).
+                OrderByDescending(c => c.CreatedAt);
 
             var totalCount = await query.CountAsync(token ?? CancellationToken.None);
 
@@ -116,7 +119,9 @@ namespace TodoListApp.WebApi.Services
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
 
-            var query = this.dbContext.TodoTaskComments.AsNoTracking();
+            var query = this.dbContext.TodoTaskComments.
+                AsNoTracking().
+                OrderByDescending(c => c.CreatedAt);
 
             var totalCount = await query.CountAsync(token ?? CancellationToken.None);
 
