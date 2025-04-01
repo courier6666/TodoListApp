@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using TodoListApp.SharedFeatures.Paging;
+using TodoListApp.SharedFeatures;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Services.Interfaces;
@@ -137,6 +139,25 @@ namespace TodoListApp.WebApp.Controllers
             }
 
             return this.Redirect(returnUrl);
+        }
+
+        [HttpGet]
+        [Route("TodoTaskTags")]
+        public async Task<ActionResult<PagingInfo<TodoTaskTagModel>>> Get([FromQuery] int page, [FromQuery] int pageLength)
+        {
+            if (!this.ModelState.IsValid)
+            {
+                return this.BadRequest();
+            }
+
+            var pagedTags = await this.todoTaskTagWebApiService.GetAtPageAsync(page, pageLength);
+
+            if (pagedTags.Failed)
+            {
+                return this.StatusCode(pagedTags.StatusCode);
+            }
+
+            return this.Ok(pagedTags.Value!.MapTo(t => t.MapToTodoTaskTagModel()));
         }
     }
 }

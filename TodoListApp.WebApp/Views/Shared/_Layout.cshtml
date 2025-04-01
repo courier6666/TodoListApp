@@ -23,6 +23,7 @@
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="TodoList" asp-action="Index">Todo Lists</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="TodoTask" asp-action="Assigned">Assigned Tasks</a></li>
+                        @await Component.InvokeAsync("TagsNavigation")
                     </ul>
                     <form class="d-flex float-end" method="get" asp-action="Index" asp-controller="TodoTask">
                         <div class="input-group rounded-pill " id="searchBarGroup">
@@ -63,13 +64,11 @@
             element.style.outline = 'none'; element.style.boxShadow = 'none'; element.style.borderColor = 'inherit';
             searchBarGroupObj.style.borderWidth = "2px";
             searchBarGroupObj.style.borderColor = "#03dac6";
-            console.log(1);
         }
 
         function resetFocus(element) {
             searchBarGroupObj.style.borderWidth = "1px";
             searchBarGroupObj.style.borderColor = "#444";;
-            console.log(2);
         }
     </script>
     @await RenderSectionAsync("Scripts", required: false)
