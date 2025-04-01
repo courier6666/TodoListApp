@@ -8,7 +8,7 @@ function onTagsDropdownButtonClick() {
 
 let isLoading = false;
 
-function onTagsPageLoading() {
+function onTagsPageLoading(dropdown) {
     if (dropdown.dataset.hasNextPage && !isLoading) {
         isLoading = true;
         $.ajax({
@@ -52,6 +52,6 @@ document.getElementById("tagsDropdown").addEventListener("scroll", function () {
     let dropdown = this;
 
     if (dropdown.scrollTop + dropdown.clientHeight >= dropdown.scrollHeight) {
-        onTagsPageLoading();
+        onTagsPageLoading(dropdown);
     }
 });
