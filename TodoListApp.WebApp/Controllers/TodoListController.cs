@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.SharedFeatures;
 using TodoListApp.WebApi.Models;
@@ -20,6 +21,7 @@ public class TodoListController : Controller
         this.todoListWebApiService = todoListWebApiService;
     }
 
+    [Authorize]
     public async Task<IActionResult> Index([FromQuery] int page = 1)
     {
         if (!this.ModelState.IsValid)
@@ -50,6 +52,7 @@ public class TodoListController : Controller
     }
 
     [Route("Create")]
+    [Authorize]
     public async Task<IActionResult> Create(string returnUrl = "/")
     {
         this.ViewData["returnUrlReferal"] = returnUrl;
@@ -58,6 +61,7 @@ public class TodoListController : Controller
 
     [HttpPost]
     [Route("Create")]
+    [Authorize]
     public async Task<IActionResult> Create([FromForm] TodoListModel todoListModel, string returnUrl = "/")
     {
         this.ViewData["returnUrlReferal"] = returnUrl;
@@ -193,6 +197,7 @@ public class TodoListController : Controller
     }
 
     [HttpGet]
+    [Authorize]
     [Route("Details/{id:long}")]
     public async Task<IActionResult> Details(long id, string returnUrl = "/")
     {

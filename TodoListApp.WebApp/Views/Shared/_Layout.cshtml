@@ -1,3 +1,9 @@
+@inject IHttpContextAccessor context
+
+@{
+    bool isAuthenticated = context?.HttpContext?.User.IsUserAuthenticated() ?? false;
+}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,7 +28,10 @@
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="TodoList" asp-action="Index">Todo Lists</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="TodoTask" asp-action="Assigned">Assigned Tasks</a></li>
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="TodoTask" asp-action="Assigned">Assigned Tasks</a></li>
+                        }
                         @await Component.InvokeAsync("TagsNavigation")
                     </ul>
                     <form class="d-flex float-end" method="get" asp-action="Index" asp-controller="TodoTask">
@@ -33,6 +42,17 @@
                             </button>
                         </div>
                     </form>
+                    <div class="d-flex justify-content-between">
+                        @if (isAuthenticated)
+                        {
+                            <a asp-controller="Account" asp-action="SignOut" class="btn btn-dark btn-sm">Sign out</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="SignIn" class="btn btn-dark btn-sm">Sign in</a>
+                        }
+                        <a asp-controller="Account" asp-action="SignUp" class="btn btn-dark btn-sm">Sign up</a>
+                    </div>
                 </div>
             </div>
         </nav>
