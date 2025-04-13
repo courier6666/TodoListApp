@@ -88,6 +88,7 @@ public class TodoListController : Controller
     }
 
     [HttpGet]
+    [Authorize]
     [Route("Edit/{id:long}")]
     public async Task<IActionResult> Edit(long id, string returnUrl = "/")
     {
@@ -115,6 +116,7 @@ public class TodoListController : Controller
     }
 
     [HttpPost]
+    [Authorize]
     [Route("Edit/{id:long}")]
     public async Task<IActionResult> Edit([FromForm] TodoListModel todoListModel, [FromForm] string returnUrl = "/")
     {
@@ -146,6 +148,7 @@ public class TodoListController : Controller
     }
 
     [HttpGet]
+    [Authorize]
     [Route("Delete/{id:long}")]
     public async Task<IActionResult> Delete(long id, string returnUrl = "/")
     {
@@ -173,6 +176,7 @@ public class TodoListController : Controller
     }
 
     [HttpPost]
+    [Authorize]
     [Route("Delete/{id:long}")]
     public async Task<IActionResult> DeleteRequest(long id, [FromForm] string returnUrl = "/")
     {

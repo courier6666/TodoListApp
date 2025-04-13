@@ -17,4 +17,6 @@ public class TodoListEntity : Entity
     public long AuthorId { get; set; }
 
     public virtual ICollection<TodoTaskEntity> Tasks { get; set; } = default!;
+
+    public virtual ICollection<TodoListEditorEntity> Editors { get; set; } = default!;
 }

@@ -13,6 +13,7 @@ public static class ApiModelMappingExtensions
             Id = todoListWebApiModel.Id ?? 0,
             Title = todoListWebApiModel.Title,
             Description = todoListWebApiModel.Description,
+            AuthorId = todoListWebApiModel.AuthorId,
             Tasks = todoListWebApiModel.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
         };
     }
@@ -26,6 +27,7 @@ public static class ApiModelMappingExtensions
             Id = todoList.Id,
             Title = todoList.Title,
             Description = todoList.Description,
+            AuthorId = todoList.AuthorId,
             Tasks = todoList.Tasks?.Select(t => t.MapToTodoTaskWebApiModel()).ToList() ?? null!,
         };
     }

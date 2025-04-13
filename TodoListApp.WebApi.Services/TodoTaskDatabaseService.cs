@@ -368,6 +368,23 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return todoTaskEntity?.MapToTodoTask();
     }
 
+    public async Task<TodoTask?> GetByIdWithTodoListAsync(long id, CancellationToken? token = null)
+    {
+        var todoTaskEntity = await this.dbContext.TodoTasks.
+            AsNoTracking().
+            Include(t => t.Status).
+            Include(t => t.Tags).
+            Include(t => t.TodoList).
+            FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None);
+
+        if (todoTaskEntity == null)
+        {
+            return null;
+        }
+
+        return todoTaskEntity.MapToTodoTaskWithList();
+    }
+
     public void Save()
     {
         _ = this.dbContext.SaveChanges();
@@ -580,4 +597,6 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         return query;
     }
+
+
 }

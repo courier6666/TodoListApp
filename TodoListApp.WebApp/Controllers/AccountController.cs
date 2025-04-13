@@ -47,7 +47,7 @@ public class AccountController : Controller
     {
         if (!this.ModelState.IsValid)
         {
-            return this.View("Login", new UserSignInModel());
+            return this.View("Login", userSignInModel);
         }
 
         var foundUser = await this.userManager.FindByNameAsync(userSignInModel.UserName);

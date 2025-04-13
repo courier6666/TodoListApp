@@ -65,8 +65,8 @@ namespace TodoListApp.WebApi.Services
         {
             return await this.dbContext.TodoTaskComments.
                 AsNoTracking().
-                Select(c => c.MapToTodoTaskComment()).
                 OrderByDescending(c => c.CreatedAt).
+                Select(c => c.MapToTodoTaskCommentOnly()).
                 ToListAsync(token ?? CancellationToken.None);
         }
 
@@ -83,8 +83,8 @@ namespace TodoListApp.WebApi.Services
             return await this.dbContext.TodoTaskComments.
                 AsNoTracking().
                 Where(c => c.TaskId == todoTaskId).
-                Select(c => c.MapToTodoTaskComment()).
                 OrderByDescending(c => c.CreatedAt).
+                Select(c => c.MapToTodoTaskCommentOnly()).
                 ToListAsync(token ?? CancellationToken.None);
         }
 
@@ -109,7 +109,7 @@ namespace TodoListApp.WebApi.Services
             var totalCount = await query.CountAsync(token ?? CancellationToken.None);
 
             var pagedItems = await query.Skip((page - 1) * pageLength).Take(pageLength)
-                .Select(c => c.MapToTodoTaskComment()).ToListAsync(token ?? CancellationToken.None);
+                .Select(c => c.MapToTodoTaskCommentOnly()).ToListAsync(token ?? CancellationToken.None);
 
             return new PagingInfo<TodoTaskComment>(pagedItems, totalCount, page, pageLength);
         }
@@ -126,7 +126,7 @@ namespace TodoListApp.WebApi.Services
             var totalCount = await query.CountAsync(token ?? CancellationToken.None);
 
             var pagedItems = await query.Skip((page - 1) * pageLength).Take(pageLength)
-                .Select(c => c.MapToTodoTaskComment()).ToListAsync(token ?? CancellationToken.None);
+                .Select(c => c.MapToTodoTaskCommentOnly()).ToListAsync(token ?? CancellationToken.None);
 
             return new PagingInfo<TodoTaskComment>(pagedItems, totalCount, page, pageLength);
         }
@@ -137,7 +137,25 @@ namespace TodoListApp.WebApi.Services
                 AsNoTracking().
                 FirstOrDefaultAsync(c => c.Id == id, token ?? CancellationToken.None);
 
-            return foundComment?.MapToTodoTaskComment() ?? null;
+            return foundComment?.MapToTodoTaskCommentOnly();
+        }
+
+        public async Task<TodoTaskComment?> GetByIdWithTodoTaskAndTodoListAsync(long id, CancellationToken? token = null)
+        {
+            var foundComment = await this.dbContext.TodoTaskComments.
+                Include(c => c.Task).
+                    ThenInclude(t => t.TodoList).
+                Include(c => c.Task).
+                    ThenInclude(t => t.Status).
+                AsNoTracking().
+                FirstOrDefaultAsync(c => c.Id == id);
+
+            if (foundComment == null)
+            {
+                return null;
+            }
+
+            return foundComment.MapToTodoTaskComment();
         }
 
         public void Save()

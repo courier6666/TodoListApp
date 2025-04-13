@@ -16,6 +16,8 @@ public static class ServiceModelsMappingExtensions
             Title = todoList.Title,
             Description = todoList.Description,
             Tasks = todoList.Tasks?.Select(t => t.MapToTodoTaskModel()) ?? null!,
+            AuthorId = todoList.AuthorId,
+            IsAllowedToEdit = todoList.IsAllowedToEdit,
         };
     }
 
@@ -97,7 +99,9 @@ public static class ServiceModelsMappingExtensions
             Id = todoListModel.Id ?? 0,
             Title = todoListModel.Title,
             Description = todoListModel.Description,
+            AuthorId = todoListModel.AuthorId,
             Tasks = todoListModel.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
+            IsAllowedToEdit = todoListModel.IsAllowedToEdit,
         };
     }
 

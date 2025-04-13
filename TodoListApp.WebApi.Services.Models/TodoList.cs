@@ -8,4 +8,8 @@ public class TodoList : ServiceModel
     public long AuthorId { get; set; }
 
     public virtual ICollection<TodoTask> Tasks { get; set; } = default!;
+
+    public virtual ICollection<TodoListEditor> Editors { get; set; } = default!;
+
+    public bool? IsAllowedToEdit { get; set; } = default!;
 }

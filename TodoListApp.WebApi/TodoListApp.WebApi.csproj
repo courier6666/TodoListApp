@@ -40,4 +40,8 @@
     <ProjectReference Include="..\TodoListApp.WebApi.Services\TodoListApp.WebApi.Services.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Services\" />
+  </ItemGroup>
+
 </Project>

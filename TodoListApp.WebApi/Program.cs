@@ -6,6 +6,8 @@ using TodoListApp.WebApi.Data;
 using TodoListApp.WebApi.Services;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Extensions;
+using TodoListApp.WebApi.Helpers;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 const string corsPolicy = "_allowedOrigins";
@@ -20,18 +22,50 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "JWT Authorization header using the Bearer scheme."
+    });
+    options.AddSecurityRequirement(
+        new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    {
+        {
+            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            {
+                    Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                    {
+                        Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                        Id = "Bearer",
+                    },
+             },
+             new string[] {}
+        },
+    });
+});
+
 builder.Services.AddDbContext<TodoListDbContext>(options =>
 {
     _ = options.UseSqlServer(builder.Configuration.GetConnectionString("TodoListDb"), b => b.MigrationsAssembly("TodoListApp.WebApi"));
 });
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.TryAddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+builder.Services.AddScoped<IUserContextRetrievalHelper, UserHttpContextRetriveval>();
 builder.Services.AddScoped<ITodoListDatabaseService, TodoListDatabaseService>();
 builder.Services.AddScoped<ITodoTaskDatabaseService, TodoTaskDatabaseService>();
 builder.Services.AddScoped<ITodoTaskStatusDatabaseService, TodoTaskStatusDatabaseService>();
 builder.Services.AddScoped<ITodoTaskTagDatabaseService, TodoTaskTagDatabaseService>();
 builder.Services.AddScoped<ITodoTaskCommentDatabaseService, TodoTaskCommentDatabaseService>();
 builder.Services.AddJwtTokenServices(builder.Configuration);
+builder.Services.AddTodoListWebApiAuthorization();
 
 var app = builder.Build();
 

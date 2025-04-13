@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
+using TodoListApp.WebApi.Authorization.Constants;
+using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
@@ -17,16 +20,27 @@ public class TodoTaskTagController : ControllerBase
 
     private readonly ITodoTaskTagDatabaseService todoTaskTagDatabaseService;
 
-    public TodoTaskTagController(ILogger<TodoTaskTagController> logger, ITodoTaskTagDatabaseService todoTaskTagDatabaseService)
+    private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
+
+    private readonly IAuthorizationService authorizationService;
+
+    public TodoTaskTagController(
+        ILogger<TodoTaskTagController> logger,
+        ITodoTaskTagDatabaseService todoTaskTagDatabaseService,
+        ITodoTaskDatabaseService todoTaskDatabaseService,
+        IAuthorizationService authorizationService)
     {
         this.logger = logger;
         this.todoTaskTagDatabaseService = todoTaskTagDatabaseService;
+        this.todoTaskDatabaseService = todoTaskDatabaseService;
+        this.authorizationService = authorizationService;
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [Authorize]
     public async Task<IActionResult> Add(TodoTaskTagModel todoTaskTag)
     {
         if (!this.ModelState.IsValid)
@@ -54,13 +68,12 @@ public class TodoTaskTagController : ControllerBase
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-            return await Task.FromResult(this.NoContent());
+            return this.NoContent();
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while adding a new todo tag!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo tag!");
         }
     }
 
@@ -68,6 +81,10 @@ public class TodoTaskTagController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
+    [Authorize(Policy = Policies.MustBeAdmin)]
     public async Task<IActionResult> Delete(int id)
     {
         if (!this.ModelState.IsValid)
@@ -101,6 +118,10 @@ public class TodoTaskTagController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
+    [Authorize(Policy = Policies.MustBeAdmin)]
     public async Task<IActionResult> Update(int id, [FromBody] TodoTaskTagModel todoTaskTag)
     {
         if (!this.ModelState.IsValid)
@@ -244,6 +265,9 @@ public class TodoTaskTagController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> AddNewTagToTodoTask(long taskId, [FromBody] TodoTaskTagModel todoTaskTag)
     {
         if (!this.ModelState.IsValid)
@@ -254,6 +278,22 @@ public class TodoTaskTagController : ControllerBase
 
         try
         {
+            var foundTodoTask = await this.todoTaskDatabaseService.GetByIdWithTodoListAsync(taskId);
+
+            if (foundTodoTask == null)
+            {
+                return this.NotFound($"Task by id '{taskId}' not found.");
+            }
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoTask,
+                Policies.MustBeEditorOfTodoTask,
+                Policies.MustBeOwnerOfTodoTask))
+            {
+                return this.Forbid();
+            }
+
             var result = await this.todoTaskTagDatabaseService.AddNewTagToTodoTaskAsync(todoTaskTag.MaptToTodoTaskTag(), taskId);
             if (result == ModifyTodoTaskTagsResult.TaskNotFound)
             {
@@ -277,6 +317,9 @@ public class TodoTaskTagController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> AddExistingTagToTodoTask(long taskId, long tagId)
     {
         if (!this.ModelState.IsValid)
@@ -287,6 +330,22 @@ public class TodoTaskTagController : ControllerBase
 
         try
         {
+            var foundTodoTask = await this.todoTaskDatabaseService.GetByIdWithTodoListAsync(taskId);
+
+            if (foundTodoTask == null)
+            {
+                return this.NotFound($"Task by id '{taskId}' not found.");
+            }
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoTask,
+                Policies.MustBeEditorOfTodoTask,
+                Policies.MustBeOwnerOfTodoTask))
+            {
+                return this.Forbid();
+            }
+
             var result = await this.todoTaskTagDatabaseService.AddExistingTagToTodoTaskAsync(tagId, taskId);
             if (result == ModifyTodoTaskTagsResult.TaskNotFound)
             {
@@ -315,6 +374,9 @@ public class TodoTaskTagController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> RemoveTagFromTodoTask(long taskId, long tagId)
     {
         if (!this.ModelState.IsValid)
@@ -325,6 +387,22 @@ public class TodoTaskTagController : ControllerBase
 
         try
         {
+            var foundTodoTask = await this.todoTaskDatabaseService.GetByIdWithTodoListAsync(taskId);
+
+            if (foundTodoTask == null)
+            {
+                return this.NotFound($"Task by id '{taskId}' not found.");
+            }
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoTask,
+                Policies.MustBeEditorOfTodoTask,
+                Policies.MustBeOwnerOfTodoTask))
+            {
+                return this.Forbid();
+            }
+
             var result = await this.todoTaskTagDatabaseService.RemoveTagFromTodoTaskAsync(tagId, taskId);
             if (result == ModifyTodoTaskTagsResult.TaskNotFound)
             {

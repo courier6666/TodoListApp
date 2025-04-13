@@ -23,5 +23,10 @@ public class TodoListEntityConfiguration : IEntityTypeConfiguration<TodoListEnti
                 WithOne(t => t.TodoList).
                 HasForeignKey(t => t.TodoListId).
                 OnDelete(DeleteBehavior.Cascade);
+
+        _ = builder.HasMany(e => e.Editors).
+            WithOne(e => e.TodoList).
+            HasForeignKey(e => e.TodoListId).
+            OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 using TodoListApp.DatabaseAccess;
+using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApi.Services.Interfaces;
+using TodoListApp.WebApi.Services.Interfaces.Exceptions;
 using TodoListApp.WebApi.Services.MappingExtensions;
 using TodoListApp.WebApi.Services.Models;
 
@@ -11,11 +14,14 @@ namespace TodoListApp.WebApi.Services
     {
         private readonly TodoListDbContext dbContext;
 
-        public TodoListDatabaseService(TodoListDbContext dbContext)
+        private readonly IUserContextRetrievalHelper userContextRetrievalHelper;
+
+        public TodoListDatabaseService(TodoListDbContext dbContext, IUserContextRetrievalHelper userContextRetrievalHelper)
         {
             ArgumentNullException.ThrowIfNull(dbContext);
 
             this.dbContext = dbContext;
+            this.userContextRetrievalHelper = userContextRetrievalHelper;
         }
 
         public void Add(TodoList entity)
@@ -48,6 +54,33 @@ namespace TodoListApp.WebApi.Services
 
         public async Task<IEnumerable<TodoList>> GetAllAsync(CancellationToken? token = null)
         {
+            if (this.userContextRetrievalHelper.IsAuthenticated)
+            {
+                var userId = this.userContextRetrievalHelper.Id;
+
+                return (await this.dbContext.TodoLists.
+                    Include(t => t.Editors).
+                    AsNoTracking().
+                    Select(t => new
+                    {
+                        TodoList = new TodoList()
+                        {
+                            Id = t.Id,
+                            Title = t.Title,
+                            Description = t.Description,
+                            AuthorId = t.AuthorId,
+                        },
+                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId,
+                    }).
+                    ToListAsync(token ?? CancellationToken.None)).
+                    Select(t =>
+                    {
+                        var todoList = t.TodoList;
+                        todoList.IsAllowedToEdit = t.IsAllowedToEdit;
+                        return todoList;
+                    });
+            }
+
             return await this.dbContext.TodoLists.
                 AsNoTracking().
                 Select(t => t.MapToTodoList()).
@@ -58,6 +91,37 @@ namespace TodoListApp.WebApi.Services
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+            if (this.userContextRetrievalHelper.IsAuthenticated)
+            {
+                var userId = this.userContextRetrievalHelper.Id;
+
+                var queryAuth = this.dbContext.TodoLists.AsNoTracking().Include(t => t.Editors);
+
+                var totalCountAuth = await queryAuth.CountAsync(token ?? CancellationToken.None);
+
+                var pagedItemsAuth = (await queryAuth.Skip((page - 1) * pageLength).Take(pageLength).
+                    Select(t => new
+                    {
+                        TodoList = new TodoList()
+                        {
+                            Id = t.Id,
+                            Title = t.Title,
+                            Description = t.Description,
+                            AuthorId = t.AuthorId,
+                        },
+                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId,
+                    }).
+                    ToListAsync(token ?? CancellationToken.None)).
+                    Select(t =>
+                    {
+                        var todoList = t.TodoList;
+                        todoList.IsAllowedToEdit = t.IsAllowedToEdit;
+                        return todoList;
+                    });
+
+                return new PagingInfo<TodoList>(pagedItemsAuth, totalCountAuth, page, pageLength);
+            }
 
             var query = this.dbContext.TodoLists.AsNoTracking();
 
@@ -71,34 +135,136 @@ namespace TodoListApp.WebApi.Services
 
         public async Task<TodoList?> GetByIdAsync(long id, CancellationToken? token = null)
         {
-            var foundTodolist = await this.dbContext.TodoLists.
-                AsNoTracking().
-                FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None);
+            TodoList? foundTodoList = null;
 
-            if (foundTodolist == null)
+            if (this.userContextRetrievalHelper.IsAuthenticated)
             {
-                return null;
+                var userId = this.userContextRetrievalHelper.Id;
+
+                var foundTodoListResult = await this.dbContext.TodoLists.
+                    AsNoTracking().
+                    Include(t => t.Editors).
+                    Select(t => new
+                    {
+                        TodoList = new TodoList()
+                        {
+                            Id = t.Id,
+                            Title = t.Title,
+                            Description = t.Description,
+                            AuthorId = t.AuthorId,
+                        },
+                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId,
+                    }).
+                    FirstOrDefaultAsync(t => t.TodoList.Id == id, token ?? CancellationToken.None);
+
+                foundTodoList = foundTodoListResult?.TodoList;
+                if (foundTodoListResult != null)
+                {
+                    foundTodoList!.IsAllowedToEdit = foundTodoListResult.IsAllowedToEdit;
+                }
+            }
+            else
+            {
+                foundTodoList = await this.dbContext.TodoLists.
+                    AsNoTracking().
+                    Select(t => t.MapToTodoList()).
+                    FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None);
             }
 
-            return foundTodolist.MapToTodoList();
+            return foundTodoList;
         }
 
         public async Task<TodoList?> GetByIdIncludingTasksAsync(long id, CancellationToken? token = null)
         {
-            var foundTodolist = await this.dbContext.TodoLists.
-                AsNoTracking().
-                Include(t => t.Tasks).
-                    ThenInclude(t => t.Status).
-                Include(t => t.Tasks).
-                    ThenInclude(t => t.Tags).
-                FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None);
+            TodoList? foundTodoList = null;
 
-            if (foundTodolist == null)
+            if (this.userContextRetrievalHelper.IsAuthenticated)
             {
-                return null;
+                var userId = this.userContextRetrievalHelper.Id;
+
+                var foundTodoListResult = await this.dbContext.TodoLists.
+                    AsNoTracking().
+                    Include(t => t.Editors).
+                    Include(t => t.Tasks).
+                        ThenInclude(t => t.Status).
+                    Include(t => t.Tasks).
+                        ThenInclude(t => t.Tags).
+                    Select(t => new { TodoList = t, IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId }).
+                    FirstOrDefaultAsync(t => t.TodoList.Id == id, token ?? CancellationToken.None);
+
+                foundTodoList = foundTodoListResult?.TodoList.MapToTodoList();
+                if (foundTodoListResult != null)
+                {
+                    foundTodoList!.IsAllowedToEdit = foundTodoListResult.IsAllowedToEdit;
+                }
+            }
+            else
+            {
+                foundTodoList = (await this.dbContext.TodoLists.
+                    AsNoTracking().
+                    Include(t => t.Tasks).
+                        ThenInclude(t => t.Status).
+                    Include(t => t.Tasks).
+                        ThenInclude(t => t.Tags).
+                    FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None))?.MapToTodoList() ?? null;
             }
 
-            return foundTodolist.MapToTodoList();
+            return foundTodoList;
+        }
+
+        public async Task<bool> IsAllowedToEditListByUserAsync(long todoListId, long userId, CancellationToken? token = null)
+        {
+            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId, token ?? CancellationToken.None);
+
+            if (foundTodoList == null)
+            {
+                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
+            }
+
+            return (await this.dbContext.TodoListEditors.AsNoTracking().
+                FirstOrDefaultAsync(e => e.TodoListId == todoListId && e.UserId == userId, token ?? CancellationToken.None)) != null;
+        }
+
+        public async Task RemoveEditorFromTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
+        {
+            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId, token ?? CancellationToken.None);
+
+            if (foundTodoList == null)
+            {
+                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
+            }
+
+            var foundEditor = await this.dbContext.TodoListEditors.FirstOrDefaultAsync(e => e.TodoListId == todoListId && e.UserId == userId);
+
+            if (foundEditor == null)
+            {
+                throw new EntityNotFoundException($"Failed to find editor with id '{userId}' in todo list with id '{todoListId}'.");
+            }
+
+            _ = this.dbContext.TodoListEditors.Remove(foundEditor);
+        }
+
+        public async Task AddEditorToTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
+        {
+            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId, token ?? CancellationToken.None);
+
+            if (foundTodoList == null)
+            {
+                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
+            }
+
+            var foundEditor = await this.dbContext.TodoListEditors.FirstOrDefaultAsync(e => e.TodoListId == todoListId && e.UserId == userId);
+
+            if (foundEditor != null)
+            {
+                return;
+            }
+
+            _ = await this.dbContext.TodoListEditors.AddAsync(new TodoListEditorEntity()
+            {
+                TodoListId = todoListId,
+                UserId = userId,
+            });
         }
 
         public void Save()

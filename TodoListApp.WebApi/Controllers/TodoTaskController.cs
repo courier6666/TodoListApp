@@ -7,6 +7,11 @@ using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.Models.Enums;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using TodoListApp.WebApi.Extensions;
+using TodoListApp.WebApi.Authorization.Constants;
+using System.Threading.Tasks;
 
 namespace TodoListApp.WebApi.Controllers;
 
@@ -16,18 +21,27 @@ public class TodoTaskController : ControllerBase
 {
     private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
 
+    private readonly ITodoListDatabaseService todoListDatabaseService;
+
+    private readonly IAuthorizationService authorizationService;
+
     private readonly ILogger<TodoTaskController> logger;
 
-    public TodoTaskController(ITodoTaskDatabaseService todoTaskDatabaseService, ILogger<TodoTaskController> logger)
+    public TodoTaskController(ITodoTaskDatabaseService todoTaskDatabaseService, ITodoListDatabaseService todoListDatabaseService, IAuthorizationService authorizationService, ILogger<TodoTaskController> logger)
     {
         this.logger = logger;
         this.todoTaskDatabaseService = todoTaskDatabaseService;
+        this.todoListDatabaseService = todoListDatabaseService;
+        this.authorizationService = authorizationService;
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> Add(TodoTaskModel todoTask)
     {
         if (!this.ModelState.IsValid)
@@ -38,24 +52,38 @@ public class TodoTaskController : ControllerBase
 
         try
         {
+            var foundTodoList = await this.todoListDatabaseService.GetByIdAsync(todoTask.TodoListId);
+            if (foundTodoList == null)
+            {
+                return this.BadRequest($"Todo list not found by id '{todoTask.TodoListId}'!");
+            }
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoList,
+                Policies.MustBeOwnerOfTodoList,
+                Policies.MustBeEditorOfTodoList))
+            {
+                return this.Forbid();
+            }
+
+            todoTask.AssigneeId = this.HttpContext.User.GetId() ?? 0;
             await this.todoTaskDatabaseService.AddAsync(todoTask.MapToTodoTask());
             await this.todoTaskDatabaseService.SaveAsync();
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-            return await Task.FromResult(this.NoContent());
+            return this.NoContent();
         }
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                $"Status not found by id '{todoTask.StatusId}'!"));
+            return this.StatusCode(StatusCodes.Status400BadRequest, $"Status not found by id '{todoTask.StatusId}'!");
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while adding a new todo task!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo task!");
         }
     }
 
@@ -63,6 +91,9 @@ public class TodoTaskController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> Delete(int id)
     {
         if (!this.ModelState.IsValid)
@@ -73,22 +104,37 @@ public class TodoTaskController : ControllerBase
 
         try
         {
+            var foundTodoTask = await this.todoTaskDatabaseService.GetByIdWithTodoListAsync(id);
+
+            if (foundTodoTask == null)
+            {
+                return this.NotFound($"Task by id '{id}' not found.");
+            }
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoTask,
+                Policies.MustBeEditorOfTodoTask,
+                Policies.MustBeOwnerOfTodoTask))
+            {
+                return this.Forbid();
+            }
+
             bool result = this.todoTaskDatabaseService.DeleteById(id);
             await this.todoTaskDatabaseService.SaveAsync();
 
             if (result)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return await Task.FromResult(this.NoContent());
+                return this.NoContent();
             }
 
-            return await Task.FromResult(this.NotFound());
+            return this.NotFound();
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while deleting a todo task!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while deleting a todo task!");
         }
     }
 
@@ -96,6 +142,9 @@ public class TodoTaskController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> Update(int id, [FromBody] TodoTaskModel todoTask)
     {
         if (!this.ModelState.IsValid)
@@ -106,6 +155,31 @@ public class TodoTaskController : ControllerBase
 
         try
         {
+            ArgumentNullException.ThrowIfNull(todoTask);
+
+            var foundTodoTask = await this.todoTaskDatabaseService.GetByIdWithTodoListAsync(id);
+
+            if (foundTodoTask == null)
+            {
+                return this.NotFound($"Todo task by id '{id}' not found.");
+            }
+
+            // checking if todo list id of task is changed, in that case only admin is allowed to carry out such operation
+            if (foundTodoTask.TodoListId != todoTask.TodoListId && !await this.authorizationService.IsAuthorizedAnyForResource(this.HttpContext, foundTodoTask))
+            {
+                return this.Forbid();
+            }
+
+            // checking general permission for editor, owner and admin
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoTask,
+                Policies.MustBeOwnerOfTodoTask,
+                Policies.MustBeEditorOfTodoTask))
+            {
+                return this.Forbid();
+            }
+
             TodoTask todoTaskToUpdate = todoTask.MapToTodoTask();
             todoTaskToUpdate.Id = id;
 
@@ -116,16 +190,15 @@ public class TodoTaskController : ControllerBase
             if (result)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return await Task.FromResult(this.NoContent());
+                return this.NoContent();
             }
 
-            return await Task.FromResult(this.NotFound());
+            return this.NotFound($"Todo task by id '{id}' not found.");
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while updating a todo task!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while updating a todo task!");
         }
     }
 
@@ -156,6 +229,9 @@ public class TodoTaskController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> ChangeTaskStatusById(long id, long statusId)
     {
         if (!this.ModelState.IsValid)
@@ -166,6 +242,22 @@ public class TodoTaskController : ControllerBase
 
         try
         {
+            var foundTodoTask = await this.todoTaskDatabaseService.GetByIdWithTodoListAsync(id);
+
+            if (foundTodoTask == null)
+            {
+                return this.NotFound($"Todo task by id '{id}' not found.");
+            }
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoTask,
+                Policies.MustBeOwnerOfTodoTask,
+                Policies.MustBeEditorOfTodoTask))
+            {
+                return this.Forbid();
+            }
+
             var result = await this.todoTaskDatabaseService.ChangeTaskStatusAsync(id, statusId);
 
             if (result == ChangeTaskStatusResult.TaskNotFound)
@@ -195,7 +287,10 @@ public class TodoTaskController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ChangeTaskStatusById(long id, [FromBody] TodoTaskStatusModel todoTaskStatusModel)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
+    public async Task<IActionResult> ChangeTaskStatus(long id, [FromBody] TodoTaskStatusModel todoTaskStatusModel)
     {
 
         if (!this.ModelState.IsValid)
@@ -206,6 +301,24 @@ public class TodoTaskController : ControllerBase
 
         try
         {
+            ArgumentNullException.ThrowIfNull(todoTaskStatusModel);
+
+            var foundTodoTask = await this.todoTaskDatabaseService.GetByIdWithTodoListAsync(id);
+
+            if (foundTodoTask == null)
+            {
+                return this.NotFound($"Todo task by id '{id}' could not be found!");
+            }
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoTask,
+                Policies.MustBeOwnerOfTodoTask,
+                Policies.MustBeEditorOfTodoTask))
+            {
+                return this.Forbid();
+            }
+
             var result = await this.todoTaskDatabaseService.ChangeTaskStatusAsync(id, todoTaskStatusModel.Status);
 
             if (result == ChangeTaskStatusResult.TaskNotFound)
@@ -286,12 +399,13 @@ public class TodoTaskController : ControllerBase
         }
     }
 
-    [HttpPatch("assigned/{assigneeId:long}/{taskId:long}/status")]
+    [HttpPatch("assigned/{taskId:long}/status")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ChangeAssignedTaskStatus(long assigneeId, long taskId,
-        [FromBody] TodoTaskStatusModel todoTaskStatusModel)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [Authorize]
+    public async Task<IActionResult> ChangeAssignedTaskStatus(long taskId, [FromBody] TodoTaskStatusModel todoTaskStatusModel)
     {
         if (!this.ModelState.IsValid)
         {
@@ -299,15 +413,19 @@ public class TodoTaskController : ControllerBase
                 .Select(e => e.ErrorMessage));
         }
 
+        long assigneeId = this.HttpContext.User.GetId() ?? 0;
+
         try
         {
+            ArgumentNullException.ThrowIfNull(todoTaskStatusModel);
+
             var result =
                 await this.todoTaskDatabaseService.ChangeAssignedTaskStatusAsync(assigneeId, taskId,
                     todoTaskStatusModel.Status);
 
             if (result == ChangeTaskStatusResult.TaskNotFound)
             {
-                return this.NotFound($"Todo task by id '{taskId}' of assignee by id'{assigneeId}' could not be found!");
+                return this.NotFound($"Todo task by id '{taskId}' of assignee by id '{assigneeId}' could not be found!");
             }
 
             if (result == ChangeTaskStatusResult.StatusNotFound)
@@ -328,17 +446,21 @@ public class TodoTaskController : ControllerBase
         }
     }
 
-    [HttpPatch("assigned/{assigneeId:long}/{taskId:long}/status/{statusId:long}")]
+    [HttpPatch("assigned/{taskId:long}/status/{statusId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> ChangeAssignedTaskStatus(long assigneeId, long taskId, long statusId)
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [Authorize]
+    public async Task<IActionResult> ChangeAssignedTaskStatus(long taskId, long statusId)
     {
         if (!this.ModelState.IsValid)
         {
             return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
                 .Select(e => e.ErrorMessage));
         }
+
+        long assigneeId = this.HttpContext.User.GetId() ?? 0;
 
         try
         {
@@ -347,7 +469,7 @@ public class TodoTaskController : ControllerBase
 
             if (result == ChangeTaskStatusResult.TaskNotFound)
             {
-                return this.NotFound($"Todo task by id '{taskId}' of assignee by id'{assigneeId}' could not be found!");
+                return this.NotFound($"Todo task by id '{taskId}' of assignee by id '{assigneeId}' could not be found!");
             }
 
             if (result == ChangeTaskStatusResult.StatusNotFound)
@@ -363,8 +485,7 @@ public class TodoTaskController : ControllerBase
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                $"An error occured while changing assignee's '{assigneeId}' task '{taskId}' status id to '{statusId}'!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, $"An error occured while changing assignee's '{assigneeId}' task '{taskId}' status id to '{statusId}'!");
         }
     }
 
@@ -416,8 +537,7 @@ public class TodoTaskController : ControllerBase
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                "Provided invalid page details!"));
+            return this.StatusCode(StatusCodes.Status400BadRequest, "Provided invalid page details!");
         }
     }
 }

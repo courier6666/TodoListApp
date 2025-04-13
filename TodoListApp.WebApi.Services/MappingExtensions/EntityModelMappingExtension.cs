@@ -5,6 +5,17 @@ namespace TodoListApp.WebApi.Services.MappingExtensions;
 
 public static class EntityModelMappingExtension
 {
+    public static TodoList MapToTodoListOnly(this TodoListEntity entity)
+    {
+        return new TodoList()
+        {
+            Id = entity.Id,
+            Title = entity.Title,
+            Description = entity.Description,
+            AuthorId = entity.AuthorId,
+        };
+    }
+
     public static TodoList MapToTodoList(this TodoListEntity entity)
     {
         return new TodoList()
@@ -12,6 +23,7 @@ public static class EntityModelMappingExtension
             Id = entity.Id,
             Title = entity.Title,
             Description = entity.Description,
+            AuthorId = entity.AuthorId,
             Tasks = entity.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
         };
     }
@@ -22,6 +34,7 @@ public static class EntityModelMappingExtension
         {
             Id = todoList.Id,
             Title = todoList.Title,
+            AuthorId = todoList.AuthorId,
             Description = todoList.Description,
         };
     }
@@ -30,6 +43,7 @@ public static class EntityModelMappingExtension
     {
         entity.Title = todoList.Title;
         entity.Description = todoList.Description;
+        entity.AuthorId = todoList.AuthorId;
     }
 
     public static TodoTask MapToTodoTask(this TodoTaskEntity entity)
@@ -46,12 +60,59 @@ public static class EntityModelMappingExtension
             Title = entity.Title,
             TodoListId = entity.TodoListId,
             IsOverDue = entity.TaskDueDate <= DateTime.Now,
-            Tags = entity.Tags.Select(t => new TodoTaskTag()
+            Tags = entity.Tags?.Select(t => new TodoTaskTag()
             {
                 Id = t.Id,
                 TagName = t.TagName,
-            }).ToList(),
-            Comments = entity.Comments?.Select(c => c.MapToTodoTaskComment()).ToList() ?? null!,
+            }).ToList() ?? null!,
+            Comments = entity.Comments?.Select(c => c.MapToTodoTaskCommentOnly()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTask MapToTodoTaskNoCommentsWithList(this TodoTaskEntity entity)
+    {
+        return new TodoTask()
+        {
+            Id = entity.Id,
+            AssigneeId = entity.AssigneeId,
+            CreatedDate = entity.CreatedDate,
+            Description = entity.Description,
+            StatusId = entity.StatusId,
+            Status = new TodoTaskStatus() { Id = entity.StatusId, Status = entity.Status.StatusName, },
+            TaskDueDate = entity.TaskDueDate,
+            Title = entity.Title,
+            TodoListId = entity.TodoListId,
+            IsOverDue = entity.TaskDueDate <= DateTime.Now,
+            TodoList = entity.TodoList?.MapToTodoListOnly() ?? null!,
+            Tags = entity.Tags?.Select(t => new TodoTaskTag()
+            {
+                Id = t.Id,
+                TagName = t.TagName,
+            }).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTask MapToTodoTaskWithList(this TodoTaskEntity entity)
+    {
+        return new TodoTask()
+        {
+            Id = entity.Id,
+            AssigneeId = entity.AssigneeId,
+            CreatedDate = entity.CreatedDate,
+            Description = entity.Description,
+            StatusId = entity.StatusId,
+            Status = new TodoTaskStatus() { Id = entity.StatusId, Status = entity.Status.StatusName, },
+            TaskDueDate = entity.TaskDueDate,
+            Title = entity.Title,
+            TodoListId = entity.TodoListId,
+            IsOverDue = entity.TaskDueDate <= DateTime.Now,
+            TodoList = entity.TodoList?.MapToTodoListOnly() ?? null!,
+            Tags = entity.Tags?.Select(t => new TodoTaskTag()
+            {
+                Id = t.Id,
+                TagName = t.TagName,
+            }).ToList() ?? null!,
+            Comments = entity.Comments?.Select(c => c.MapToTodoTaskCommentOnly()).ToList() ?? null!,
         };
     }
 
@@ -90,7 +151,6 @@ public static class EntityModelMappingExtension
                 Id = t.Id,
                 TagName = t.TagName,
             }).ToList() ?? null!,
-            Comments = todoTask.Comments?.Select(c => c.MapToTodoTaskCommentEntity()).ToList() ?? null!,
         };
     }
 
@@ -106,7 +166,6 @@ public static class EntityModelMappingExtension
             TaskDueDate = todoTask.TaskDueDate,
             Title = todoTask.Title,
             TodoListId = todoTask.TodoListId,
-            Comments = todoTask.Comments?.Select(c => c.MapToTodoTaskCommentEntity()).ToList() ?? null!,
         };
     }
 
@@ -126,7 +185,6 @@ public static class EntityModelMappingExtension
         {
             Id = tag.Id,
             TagName = tag.TagName,
-            Tasks = tag.Tasks?.Select(t => t.MapToTodoTaskEntity()).ToList() ?? null!,
         };
     }
 
@@ -139,6 +197,19 @@ public static class EntityModelMappingExtension
             CreatedAt = comment.CreatedAt,
             TaskId = comment.TaskId,
             AuthorId = comment.AuthorId,
+            Task = comment.Task?.MapToTodoTaskNoCommentsWithList() ?? null!,
+        };
+    }
+
+    public static TodoTaskComment MapToTodoTaskCommentOnly(this TodoTaskCommentEntity comment)
+    {
+        return new TodoTaskComment()
+        {
+            Id = comment.Id,
+            Content = comment.Content,
+            CreatedAt = comment.CreatedAt,
+            TaskId = comment.TaskId,
+            AuthorId = comment.AuthorId
         };
     }
 

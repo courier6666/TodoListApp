@@ -10,6 +10,8 @@ namespace TodoListApp.WebApi.Services.Interfaces
 {
     public interface ITodoTaskCommentDatabaseService : IPaginatedDatabaseService<TodoTaskComment>, ICrudDatabaseService<TodoTaskComment>
     {
+        Task<TodoTaskComment?> GetByIdWithTodoTaskAndTodoListAsync(long id, CancellationToken? token = null);
+
         Task<IEnumerable<TodoTaskComment>?> GetAllCommentsForTaskAsync(long todoTaskId, CancellationToken? token = null);
 
         Task<PagingInfo<TodoTaskComment>?> GetAllCommentsForTaskPaginatedAsync(long todoTaskId, int page, int pageLength, CancellationToken? token = null);

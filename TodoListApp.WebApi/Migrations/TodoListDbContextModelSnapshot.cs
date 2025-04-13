@@ -22,6 +22,19 @@ namespace TodoListApp.WebApi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoListEditorEntity", b =>
+                {
+                    b.Property<long>("TodoListId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("TodoListId", "UserId");
+
+                    b.ToTable("TodoListEditors");
+                });
+
             modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoListEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -181,6 +194,17 @@ namespace TodoListApp.WebApi.Migrations
                     b.ToTable("TodoTaskEntityTodoTaskTagEntity");
                 });
 
+            modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoListEditorEntity", b =>
+                {
+                    b.HasOne("TodoListApp.DatabaseAccess.Entities.TodoListEntity", "TodoList")
+                        .WithMany("Editors")
+                        .HasForeignKey("TodoListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TodoList");
+                });
+
             modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoTaskCommentEntity", b =>
                 {
                     b.HasOne("TodoListApp.DatabaseAccess.Entities.TodoTaskEntity", "Task")
@@ -228,6 +252,8 @@ namespace TodoListApp.WebApi.Migrations
 
             modelBuilder.Entity("TodoListApp.DatabaseAccess.Entities.TodoListEntity", b =>
                 {
+                    b.Navigation("Editors");
+
                     b.Navigation("Tasks");
                 });
 

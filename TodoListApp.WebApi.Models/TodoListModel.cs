@@ -17,4 +17,8 @@ public class TodoListModel
     public long AuthorId { get; set; }
 
     public IEnumerable<TodoTaskModel>? Tasks { get; set; } = default!;
+
+    public IEnumerable<TodoListEditorModel>? Editors { get; set; } = default!;
+
+    public bool? IsAllowedToEdit { get; set; } = default!;
 }

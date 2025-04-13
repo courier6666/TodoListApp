@@ -5,6 +5,10 @@ using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Models;
 using TodoListApp.WebApi.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using TodoListApp.WebApi.Extensions;
+using TodoListApp.WebApi.Authorization.Constants;
+using TodoListApp.WebApi.Services.Interfaces.Exceptions;
 
 namespace TodoListApp.WebApi.Controllers;
 [Route("api/todolists")]
@@ -15,23 +19,34 @@ public class TodoListController : ControllerBase
 
     private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
 
+    private readonly IAuthorizationService authorizationService;
+
     private readonly ILogger<TodoListController> logger;
 
     public TodoListController(ITodoListDatabaseService todoListService,
         ITodoTaskDatabaseService todoTaskDatabaseService,
+        IAuthorizationService authorizationService,
         ILogger<TodoListController> logger)
     {
         this.todoListService = todoListService;
         this.todoTaskDatabaseService = todoTaskDatabaseService;
+        this.authorizationService = authorizationService;
         this.logger = logger;
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [Authorize]
     public async Task<IActionResult> Add(TodoListModel todoList)
     {
+        if (todoList == null)
+        {
+            return this.BadRequest("Provided todo list model is null!");
+        }
+
         if (!this.ModelState.IsValid)
         {
             return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
@@ -39,20 +54,19 @@ public class TodoListController : ControllerBase
 
         try
         {
+            todoList.AuthorId = this.HttpContext.User.GetId() ?? 0;
             await this.todoListService.AddAsync(todoList.MapToTodoList());
 
             await this.todoListService.SaveAsync();
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-            return await Task.
-                FromResult(this.NoContent());
+            return this.NoContent();
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.
-                FromResult(this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo list!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo list!");
         }
     }
 
@@ -60,6 +74,9 @@ public class TodoListController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> Delete(int id)
     {
         if (!this.ModelState.IsValid)
@@ -69,22 +86,37 @@ public class TodoListController : ControllerBase
 
         try
         {
+            var foundTodoList = await this.todoListService.GetByIdAsync(id);
+
+            if (foundTodoList == null)
+            {
+                return this.NotFound(id);
+            }
+
+            if (!await this.authorizationService.
+                IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoList,
+                Policies.MustBeOwnerOfTodoList))
+            {
+                return this.Forbid();
+            }
+
             bool result = this.todoListService.DeleteById(id);
             await this.todoListService.SaveAsync();
 
             if (result)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return await Task.FromResult(this.NoContent());
+                return this.NoContent();
             }
 
-            return await Task.FromResult(this.NotFound());
+            return this.NotFound();
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.
-                FromResult(this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while deleting a todo list!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while deleting a todo list!");
         }
     }
 
@@ -92,6 +124,9 @@ public class TodoListController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> Update(int id, [FromBody] TodoListModel todolist)
     {
         if (!this.ModelState.IsValid)
@@ -101,8 +136,30 @@ public class TodoListController : ControllerBase
 
         try
         {
+            var foundTodoList = await this.todoListService.GetByIdAsync(id);
+
+            if (foundTodoList == null)
+            {
+                return this.NotFound($"Todo list not found by id '{id}'.");
+            }
+
             var todoList = todolist.MapToTodoList();
             todolist.Id = id;
+
+            if (todoList.AuthorId != foundTodoList.AuthorId && !(await this.authorizationService.AuthorizeAsync(this.HttpContext.User, Policies.MustBeAdmin)).Succeeded)
+            {
+                return this.Forbid();
+            }
+
+            if (!await this.authorizationService.
+                IsAuthorizedAnyForResource(
+                this.HttpContext,
+                todoList,
+                Policies.MustBeOwnerOfTodoList,
+                Policies.MustBeEditorOfTodoList))
+            {
+                return this.Forbid();
+            }
 
             bool result = this.todoListService.Update(todoList);
 
@@ -111,16 +168,15 @@ public class TodoListController : ControllerBase
             if (result)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return await Task.FromResult(this.NoContent());
+                return this.NoContent();
             }
 
-            return await Task.FromResult(this.NotFound());
+            return this.NotFound($"Todo list not found by id '{id}'.");
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex, "An error occured while updating a todo list!");
-            return await Task.
-                FromResult(this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while updating a todo list!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while updating a todo list!");
         }
     }
 
@@ -171,8 +227,7 @@ public class TodoListController : ControllerBase
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                "Provided invalid page details!"));
+            return this.StatusCode(StatusCodes.Status400BadRequest, "Provided invalid page details!");
         }
     }
 
@@ -284,8 +339,103 @@ public class TodoListController : ControllerBase
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                "Provided invalid page details!"));
+            return this.StatusCode(StatusCodes.Status400BadRequest, "Provided invalid page details!");
+        }
+    }
+
+    [HttpPost("{id:long}/editors/{editorId:long}")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
+    public async Task<IActionResult> AddEditorToTodoListAsync(long id, long editorId)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+        }
+
+        try
+        {
+            var foundTodoList = await this.todoListService.GetByIdAsync(id);
+
+            if (foundTodoList == null)
+            {
+                return this.NotFound($"Todo list by id '{id}' not found.");
+            }
+
+            if (!await this.authorizationService.
+                IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoList,
+                Policies.MustBeOwnerOfTodoList))
+            {
+                return this.Forbid();
+            }
+
+            await this.todoListService.AddEditorToTodoListAsync(id, editorId);
+            await this.todoListService.SaveAsync();
+
+            return this.NoContent();
+        }
+        catch (EntityNotFoundException ex)
+        {
+            return this.NotFound(ex.Message);
+        }
+        catch (DbUpdateException ex)
+        {
+            this.logger.LogError(ex, "An error occured while adding editor to todo list!");
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding editor to todo list!");
+        }
+    }
+
+    [HttpDelete("{id:long}/editors/{editorId:long}")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
+    public async Task<IActionResult> RemoveEditorFromTodoListAsync(long id, long editorId)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+        }
+
+        try
+        {
+            var foundTodoList = await this.todoListService.GetByIdAsync(id);
+
+            if (foundTodoList == null)
+            {
+                return this.NotFound($"Todo list by id '{id}' not found.");
+            }
+
+            if (!await this.authorizationService.
+                IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoList,
+                Policies.MustBeOwnerOfTodoList))
+            {
+                return this.Forbid();
+            }
+
+            await this.todoListService.RemoveEditorFromTodoListAsync(id, editorId);
+            await this.todoListService.SaveAsync();
+
+            return this.NoContent();
+        }
+        catch (EntityNotFoundException ex)
+        {
+            return this.NotFound(ex.Message);
+        }
+        catch (DbUpdateException ex)
+        {
+            this.logger.LogError(ex, "An error occured while removing editor from todo list!");
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while removing editor from todo list!");
         }
     }
 }

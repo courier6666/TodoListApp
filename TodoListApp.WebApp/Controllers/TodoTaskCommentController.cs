@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.MappingExtension;
@@ -18,6 +19,7 @@ public class TodoTaskCommentController : Controller
     }
 
     [HttpPost]
+    [Authorize]
     [Route("TodoTask/{taskId:long}/AddComment")]
     public async Task<IActionResult> AddComment(long taskId, [FromForm] TodoTaskCommentModel todoTaskCommentModel, string returnUrl = "/")
     {
@@ -53,6 +55,7 @@ public class TodoTaskCommentController : Controller
     }
 
     [HttpGet]
+    [Authorize]
     [Route("TodoTaskComment/Edit/{id:long}")]
     public async Task<IActionResult> EditComment(long id, string returnUrl = "/")
     {
@@ -79,6 +82,7 @@ public class TodoTaskCommentController : Controller
     }
 
     [HttpPost]
+    [Authorize]
     [Route("TodoTaskComment/Edit/{id:long}")]
     public async Task<IActionResult> EditComment(long id, [FromForm] TodoTaskCommentModel todoTaskCommentModel, string returnUrl = "/")
     {
@@ -100,6 +104,7 @@ public class TodoTaskCommentController : Controller
     }
 
     [HttpGet]
+    [Authorize]
     [Route("TodoTaskComment/Delete/{id:long}")]
     public async Task<IActionResult> DeleteComment(long id, string returnUrl = "/")
     {
@@ -126,6 +131,7 @@ public class TodoTaskCommentController : Controller
     }
 
     [HttpPost]
+    [Authorize]
     [Route("TodoTaskComment/Delete/{id:long}")]
     public async Task<IActionResult> DeleteCommentRequest(long id, string returnUrl = "/")
     {

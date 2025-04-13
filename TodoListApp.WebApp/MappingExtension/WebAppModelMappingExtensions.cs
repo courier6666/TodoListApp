@@ -15,6 +15,7 @@ public static class WebAppModelMappingExtensions
             Id = todoList.Id,
             Title = todoList.Title,
             Description = todoList.Description,
+            AuthorId = todoList.AuthorId,
             Tasks = todoList.Tasks?.Select(t => t.MapTodoTaskModel()).ToList() ?? null!,
         };
     }
@@ -28,6 +29,7 @@ public static class WebAppModelMappingExtensions
             Id = todoListModel.Id ?? 0,
             Title = todoListModel.Title,
             Description = todoListModel.Description,
+            AuthorId = todoListModel.AuthorId,
             Tasks = todoListModel.Tasks?.Select(t => t.MapTodoTask()).ToList() ?? null!,
         };
     }

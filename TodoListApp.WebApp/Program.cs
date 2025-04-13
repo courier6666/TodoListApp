@@ -8,6 +8,7 @@ using TodoListApp.WebApp.Middleware;
 using TodoListApp.WebApp.Services;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Extensions;
+using System.Net;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -50,6 +51,17 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStatusCodePagesWithRedirects("/Error/{0}");
+
+app.UseStatusCodePages(async context =>
+{
+    var response = context.HttpContext.Response;
+    if (response.StatusCode == (int)HttpStatusCode.Unauthorized ||
+        response.StatusCode == (int)HttpStatusCode.Forbidden)
+    {
+        response.Redirect("Account/SignIn");
+    }
+});
+
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

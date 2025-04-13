@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
+using TodoListApp.WebApi.Authorization.Constants;
+using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.MappingExtensions;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
@@ -16,16 +19,24 @@ public class TodoTaskCommentController : ControllerBase
 
     private readonly ITodoTaskCommentDatabaseService todoTaskCommentDatabaseService;
 
-    public TodoTaskCommentController(ILogger<TodoTaskCommentController> logger, ITodoTaskCommentDatabaseService todoTaskCommentDatabaseService)
+    private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
+
+    private readonly IAuthorizationService authorizationService;
+
+    public TodoTaskCommentController(ILogger<TodoTaskCommentController> logger, ITodoTaskCommentDatabaseService todoTaskCommentDatabaseService, ITodoTaskDatabaseService todoTaskDatabaseService, IAuthorizationService authorizationService)
     {
         this.logger = logger;
         this.todoTaskCommentDatabaseService = todoTaskCommentDatabaseService;
+        this.todoTaskDatabaseService = todoTaskDatabaseService;
+        this.authorizationService = authorizationService;
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [Authorize]
     public async Task<IActionResult> Add(TodoTaskCommentModel todoTaskComment)
     {
         if (!this.ModelState.IsValid)
@@ -41,19 +52,17 @@ public class TodoTaskCommentController : ControllerBase
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-            return await Task.FromResult(this.NoContent());
+            return this.NoContent();
         }
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                $"Task not found by id '{todoTaskComment.TaskId}'!"));
+            return this.BadRequest($"Task not found by id '{todoTaskComment.TaskId}'!");
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while adding a new todo task comment!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo task comment!");
         }
     }
 
@@ -61,6 +70,9 @@ public class TodoTaskCommentController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> Delete(int id)
     {
         if (!this.ModelState.IsValid)
@@ -71,22 +83,36 @@ public class TodoTaskCommentController : ControllerBase
 
         try
         {
+            var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdWithTodoTaskAndTodoListAsync(id);
+
+            if (foundTodoTaskComment == null)
+            {
+                return this.NotFound($"Todo task comment not found by id '{id}'!");
+            }
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoTaskComment,
+                Policies.MustBeOwnerOfTodoTaskComment))
+            {
+                return this.Forbid();
+            }
+
             bool result = this.todoTaskCommentDatabaseService.DeleteById(id);
             await this.todoTaskCommentDatabaseService.SaveAsync();
 
             if (result)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return await Task.FromResult(this.NoContent());
+                return this.NoContent();
             }
 
-            return await Task.FromResult(this.NotFound());
+            return this.NotFound($"Todo task comment not found by id '{id}'!");
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while deleting a task comment!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while deleting a task comment!");
         }
     }
 
@@ -94,6 +120,9 @@ public class TodoTaskCommentController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [Authorize]
     public async Task<IActionResult> Update(int id, [FromBody] TodoTaskCommentModel todoTaskComment)
     {
         if (!this.ModelState.IsValid)
@@ -104,6 +133,33 @@ public class TodoTaskCommentController : ControllerBase
 
         try
         {
+            ArgumentNullException.ThrowIfNull(todoTaskComment);
+
+            var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdWithTodoTaskAndTodoListAsync(id);
+
+            if (foundTodoTaskComment == null)
+            {
+                return this.NotFound($"Todo task comment not found by id '{id}'!");
+            }
+
+            if (foundTodoTaskComment.TaskId != todoTaskComment.TaskId)
+            {
+                return this.BadRequest("Todo task comment's task id must not be modified! Provide comment's original task id!");
+            }
+
+            if (foundTodoTaskComment.AuthorId != todoTaskComment.AuthorId)
+            {
+                return this.BadRequest("Todo task comment's author must not be modified! Provide comment's original author id!");
+            }
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                foundTodoTaskComment,
+                Policies.MustBeOwnerOfTodoTaskComment))
+            {
+                return this.Forbid();
+            }
+
             TodoTaskComment todoTaskCommentToUpdate = todoTaskComment.MapToTodoTaskComment();
             todoTaskCommentToUpdate.Id = id;
 
@@ -114,16 +170,15 @@ public class TodoTaskCommentController : ControllerBase
             if (result)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return await Task.FromResult(this.NoContent());
+                return this.NoContent();
             }
 
-            return await Task.FromResult(this.NotFound());
+            return this.NotFound($"Todo task comment not found by id '{id}'!");
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while updating a task comment!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while updating a task comment!");
         }
     }
 
