@@ -14,6 +14,8 @@ namespace TodoListApp.WebApp.Services
     {
         private const string BaseResourceUrl = "todolists";
 
+        private const string EditorsResourceUrl = "editors";
+
         private readonly HttpClient httpClient;
 
         public TodoListWebApiService(IHttpClientFactory clientFactory)
@@ -201,6 +203,36 @@ namespace TodoListApp.WebApp.Services
                     "application/json");
 
             using HttpResponseMessage response = await this.httpClient.PutAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{apiModel.Id}"), jsonContent, token ?? CancellationToken.None);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return Result.Success((int)response.StatusCode);
+            }
+
+            return Result.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        public async Task<Result> AddEditorToTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
+        {
+            using StringContent jsonContent =
+                new StringContent(
+                    string.Empty,
+                    Encoding.UTF8,
+                    "application/json");
+
+            using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{todoListId}/{EditorsResourceUrl}/{userId}"), jsonContent, token ?? CancellationToken.None);
+
+            if (response.IsSuccessStatusCode)
+            {
+                return Result.Success((int)response.StatusCode);
+            }
+
+            return Result.Failure((int)response.StatusCode, response.ToString());
+        }
+
+        public async Task<Result> RemoveEditorFromTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
+        {
+            using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{todoListId}/{EditorsResourceUrl}/{userId}"), token ?? CancellationToken.None);
 
             if (response.IsSuccessStatusCode)
             {

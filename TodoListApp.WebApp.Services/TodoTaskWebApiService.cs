@@ -45,13 +45,13 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         return Result.Failure((int)response.StatusCode, response.ToString());
     }
 
-    public async Task<Result> ChangeAssignedTaskStatusWithStatusIdAsync(long assigneeId, long taskId, long statusId, CancellationToken? token = null)
+    public async Task<Result> ChangeAssignedTaskStatusWithStatusIdAsync(long taskId, long statusId, CancellationToken? token = null)
     {
         using StringContent content = new StringContent(string.Empty);
 
         using HttpResponseMessage response =
             await this.httpClient.PatchAsync(
-                new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{assigneeId}/{taskId}/status/{statusId}"),
+                new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{taskId}/status/{statusId}"),
                 content,
                 token ?? CancellationToken.None);
 
@@ -63,7 +63,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         return Result.Success((int)response.StatusCode);
     }
 
-    public async Task<Result> ChangeAssignedTaskStatusWithStatusNameAsync(long assigneeId, long taskId, string statusName, CancellationToken? token = null)
+    public async Task<Result> ChangeAssignedTaskStatusWithStatusNameAsync(long taskId, string statusName, CancellationToken? token = null)
     {
         using StringContent jsonContent =
             new StringContent(
@@ -73,7 +73,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
 
         using HttpResponseMessage response =
             await this.httpClient.PatchAsync(
-                new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{assigneeId}/{taskId}/status"),
+                new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{taskId}/status"),
                 jsonContent,
                 token ?? CancellationToken.None);
 
