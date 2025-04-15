@@ -23,7 +23,7 @@
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-lg-flex justify-content-between">
+                <div class="navbar-collapse collapse d-lg-flex justify-content-center">
                     <ul class="navbar-nav">
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Privacy">Privacy</a></li>
@@ -34,25 +34,25 @@
                         }
                         @await Component.InvokeAsync("TagsNavigation")
                     </ul>
-                </div>
-                <form class="d-flex float-end" method="get" asp-action="Index" asp-controller="TodoTask">
-                    <div class="input-group rounded-pill " id="searchBarGroup">
-                        <input name="prompt" class="form-control bg-dark text-light border-0 rounded-pill" type="search" placeholder="Search..." aria-label="Search" onfocus="setFocus(this)" onblur="resetFocus(this)">
-                        <button class="btn" type="submit">
-                            <i class="fa-solid fa-search"></i>
-                        </button>
+                    <form class="d-flex mx-auto me-2" method="get" asp-action="Index" asp-controller="TodoTask">
+                        <div class="input-group rounded-pill " id="searchBarGroup">
+                            <input name="prompt" class="form-control bg-dark text-light border-0 rounded-pill" type="search" placeholder="Search..." aria-label="Search" onfocus="setFocus(this)" onblur="resetFocus(this)">
+                            <button class="btn" type="submit">
+                                <i class="fa-solid fa-search"></i>
+                            </button>
+                        </div>
+                    </form>
+                    <div class="d-flex gap-2 w-auto m-2">
+                        @if (isAuthenticated)
+                        {
+                            <a asp-controller="Account" asp-action="SignOut" class="btn btn-dark btn-sm">Sign out</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="SignIn" class="btn btn-dark btn-sm">Sign in</a>
+                        }
+                        <a asp-controller="Account" asp-action="SignUp" class="btn btn-dark btn-sm">Sign up</a>
                     </div>
-                </form>
-                <div class="d-flex gap-2">
-                    @if (isAuthenticated)
-                    {
-                        <a asp-controller="Account" asp-action="SignOut" class="btn btn-dark btn-sm">Sign out</a>
-                    }
-                    else
-                    {
-                        <a asp-controller="Account" asp-action="SignIn" class="btn btn-dark btn-sm">Sign in</a>
-                    }
-                    <a asp-controller="Account" asp-action="SignUp" class="btn btn-dark btn-sm">Sign up</a>
                 </div>
             </div>
         </nav>

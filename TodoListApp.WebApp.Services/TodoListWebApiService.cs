@@ -24,6 +24,8 @@ namespace TodoListApp.WebApp.Services
             ArgumentNullException.ThrowIfNull(clientFactory);
 
             this.httpClient = clientFactory.CreateClient("TodoListAppWebApi");
+
+            ArgumentNullException.ThrowIfNull(this.httpClient);
         }
 
         public async Task<Result> AddAsync(TodoList model, CancellationToken? token = null)
@@ -61,7 +63,7 @@ namespace TodoListApp.WebApp.Services
         public async Task<Result<IEnumerable<TodoList>>> GetAsync(CancellationToken? token = null)
         {
             using HttpResponseMessage response =
-                await this.httpClient.GetAsync($"{this.httpClient.BaseAddress}{BaseResourceUrl}", token ?? CancellationToken.None);
+                await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}"), token ?? CancellationToken.None);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -225,29 +227,38 @@ namespace TodoListApp.WebApp.Services
 
             using HttpResponseMessage response = await this.httpClient.PostAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{todoListId}/{EditorsResourceUrl}/{userId}"), jsonContent, token ?? CancellationToken.None);
 
-            if (response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode)
             {
-                return Result.Success((int)response.StatusCode);
+                return Result.Failure((int)response.StatusCode, response.ToString());
             }
 
-            return Result.Failure((int)response.StatusCode, response.ToString());
+            return Result.Success((int)response.StatusCode);
         }
 
         public async Task<Result> RemoveEditorFromTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
         {
             using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{todoListId}/{EditorsResourceUrl}/{userId}"), token ?? CancellationToken.None);
 
-            if (response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode)
             {
-                return Result.Success((int)response.StatusCode);
+                return Result.Failure((int)response.StatusCode, response.ToString());
             }
 
-            return Result.Failure((int)response.StatusCode, response.ToString());
+            return Result.Success((int)response.StatusCode);
         }
 
-        public Task<Result<bool>> IsAllowedToEditListByUserAsync(long todoListId, long userId, CancellationToken? token = null)
+        public async Task<Result<bool>> IsAllowedToEditListByUserAsync(long todoListId, long userId, CancellationToken? token = null)
         {
-            throw new NotImplementedException();
+            using HttpResponseMessage response = await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{todoListId}/{EditorsResourceUrl}/is-editor?userId={userId}"), token ?? CancellationToken.None);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<bool>((int)response.StatusCode, response.ToString());
+            }
+
+            var isEditor = await response.Content.ReadFromJsonAsync<bool>(token ?? CancellationToken.None);
+
+            return ResultFactory.Success(isEditor, (int)response.StatusCode);
         }
     }
 }

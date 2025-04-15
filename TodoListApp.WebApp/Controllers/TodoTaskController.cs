@@ -1,9 +1,12 @@
 using System.Security.Cryptography.X509Certificates;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApp.Authorization.Constants;
+using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services.Interfaces;
@@ -23,15 +26,19 @@ public class TodoTaskController : Controller
 
     private readonly ITodoTaskCommentWebApiService todoTaskCommentWebApiService;
 
+    private readonly IAuthorizationService authorizationService;
+
     public TodoTaskController(ITodoTaskWebApiService todoTaskWebApiService,
         ITodoListWebApiService todoListWebApiService,
         ITodoTaskSearchByTagWebApiService todoTaskSearchByTagWebApiService,
-        ITodoTaskCommentWebApiService todoTaskCommentWebApiService)
+        ITodoTaskCommentWebApiService todoTaskCommentWebApiService,
+        IAuthorizationService authorizationService)
     {
         this.todoTaskWebApiService = todoTaskWebApiService;
         this.todoListWebApiService = todoListWebApiService;
         this.todoTaskSearchByTagWebApiService = todoTaskSearchByTagWebApiService;
         this.todoTaskCommentWebApiService = todoTaskCommentWebApiService;
+        this.authorizationService = authorizationService;
     }
 
     [HttpGet]
@@ -89,18 +96,30 @@ public class TodoTaskController : Controller
 
     [HttpGet]
     [Route("TodoList/{id:long}/AddTodoTask")]
+    [Authorize]
     public async Task<IActionResult> AddTodoTask(long id, string returnUrl = "/")
     {
-        var foundTodoList = await this.todoListWebApiService.GetByIdAsync(id);
+        var result = await this.todoListWebApiService.GetByIdAsync(id);
 
-        if (!foundTodoList.IsSuccess)
+        if (!result.IsSuccess)
         {
-            return this.StatusCode(foundTodoList.StatusCode);
+            return this.StatusCode(result.StatusCode);
         }
 
         if (!this.ModelState.IsValid)
         {
             return this.Redirect(returnUrl);
+        }
+
+        var foundTodoList = result.Value!;
+
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            foundTodoList,
+            Policies.MustBeOwnerOfTodoList,
+            Policies.MustBeEditorOfTodoList))
+        {
+            return this.Forbid();
         }
 
         this.ViewData["returnUrlReferal"] = returnUrl;
@@ -114,6 +133,7 @@ public class TodoTaskController : Controller
 
     [HttpPost]
     [Route("TodoList/{id:long}/AddTodoTask")]
+    [Authorize]
     public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] ICollection<TodoTaskTagModel>? tagsAdded = null, string returnUrl = "/")
     {
         ArgumentNullException.ThrowIfNull(todoTaskModel);
@@ -151,6 +171,7 @@ public class TodoTaskController : Controller
 
     [HttpGet]
     [Route("TodoTask/Delete/{id:long}")]
+    [Authorize]
     public async Task<IActionResult> Delete(long id, [FromQuery] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
@@ -171,12 +192,24 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
+        var todoTask = result.Value!;
+
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            todoTask,
+            Policies.MustBeOwnerOfTodoTask,
+            Policies.MustBeEditorOfTodoTask))
+        {
+            return this.Forbid();
+        }
+
         this.ViewData["returnUrlReferal"] = returnUrl;
-        return this.View("Delete", result.Value!.MapTodoTaskModel());
+        return this.View("Delete", todoTask.MapTodoTaskModelOnly());
     }
 
     [HttpPost]
     [Route("TodoTask/Delete/{id:long}")]
+    [Authorize]
     public async Task<IActionResult> DeleteRequest(long id, [FromForm] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
@@ -202,6 +235,7 @@ public class TodoTaskController : Controller
 
     [HttpGet]
     [Route("TodoTask/Edit/{id:long}")]
+    [Authorize]
     public async Task<IActionResult> Edit(long id, [FromQuery] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
@@ -210,7 +244,7 @@ public class TodoTaskController : Controller
             return this.Redirect(returnUrl);
         }
 
-        var result = await this.todoTaskWebApiService.GetByIdAsync(id);
+        var result = await this.todoTaskWebApiService.GetByIdWithListAsync(id);
 
         if (result.Failed)
         {
@@ -223,12 +257,24 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
+        var todoTask = result.Value!;
+
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            todoTask,
+            Policies.MustBeOwnerOfTodoTask,
+            Policies.MustBeEditorOfTodoTask))
+        {
+            return this.Forbid();
+        }
+
         this.ViewData["returnUrlReferal"] = returnUrl;
-        return this.View("Edit", result.Value!.MapTodoTaskModel());
+        return this.View("Edit", todoTask.MapTodoTaskModelOnly());
     }
 
     [HttpPost]
     [Route("TodoTask/Edit/{id:long}")]
+    [Authorize]
     public async Task<IActionResult> Edit(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
@@ -369,6 +415,7 @@ public class TodoTaskController : Controller
 
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Start")]
+    [Authorize]
     public async Task<IActionResult> StartAssignedTask(long taskId, string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
@@ -393,6 +440,7 @@ public class TodoTaskController : Controller
 
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Complete")]
+    [Authorize]
     public async Task<IActionResult> CompleteAssignedTask(long taskId, string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
@@ -417,6 +465,7 @@ public class TodoTaskController : Controller
 
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Resume")]
+    [Authorize]
     public async Task<IActionResult> ResumeAssignedTask(long taskId, string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)

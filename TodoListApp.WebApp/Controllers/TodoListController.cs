@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.SharedFeatures;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApp.Authorization.Constants;
+using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services.Interfaces;
@@ -16,9 +18,11 @@ public class TodoListController : Controller
 
     private readonly ITodoListWebApiService todoListWebApiService;
 
-    public TodoListController(ITodoListWebApiService todoListWebApiService)
+    private readonly IAuthorizationService authorizationService;
+    public TodoListController(ITodoListWebApiService todoListWebApiService, IAuthorizationService authorizationService)
     {
         this.todoListWebApiService = todoListWebApiService;
+        this.authorizationService = authorizationService;
     }
 
     [Authorize]
@@ -104,11 +108,15 @@ public class TodoListController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        var todoList = result.Value;
+        var todoList = result.Value!;
 
-        if (todoList is null)
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            todoList,
+            Policies.MustBeOwnerOfTodoList,
+            Policies.MustBeEditorOfTodoList))
         {
-            return this.StatusCode(StatusCodes.Status404NotFound);
+            return this.Forbid();
         }
 
         this.ViewData["returnUrlReferal"] = returnUrl;
@@ -164,11 +172,14 @@ public class TodoListController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        var todoList = result.Value;
+        var todoList = result.Value!;
 
-        if (todoList is null)
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            todoList,
+            Policies.MustBeOwnerOfTodoList))
         {
-            return this.StatusCode(StatusCodes.Status404NotFound);
+            return this.Forbid();
         }
 
         this.ViewData["returnUrlReferal"] = returnUrl;

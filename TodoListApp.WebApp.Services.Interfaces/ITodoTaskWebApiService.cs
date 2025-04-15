@@ -5,6 +5,8 @@ using TodoListApp.WebApp.Models;
 namespace TodoListApp.WebApp.Services.Interfaces;
 public interface ITodoTaskWebApiService : ICrudWebApiService<TodoTask>, IPaginatedWebApiService<TodoTask>
 {
+    Task<Result<TodoTask>> GetByIdWithListAsync(long id, CancellationToken? token = null);
+
     Task<Result> ChangeTaskStatusWithStatusIdAsync(long taskId, long statusId, CancellationToken? token = null);
 
     Task<Result> ChangeTaskStatusWithStatusNameAsync(long taskId, string statusName, CancellationToken? token = null);

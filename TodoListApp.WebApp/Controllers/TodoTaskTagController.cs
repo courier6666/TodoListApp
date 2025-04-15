@@ -5,21 +5,25 @@ using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.ViewModel;
+using Microsoft.AspNetCore.Authorization;
+using TodoListApp.WebApp.Extensions;
+using TodoListApp.WebApp.Authorization.Constants;
 
 namespace TodoListApp.WebApp.Controllers
 {
     public class TodoTaskTagController : Controller
     {
-        private readonly int pageSize = 30;
-
         private readonly ITodoTaskTagWebApiService todoTaskTagWebApiService;
 
         private readonly ITodoTaskWebApiService todoTaskWebApiService;
 
-        public TodoTaskTagController(ITodoTaskTagWebApiService todoTaskTagWebApiService, ITodoTaskWebApiService todoTaskWebApiService)
+        private readonly IAuthorizationService authorizationService;
+
+        public TodoTaskTagController(ITodoTaskTagWebApiService todoTaskTagWebApiService, ITodoTaskWebApiService todoTaskWebApiService, IAuthorizationService authorizationService)
         {
             this.todoTaskTagWebApiService = todoTaskTagWebApiService;
             this.todoTaskWebApiService = todoTaskWebApiService;
+            this.authorizationService = authorizationService;
         }
 
         [HttpGet]
@@ -55,6 +59,7 @@ namespace TodoListApp.WebApp.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> AddExistingTagToTask(long taskId, long tagId, string returnUrl = "/")
         {
             if (!this.ModelState.IsValid)
@@ -79,6 +84,7 @@ namespace TodoListApp.WebApp.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> RemoveTagFromTask(long taskId, long tagId, string returnUrl = "/")
         {
             if (!this.ModelState.IsValid)
@@ -104,6 +110,7 @@ namespace TodoListApp.WebApp.Controllers
 
         [HttpGet]
         [Route("TodoTask/{taskId:long}/Tags/Create")]
+        [Authorize]
         public async Task<IActionResult> AddNewTagToTask(long taskId, string returnUrl = "/")
         {
             if (!this.ModelState.IsValid)
@@ -111,7 +118,7 @@ namespace TodoListApp.WebApp.Controllers
                 return this.Redirect(returnUrl);
             }
 
-            var result = await this.todoTaskWebApiService.GetByIdAsync(taskId);
+            var result = await this.todoTaskWebApiService.GetByIdWithListAsync(taskId);
 
             if (result.Failed)
             {
@@ -124,11 +131,23 @@ namespace TodoListApp.WebApp.Controllers
                 return this.StatusCode(result.StatusCode);
             }
 
+            var todoTask = result.Value!;
+
+            if (!await this.authorizationService.IsAuthorizedAnyForResource(
+                this.HttpContext,
+                todoTask,
+                Policies.MustBeOwnerOfTodoTask,
+                Policies.MustBeEditorOfTodoTask))
+            {
+                return this.Forbid();
+            }
+
             this.ViewData["returnUrlReferal"] = returnUrl;
             return this.View("CreateNewTag", (new TodoTaskTagModel(), taskId));
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> AddNewTagToTaskRequest([FromForm] long taskId, [FromForm] TodoTaskTagModel tagModel, [FromForm] string returnUrl = "/")
         {
             this.ViewData["returnUrlReferal"] = returnUrl;

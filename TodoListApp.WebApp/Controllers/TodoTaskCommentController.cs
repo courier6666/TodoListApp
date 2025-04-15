@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApp.Authorization.Constants;
+using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services.Interfaces;
@@ -12,15 +14,18 @@ public class TodoTaskCommentController : Controller
 
     private readonly ITodoTaskWebApiService todoTaskWebApiService;
 
-    public TodoTaskCommentController(ITodoTaskCommentWebApiService todoTaskCommentWebApiService, ITodoTaskWebApiService todoTaskWebApiService)
+    private readonly IAuthorizationService authorizationService;
+
+    public TodoTaskCommentController(ITodoTaskCommentWebApiService todoTaskCommentWebApiService, ITodoTaskWebApiService todoTaskWebApiService, IAuthorizationService authorizationService)
     {
         this.todoTaskCommentWebApiService = todoTaskCommentWebApiService;
         this.todoTaskWebApiService = todoTaskWebApiService;
+        this.authorizationService = authorizationService;
     }
 
     [HttpPost]
-    [Authorize]
     [Route("TodoTask/{taskId:long}/AddComment")]
+    [Authorize]
     public async Task<IActionResult> AddComment(long taskId, [FromForm] TodoTaskCommentModel todoTaskCommentModel, string returnUrl = "/")
     {
         ArgumentNullException.ThrowIfNull(todoTaskCommentModel);
@@ -55,8 +60,8 @@ public class TodoTaskCommentController : Controller
     }
 
     [HttpGet]
-    [Authorize]
     [Route("TodoTaskComment/Edit/{id:long}")]
+    [Authorize]
     public async Task<IActionResult> EditComment(long id, string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
@@ -64,7 +69,7 @@ public class TodoTaskCommentController : Controller
             return this.Redirect(returnUrl);
         }
 
-        var result = await this.todoTaskCommentWebApiService.GetByIdAsync(id);
+        var result = await this.todoTaskCommentWebApiService.GetByIdWithTodoTaskAndListAsync(id);
 
         if (result.Failed)
         {
@@ -77,13 +82,24 @@ public class TodoTaskCommentController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
+        var todoTaskComment = result.Value!;
+
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            todoTaskComment,
+            Policies.MustBeOwnerOfTodoTaskComment,
+            Policies.MustBeEditorOfTodoTaskComment))
+        {
+            return this.Forbid();
+        }
+
         this.ViewData["returnUrlReferal"] = returnUrl;
-        return this.View("Edit", result.Value!.MapToTodoTaskCommentModel());
+        return this.View("Edit", todoTaskComment.MapToTodoTaskCommentModel());
     }
 
     [HttpPost]
-    [Authorize]
     [Route("TodoTaskComment/Edit/{id:long}")]
+    [Authorize]
     public async Task<IActionResult> EditComment(long id, [FromForm] TodoTaskCommentModel todoTaskCommentModel, string returnUrl = "/")
     {
         todoTaskCommentModel.Id = id;
@@ -104,8 +120,8 @@ public class TodoTaskCommentController : Controller
     }
 
     [HttpGet]
-    [Authorize]
     [Route("TodoTaskComment/Delete/{id:long}")]
+    [Authorize]
     public async Task<IActionResult> DeleteComment(long id, string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
@@ -113,7 +129,7 @@ public class TodoTaskCommentController : Controller
             return this.Redirect(returnUrl);
         }
 
-        var result = await this.todoTaskCommentWebApiService.GetByIdAsync(id);
+        var result = await this.todoTaskCommentWebApiService.GetByIdWithTodoTaskAndListAsync(id);
 
         if (result.Failed)
         {
@@ -126,13 +142,24 @@ public class TodoTaskCommentController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
+        var todoTaskComment = result.Value!;
+
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            todoTaskComment,
+            Policies.MustBeOwnerOfTodoTask,
+            Policies.MustBeEditorOfTodoTask))
+        {
+            return this.Forbid();
+        }
+
         this.ViewData["returnUrlReferal"] = returnUrl;
-        return this.View("Delete", result.Value!.MapToTodoTaskCommentModel());
+        return this.View("Delete", todoTaskComment.MapToTodoTaskCommentModel());
     }
 
     [HttpPost]
-    [Authorize]
     [Route("TodoTaskComment/Delete/{id:long}")]
+    [Authorize]
     public async Task<IActionResult> DeleteCommentRequest(long id, string returnUrl = "/")
     {
         var result = await this.todoTaskCommentWebApiService.DeleteAsync(id);

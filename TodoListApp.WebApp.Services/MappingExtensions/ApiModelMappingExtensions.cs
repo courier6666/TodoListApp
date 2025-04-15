@@ -144,7 +144,21 @@ public static class ApiModelMappingExtensions
             Content = todoTaskCommentWebApiModel.Content,
             CreatedAt = todoTaskCommentWebApiModel.CreatedAt,
             TaskId = todoTaskCommentWebApiModel.TaskId,
-            Task = todoTaskCommentWebApiModel.Task?.MapToTodoTask() ?? null!,
+        };
+    }
+
+    public static TodoTaskComment MapToTodoTaskCommentWithTaskAndList(this TodoTaskCommentWebApiModel todoTaskCommentWebApiModel)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskCommentWebApiModel);
+
+        return new TodoTaskComment()
+        {
+            Id = todoTaskCommentWebApiModel.Id ?? 0,
+            AuthorId = todoTaskCommentWebApiModel.AuthorId,
+            Content = todoTaskCommentWebApiModel.Content,
+            CreatedAt = todoTaskCommentWebApiModel.CreatedAt,
+            TaskId = todoTaskCommentWebApiModel.TaskId,
+            Task = todoTaskCommentWebApiModel.Task?.MapToTodoTaskWithList() ?? null!,
         };
     }
 

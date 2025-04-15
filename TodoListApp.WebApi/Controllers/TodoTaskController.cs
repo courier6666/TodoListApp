@@ -225,6 +225,29 @@ public class TodoTaskController : ControllerBase
         return this.Ok(foundTodoTask.MapToTodoTaskModel());
     }
 
+    [HttpGet("{id:long}/with-todolist")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TodoTaskModel>> GetByIdWithTodoList(int id)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
+        }
+
+        var foundTodoTask = await this.todoTaskDatabaseService.GetByIdWithTodoListAsync(id);
+
+        if (foundTodoTask == null)
+        {
+            return this.NotFound($"Todo task by id '{id}' not found.");
+        }
+
+        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+        return this.Ok(foundTodoTask.MapToTodoTaskModel());
+    }
+
     [HttpPatch("{id:long}/status/{statusId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -34,6 +34,7 @@ public static class ServiceModelsMappingExtensions
             CreatedDate = todoTask.CreatedDate,
             TaskDueDate = todoTask.TaskDueDate,
             TodoListId = todoTask.TodoListId,
+            TodoList = todoTask.TodoList?.MapToTodoListModel() ?? null!,
             StatusId = todoTask.StatusId,
             Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status, },
             IsOverDue = todoTask.IsOverDue,
@@ -66,6 +67,7 @@ public static class ServiceModelsMappingExtensions
             Content = todoTaskComment.Content,
             CreatedAt = todoTaskComment.CreatedAt,
             TaskId = todoTaskComment.TaskId,
+            Task = todoTaskComment.Task?.MapToTodoTaskModel() ?? null!,
         };
     }
 

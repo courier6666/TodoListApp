@@ -205,6 +205,29 @@ public class TodoTaskCommentController : ControllerBase
         return this.Ok(foundTodoTaskComment.MapToTodoTaskCommentModel());
     }
 
+    [HttpGet("{id:long}/with-task-and-todolist")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TodoTaskCommentModel>> GetByIdWithTodoTaskAndTodoList(int id)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
+                .Select(e => e.ErrorMessage));
+        }
+
+        var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdWithTodoTaskAndTodoListAsync(id);
+
+        if (foundTodoTaskComment == null)
+        {
+            return this.NotFound($"Todo task comment by id '{id}' not found.");
+        }
+
+        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+        return this.Ok(foundTodoTaskComment.MapToTodoTaskCommentModel());
+    }
+
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]

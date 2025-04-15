@@ -57,6 +57,26 @@ public static class WebAppModelMappingExtensions
         };
     }
 
+    public static TodoTaskModel MapTodoTaskModelOnly(this TodoTask todoTask)
+    {
+        ArgumentNullException.ThrowIfNull(todoTask);
+
+        return new TodoTaskModel()
+        {
+            Id = todoTask.Id,
+            Title = todoTask.Title,
+            Description = todoTask.Description,
+            AssigneeId = todoTask.AssigneeId,
+            CreatedDate = todoTask.CreatedDate,
+            TaskDueDate = todoTask.TaskDueDate,
+            IsOverDue = todoTask.IsOverDue,
+            StatusId = todoTask.StatusId,
+            TodoListId = todoTask.TodoListId,
+            Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status },
+            Tags = todoTask.Tags?.Select(t => t.MapToTodoTaskTagModel()).ToList() ?? null!,
+        };
+    }
+
     public static TodoTaskModel MapTodoTaskModelWithList(this TodoTask todoTask)
     {
         ArgumentNullException.ThrowIfNull(todoTask);

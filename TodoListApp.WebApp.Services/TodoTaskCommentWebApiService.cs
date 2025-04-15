@@ -178,6 +178,26 @@ namespace TodoListApp.WebApp.Services
             return ResultFactory.Success(todoTaskCommentWebApiModel.MapToTodoTaskComment(), (int)response.StatusCode);
         }
 
+        public async Task<Result<TodoTaskComment>> GetByIdWithTodoTaskAndListAsync(long id, CancellationToken? token = null)
+        {
+            using HttpResponseMessage response =
+                await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{id}/with-task-and-todolist"), token ?? CancellationToken.None);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<TodoTaskComment>((int)response.StatusCode, response.ToString());
+            }
+
+            var todoTaskCommentWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskCommentWebApiModel>(token ?? CancellationToken.None);
+
+            if (todoTaskCommentWebApiModel is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a todo task tag!");
+            }
+
+            return ResultFactory.Success(todoTaskCommentWebApiModel.MapToTodoTaskCommentWithTaskAndList(), (int)response.StatusCode);
+        }
+
         public async Task<Result> UpdateAsync(TodoTaskComment model, CancellationToken? token = null)
         {
             var apiModel = model.MapTodoTaskCommentWebApiModel();

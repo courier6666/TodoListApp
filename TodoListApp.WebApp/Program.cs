@@ -47,6 +47,7 @@ builder.Services.AddScoped<ITodoTaskTagWebApiService, TodoTaskTagWebApiService>(
 builder.Services.AddScoped<ITodoTaskSearchByTagWebApiService, TodoTaskSearchByTagWebApiService>();
 builder.Services.AddScoped<ITodoTaskCommentWebApiService, TodoTaskCommentWebApiService>();
 builder.Services.AddJwtTokenServices(builder.Configuration);
+builder.Services.AddTodoListWebAppAuthorization();
 
 var app = builder.Build();
 

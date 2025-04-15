@@ -249,6 +249,26 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
         return ResultFactory.Success(todoTaskWebApiModel.MapToTodoTask(), (int)response.StatusCode);
     }
 
+    public async Task<Result<TodoTask>> GetByIdWithListAsync(long id, CancellationToken? token = null)
+    {
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{id}/with-todolist"), token ?? CancellationToken.None);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return ResultFactory.Failure<TodoTask>((int)response.StatusCode, response.ToString());
+        }
+
+        var todoTaskWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskWebApiModel>(token ?? CancellationToken.None);
+
+        if (todoTaskWebApiModel is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task!");
+        }
+
+        return ResultFactory.Success(todoTaskWebApiModel.MapToTodoTaskWithList(), (int)response.StatusCode);
+    }
+
     public async Task<Result> UpdateAsync(TodoTask model, CancellationToken? token = null)
     {
         var apiModel = model.MapToTodoTaskWebApiModel();
