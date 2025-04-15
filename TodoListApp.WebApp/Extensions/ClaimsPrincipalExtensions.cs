@@ -4,7 +4,7 @@ namespace TodoListApp.WebApp.Extensions;
 
 public static class ClaimsPrincipalExtensions
 {
-    public static long? GetUserId(this ClaimsPrincipal? principal)
+    public static long? GetId(this ClaimsPrincipal? principal)
     {
         string? userId = principal?.FindFirstValue(ClaimTypes.NameIdentifier);
 

@@ -31,29 +31,4 @@ namespace TodoListApp.WebApp.Models
             return new Result(statusCode, false, errorDescription);
         }
     }
-
-    public class Result<T> : Result
-        where T : class
-    {
-        public Result(T value, int statusCode, bool isSuccess, string? errorDescription = null) : base(statusCode, isSuccess, errorDescription)
-        {
-            this.Value = value;
-        }
-
-        public Result()
-        {
-        }
-
-        public T? Value { get; set; } = default!;
-
-        public static Result<T> Success(T value, int statusCode)
-        {
-            return new Result<T>(value, statusCode, true, null);
-        }
-
-        public static new Result<T> Failure(int statusCode, string errorDescription)
-        {
-            return new Result<T>(null!, statusCode, false, errorDescription);
-        }
-    }
 }

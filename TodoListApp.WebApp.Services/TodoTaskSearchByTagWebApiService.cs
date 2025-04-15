@@ -8,6 +8,7 @@ using TodoListApp.SharedFeatures;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Models.Api;
+using TodoListApp.WebApp.Models.Factories;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Services.MappingExtensions;
 
@@ -30,7 +31,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
 
         if (!response.IsSuccessStatusCode)
         {
-            return Result<IEnumerable<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+            return ResultFactory.Failure<IEnumerable<TodoTask>>((int)response.StatusCode, response.ToString());
         }
 
         var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
@@ -40,8 +41,8 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
             throw new InvalidOperationException("Failed to deserialize a todo task tags collection!");
         }
 
-        return Result<IEnumerable<TodoTask>>.
-            Success(todoTaskWebApiModels.Select(t => t.MapToTodoTask()).ToList(), (int)response.StatusCode);
+        return ResultFactory.
+            Success<IEnumerable<TodoTask>>(todoTaskWebApiModels.Select(t => t.MapToTodoTask()).ToList(), (int)response.StatusCode);
     }
 
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTagIdPaginatedAsync(long todoTaskTagId, int page, int pageLength, CancellationToken? token = null)
@@ -54,7 +55,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
 
         if (!response.IsSuccessStatusCode)
         {
-            return Result<PagingInfo<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+            return ResultFactory.Failure<PagingInfo<TodoTask>>((int)response.StatusCode, response.ToString());
         }
 
         var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
@@ -64,7 +65,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
             throw new InvalidOperationException("Failed to deserialize a todo task tags collection!");
         }
 
-        return Result<PagingInfo<TodoTask>>.
+        return ResultFactory.
             Success(pagedTodoTaskWebApiModels.MapTo(t => t.MapToTodoTask()), (int)response.StatusCode);
     }
 
@@ -75,7 +76,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
 
         if (!response.IsSuccessStatusCode)
         {
-            return Result<IEnumerable<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+            return ResultFactory.Failure<IEnumerable<TodoTask>>((int)response.StatusCode, response.ToString());
         }
 
         var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
@@ -85,8 +86,8 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
             throw new InvalidOperationException("Failed to deserialize a todo task tags collection!");
         }
 
-        return Result<IEnumerable<TodoTask>>.
-            Success(todoTaskWebApiModels.Select(t => t.MapToTodoTask()).ToList(), (int)response.StatusCode);
+        return ResultFactory.
+            Success<IEnumerable<TodoTask>>(todoTaskWebApiModels.Select(t => t.MapToTodoTask()).ToList(), (int)response.StatusCode);
     }
 
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTagNamePaginatedAsync(string todoTaskTagName, int page, int pageLength, CancellationToken? token = null)
@@ -99,7 +100,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
 
         if (!response.IsSuccessStatusCode)
         {
-            return Result<PagingInfo<TodoTask>>.Failure((int)response.StatusCode, response.ToString());
+            return ResultFactory.Failure<PagingInfo<TodoTask>>((int)response.StatusCode, response.ToString());
         }
 
         var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
@@ -109,7 +110,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
             throw new InvalidOperationException("Failed to deserialize a todo task tags collection!");
         }
 
-        return Result<PagingInfo<TodoTask>>.
+        return ResultFactory.
             Success(pagedTodoTaskWebApiModels.MapTo(t => t.MapToTodoTask()), (int)response.StatusCode);
     }
 }

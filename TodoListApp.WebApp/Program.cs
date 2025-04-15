@@ -28,7 +28,7 @@ builder.Services.AddHttpClient("TodoListAppWebApi", (services, client) =>
     var apiUri = builder.Configuration.GetValue<string>("WebApiHostUrl");
     client.BaseAddress = new Uri(apiUri!);
 
-    if (httpContext?.User?.Identity?.IsAuthenticated ?? false && string.IsNullOrEmpty(httpContext.Request.Cookies["jwt"]))
+    if (httpContext?.User?.Identity?.IsAuthenticated ?? false)
     {
         var token = httpContext.Request.Cookies["jwt"];
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -58,19 +58,12 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     _ = app.UseHsts();
 }
+else
+{
+    _ = app.UseExceptionHandler("/Error/500");
+}
 
 app.UseStatusCodePagesWithRedirects("/Error/{0}");
-
-app.UseStatusCodePages(async context =>
-{
-    var response = context.HttpContext.Response;
-    if (response.StatusCode == (int)HttpStatusCode.Unauthorized ||
-        response.StatusCode == (int)HttpStatusCode.Forbidden)
-    {
-        response.Redirect("Account/SignIn");
-    }
-});
-
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

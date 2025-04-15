@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Models.Api;
+using TodoListApp.WebApp.Models.Factories;
 using TodoListApp.WebApp.Services.Interfaces;
 
 namespace TodoListApp.WebApp.Services;
@@ -22,7 +23,7 @@ public class TodoTaskStatusWebApiService : ITodoTaskStatusWebApiService
 
         if (!response.IsSuccessStatusCode)
         {
-            return Result<IEnumerable<TodoTaskStatus>>.Failure((int)response.StatusCode, response.ToString());
+            return ResultFactory.Failure<IEnumerable<TodoTaskStatus>>((int)response.StatusCode, response.ToString());
         }
 
         var todoTaskStatusWebApiModels = await response.Content.
@@ -33,7 +34,7 @@ public class TodoTaskStatusWebApiService : ITodoTaskStatusWebApiService
             throw new InvalidOperationException("Failed to deserialize a collection of todo task statuses.");
         }
 
-        return Result<IEnumerable<TodoTaskStatus>>.Success(
+        return ResultFactory.Success(
             todoTaskStatusWebApiModels.Select(t => new TodoTaskStatus()
             {
                 Id = t.Id ?? 0,

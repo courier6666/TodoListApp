@@ -27,6 +27,7 @@
     }
 
     this.ViewData["returnUrlReferal"] = returnUrl;
+    this.ViewData["isAllowedToEdit"] = Model.IsAllowedToEdit ?? false;
 }
 
 <div class="card bg-dark text-light shadow-lg rounded-3">
@@ -36,18 +37,27 @@
     </div>
     <div class="card-footer bg-secondary text-white rounded-bottom">
         <div class="d-flex flex-row justify-content-start gap-2">
-            <a class="btn btn-light" asp-action="Edit" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
-                <i class="fa fa-edit"></i> Edit
-            </a>
-            <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
-                <i class="fa fa-trash"></i> Delete
-            </a>
+            @if ((Model.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin))
+            {
+                <a class="btn btn-light" asp-action="Edit" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                    <i class="fa fa-edit"></i> Edit
+                </a>
+            }
+            @if (Model.AuthorId == (this.User.GetId() ?? 0) || this.User.IsInRole(Roles.Admin))
+            {
+                <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                    <i class="fa fa-trash"></i> Delete
+                </a>
+            }
             <a class="btn btn-light" href='@returnUrlReferal'>
                 <i class="fa fa-arrow-left"></i> Back
             </a>
-            <a class="btn btn-success" asp-action="AddTodoTask" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
-                <i class="fa fa-plus"></i> Add Task
-            </a>
+            @if ((Model.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin))
+            {
+                <a class="btn btn-success" asp-action="AddTodoTask" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                    <i class="fa fa-plus"></i> Add Task
+                </a>
+            }
         </div>
     </div>
 </div>

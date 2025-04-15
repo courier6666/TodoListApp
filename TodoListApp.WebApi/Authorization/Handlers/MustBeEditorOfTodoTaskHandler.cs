@@ -40,7 +40,7 @@ public class MustBeEditorOfTodoTaskHandler : AuthorizationHandler<MustBeEditorOf
         }
         else
         {
-            context.Fail(new AuthorizationFailureReason(this, $"User by id '{userId}' is not authorized to edit todo list by id '{resource.Id}'."));
+            context.Fail(new AuthorizationFailureReason(this, $"User by id '{userId}' is not authorized to edit todo task by id '{resource.Id}'."));
         }
     }
 }

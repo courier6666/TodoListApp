@@ -376,7 +376,7 @@ public class TodoTaskController : Controller
             return this.Redirect(returnUrl);
         }
 
-        var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(1, taskId, (long)TaskStatusId.InProgress);
+        var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(taskId, (long)TaskStatusId.InProgress);
         if (result.Failed)
         {
             if (result.StatusCode != StatusCodes.Status400BadRequest)
@@ -400,7 +400,7 @@ public class TodoTaskController : Controller
             return this.Redirect(returnUrl);
         }
 
-        var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(1, taskId, (long)TaskStatusId.Completed);
+        var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(taskId, (long)TaskStatusId.Completed);
         if (result.Failed)
         {
             if (result.StatusCode != StatusCodes.Status400BadRequest)
@@ -441,7 +441,7 @@ public class TodoTaskController : Controller
             return this.BadRequest();
         }
 
-        var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(1, taskId, (long)TaskStatusId.InProgress);
+        var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(taskId, (long)TaskStatusId.InProgress);
         if (result.Failed)
         {
             if (result.StatusCode != StatusCodes.Status400BadRequest)

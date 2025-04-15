@@ -9,6 +9,7 @@ using TodoListApp.SharedFeatures;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Models.Api;
+using TodoListApp.WebApp.Models.Factories;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Services.MappingExtensions;
 
@@ -66,7 +67,7 @@ namespace TodoListApp.WebApp.Services
 
             if (!response.IsSuccessStatusCode)
             {
-                return Result<IEnumerable<TodoTaskComment>>.Failure((int)response.StatusCode, response.ToString());
+                return ResultFactory.Failure<IEnumerable<TodoTaskComment>>((int)response.StatusCode, response.ToString());
             }
 
             var todoTaskComments = await response.Content.
@@ -77,7 +78,7 @@ namespace TodoListApp.WebApp.Services
                 throw new InvalidOperationException("Failed to deserialize a collection of todo task comments");
             }
 
-            return Result<IEnumerable<TodoTaskComment>>.Success(
+            return ResultFactory.Success(
                 todoTaskComments.Select(c => c.MapToTodoTaskComment()),
                 (int)response.StatusCode);
         }
@@ -92,7 +93,7 @@ namespace TodoListApp.WebApp.Services
 
             if (!response.IsSuccessStatusCode)
             {
-                return Result<PagingInfo<TodoTaskComment>>.Failure((int)response.StatusCode, response.ToString());
+                return ResultFactory.Failure<PagingInfo<TodoTaskComment>>((int)response.StatusCode, response.ToString());
             }
 
             var pagedTodoTaskComments = await response.Content.
@@ -103,7 +104,7 @@ namespace TodoListApp.WebApp.Services
                 throw new InvalidOperationException("Failed to deserialize a collection of todo task comments");
             }
 
-            return Result<PagingInfo<TodoTaskComment>>.Success(
+            return ResultFactory.Success(
                 pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskComment()),
                 (int)response.StatusCode);
         }
@@ -115,7 +116,7 @@ namespace TodoListApp.WebApp.Services
 
             if (!response.IsSuccessStatusCode)
             {
-                return Result<IEnumerable<TodoTaskComment>>.Failure((int)response.StatusCode, response.ToString());
+                return ResultFactory.Failure<IEnumerable<TodoTaskComment>>((int)response.StatusCode, response.ToString());
             }
 
             var todoTaskComments = await response.Content.
@@ -126,7 +127,7 @@ namespace TodoListApp.WebApp.Services
                 throw new InvalidOperationException("Failed to deserialize a collection of todo task comments");
             }
 
-            return Result<IEnumerable<TodoTaskComment>>.Success(
+            return ResultFactory.Success(
                 todoTaskComments.Select(c => c.MapToTodoTaskComment()),
                 (int)response.StatusCode);
         }
@@ -141,7 +142,7 @@ namespace TodoListApp.WebApp.Services
 
             if (!response.IsSuccessStatusCode)
             {
-                return Result<PagingInfo<TodoTaskComment>>.Failure((int)response.StatusCode, response.ToString());
+                return ResultFactory.Failure<PagingInfo<TodoTaskComment>>((int)response.StatusCode, response.ToString());
             }
 
             var pagedTodoTaskComments = await response.Content.
@@ -152,7 +153,7 @@ namespace TodoListApp.WebApp.Services
                 throw new InvalidOperationException("Failed to deserialize a collection of todo task comments");
             }
 
-            return Result<PagingInfo<TodoTaskComment>>.Success(
+            return ResultFactory.Success(
                 pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskComment()),
                 (int)response.StatusCode);
         }
@@ -164,7 +165,7 @@ namespace TodoListApp.WebApp.Services
 
             if (!response.IsSuccessStatusCode)
             {
-                return Result<TodoTaskComment>.Failure((int)response.StatusCode, response.ToString());
+                return ResultFactory.Failure<TodoTaskComment>((int)response.StatusCode, response.ToString());
             }
 
             var todoTaskCommentWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskCommentWebApiModel>(token ?? CancellationToken.None);
@@ -174,7 +175,7 @@ namespace TodoListApp.WebApp.Services
                 throw new InvalidOperationException("Failed to deserialize a todo task tag!");
             }
 
-            return Result<TodoTaskComment>.Success(todoTaskCommentWebApiModel.MapToTodoTaskComment(), (int)response.StatusCode);
+            return ResultFactory.Success(todoTaskCommentWebApiModel.MapToTodoTaskComment(), (int)response.StatusCode);
         }
 
         public async Task<Result> UpdateAsync(TodoTaskComment model, CancellationToken? token = null)

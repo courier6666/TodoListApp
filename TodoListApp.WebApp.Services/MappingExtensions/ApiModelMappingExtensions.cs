@@ -14,6 +14,7 @@ public static class ApiModelMappingExtensions
             Title = todoListWebApiModel.Title,
             Description = todoListWebApiModel.Description,
             AuthorId = todoListWebApiModel.AuthorId,
+            IsAllowedToEdit = todoListWebApiModel.IsAllowedToEdit,
             Tasks = todoListWebApiModel.Tasks?.Select(t => t.MapToTodoTask()).ToList() ?? null!,
         };
     }
@@ -45,6 +46,32 @@ public static class ApiModelMappingExtensions
             CreatedDate = todoTaskWebApiModel.CreatedDate,
             TaskDueDate = todoTaskWebApiModel.TaskDueDate,
             StatusId = todoTaskWebApiModel.StatusId,
+            Status = (todoTaskWebApiModel.Status == null) ? null! : new TodoTaskStatus()
+            {
+                Id = todoTaskWebApiModel.StatusId,
+                Status = todoTaskWebApiModel.Status.Status,
+            },
+            TodoListId = todoTaskWebApiModel.TodoListId,
+            IsOverDue = todoTaskWebApiModel.IsOverDue,
+            Tags = todoTaskWebApiModel.Tags?.Select(t => t.MapToTodoTaskTag()).ToList() ?? null!,
+            Comments = todoTaskWebApiModel.Comments?.Select(c => c.MapToTodoTaskComment()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTask MapToTodoTaskWithList(this TodoTaskWebApiModel todoTaskWebApiModel)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskWebApiModel);
+
+        return new TodoTask()
+        {
+            Id = todoTaskWebApiModel.Id ?? 0,
+            Title = todoTaskWebApiModel.Title,
+            Description = todoTaskWebApiModel.Description,
+            AssigneeId = todoTaskWebApiModel.AssigneeId,
+            CreatedDate = todoTaskWebApiModel.CreatedDate,
+            TaskDueDate = todoTaskWebApiModel.TaskDueDate,
+            StatusId = todoTaskWebApiModel.StatusId,
+            TodoList = todoTaskWebApiModel.TodoList?.MapToTodoList() ?? null!,
             Status = (todoTaskWebApiModel.Status == null) ? null! : new TodoTaskStatus()
             {
                 Id = todoTaskWebApiModel.StatusId,
@@ -117,6 +144,7 @@ public static class ApiModelMappingExtensions
             Content = todoTaskCommentWebApiModel.Content,
             CreatedAt = todoTaskCommentWebApiModel.CreatedAt,
             TaskId = todoTaskCommentWebApiModel.TaskId,
+            Task = todoTaskCommentWebApiModel.Task?.MapToTodoTask() ?? null!,
         };
     }
 

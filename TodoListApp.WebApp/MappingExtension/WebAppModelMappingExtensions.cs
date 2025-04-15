@@ -16,6 +16,7 @@ public static class WebAppModelMappingExtensions
             Title = todoList.Title,
             Description = todoList.Description,
             AuthorId = todoList.AuthorId,
+            IsAllowedToEdit = todoList.IsAllowedToEdit,
             Tasks = todoList.Tasks?.Select(t => t.MapTodoTaskModel()).ToList() ?? null!,
         };
     }
@@ -30,6 +31,7 @@ public static class WebAppModelMappingExtensions
             Title = todoListModel.Title,
             Description = todoListModel.Description,
             AuthorId = todoListModel.AuthorId,
+            IsAllowedToEdit = todoListModel.IsAllowedToEdit,
             Tasks = todoListModel.Tasks?.Select(t => t.MapTodoTask()).ToList() ?? null!,
         };
     }
@@ -49,6 +51,28 @@ public static class WebAppModelMappingExtensions
             IsOverDue = todoTask.IsOverDue,
             StatusId = todoTask.StatusId,
             TodoListId = todoTask.TodoListId,
+            Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status },
+            Tags = todoTask.Tags?.Select(t => t.MapToTodoTaskTagModel()).ToList() ?? null!,
+            Comments = todoTask.Comments?.Select(c => c.MapToTodoTaskCommentModel()).ToList() ?? null!,
+        };
+    }
+
+    public static TodoTaskModel MapTodoTaskModelWithList(this TodoTask todoTask)
+    {
+        ArgumentNullException.ThrowIfNull(todoTask);
+
+        return new TodoTaskModel()
+        {
+            Id = todoTask.Id,
+            Title = todoTask.Title,
+            Description = todoTask.Description,
+            AssigneeId = todoTask.AssigneeId,
+            CreatedDate = todoTask.CreatedDate,
+            TaskDueDate = todoTask.TaskDueDate,
+            IsOverDue = todoTask.IsOverDue,
+            StatusId = todoTask.StatusId,
+            TodoListId = todoTask.TodoListId,
+            TodoList = todoTask.TodoList?.MapToTodoListModel() ?? null!,
             Status = todoTask.Status == null ? null! : new TodoTaskStatusModel() { Id = todoTask.StatusId, Status = todoTask.Status.Status },
             Tags = todoTask.Tags?.Select(t => t.MapToTodoTaskTagModel()).ToList() ?? null!,
             Comments = todoTask.Comments?.Select(c => c.MapToTodoTaskCommentModel()).ToList() ?? null!,

@@ -57,6 +57,7 @@ namespace TodoListApp.WebApi.Services
             if (this.userContextRetrievalHelper.IsAuthenticated)
             {
                 var userId = this.userContextRetrievalHelper.Id;
+                bool isAdmin = this.userContextRetrievalHelper.IsAdmin;
 
                 return (await this.dbContext.TodoLists.
                     Include(t => t.Editors).
@@ -70,7 +71,7 @@ namespace TodoListApp.WebApi.Services
                             Description = t.Description,
                             AuthorId = t.AuthorId,
                         },
-                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId,
+                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId || isAdmin,
                     }).
                     ToListAsync(token ?? CancellationToken.None)).
                     Select(t =>
@@ -95,6 +96,7 @@ namespace TodoListApp.WebApi.Services
             if (this.userContextRetrievalHelper.IsAuthenticated)
             {
                 var userId = this.userContextRetrievalHelper.Id;
+                bool isAdmin = this.userContextRetrievalHelper.IsAdmin;
 
                 var queryAuth = this.dbContext.TodoLists.AsNoTracking().Include(t => t.Editors);
 
@@ -110,7 +112,7 @@ namespace TodoListApp.WebApi.Services
                             Description = t.Description,
                             AuthorId = t.AuthorId,
                         },
-                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId,
+                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId || isAdmin,
                     }).
                     ToListAsync(token ?? CancellationToken.None)).
                     Select(t =>
@@ -140,6 +142,7 @@ namespace TodoListApp.WebApi.Services
             if (this.userContextRetrievalHelper.IsAuthenticated)
             {
                 var userId = this.userContextRetrievalHelper.Id;
+                bool isAdmin = this.userContextRetrievalHelper.IsAdmin;
 
                 var foundTodoListResult = await this.dbContext.TodoLists.
                     AsNoTracking().
@@ -153,7 +156,7 @@ namespace TodoListApp.WebApi.Services
                             Description = t.Description,
                             AuthorId = t.AuthorId,
                         },
-                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId,
+                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId || isAdmin,
                     }).
                     FirstOrDefaultAsync(t => t.TodoList.Id == id, token ?? CancellationToken.None);
 
@@ -181,6 +184,7 @@ namespace TodoListApp.WebApi.Services
             if (this.userContextRetrievalHelper.IsAuthenticated)
             {
                 var userId = this.userContextRetrievalHelper.Id;
+                bool isAdmin = this.userContextRetrievalHelper.IsAdmin;
 
                 var foundTodoListResult = await this.dbContext.TodoLists.
                     AsNoTracking().
@@ -189,7 +193,7 @@ namespace TodoListApp.WebApi.Services
                         ThenInclude(t => t.Status).
                     Include(t => t.Tasks).
                         ThenInclude(t => t.Tags).
-                    Select(t => new { TodoList = t, IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId }).
+                    Select(t => new { TodoList = t, IsAllowedToEdit = t.Editors.Any(e => e.UserId == userId) || t.AuthorId == userId || isAdmin }).
                     FirstOrDefaultAsync(t => t.TodoList.Id == id, token ?? CancellationToken.None);
 
                 foundTodoList = foundTodoListResult?.TodoList.MapToTodoList();

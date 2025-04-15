@@ -64,9 +64,15 @@ namespace TodoListApp.WebApp.Controllers
 
             var result = await this.todoTaskTagWebApiService.AddExistingTagToTodoTaskAsync(tagId, taskId);
 
-            if (!result.IsSuccess)
+            if (result.Failed)
             {
-                return this.Redirect(returnUrl);
+                if (result.StatusCode != StatusCodes.Status400BadRequest)
+                {
+                    return this.StatusCode(result.StatusCode);
+                }
+
+                this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+                return this.StatusCode(result.StatusCode);
             }
 
             return this.Redirect(returnUrl);
@@ -82,9 +88,15 @@ namespace TodoListApp.WebApp.Controllers
 
             var result = await this.todoTaskTagWebApiService.RemoveTagFromTodoTaskAsync(tagId, taskId);
 
-            if (!result.IsSuccess)
+            if (result.Failed)
             {
-                return this.Redirect(returnUrl);
+                if (result.StatusCode != StatusCodes.Status400BadRequest)
+                {
+                    return this.StatusCode(result.StatusCode);
+                }
+
+                this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+                return this.StatusCode(result.StatusCode);
             }
 
             return this.Redirect(returnUrl);

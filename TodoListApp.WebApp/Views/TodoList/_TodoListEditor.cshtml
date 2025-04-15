@@ -11,6 +11,7 @@
         <form asp-action="@Model.Action" asp-controller="TodoList" asp-route-id="@todoListModel.Id" method="post">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
             <input type="hidden" asp-for="@returnUrl" name="returnUrl" value="@returnUrl" />
+            <input type="hidden" asp-for="@todoListModel.AuthorId" name="AuthorId" value="@todoListModel.AuthorId"/>
 
             @if ((todoListModel.Id ?? 0) != 0)
             {

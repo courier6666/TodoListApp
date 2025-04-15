@@ -11,5 +11,7 @@ namespace TodoListApp.WebApi.Services.Interfaces
         public long Id { get; }
 
         public bool IsAuthenticated { get; }
+
+        public bool IsAdmin { get; }
     }
 }

@@ -1,5 +1,6 @@
 using TodoListApp.WebApi.Services.Interfaces;
 using System.Security.Claims;
+using TodoListApp.WebApi.Authorization.Constants;
 
 namespace TodoListApp.WebApi.Helpers;
 
@@ -28,5 +29,7 @@ public class UserHttpContextRetriveval : IUserContextRetrievalHelper
         }
     }
 
-    public bool IsAuthenticated { get => this.httpContextAccessor?.HttpContext?.User?.Identity?.IsAuthenticated ?? false; }
+    public bool IsAuthenticated => this.httpContextAccessor?.HttpContext?.User?.Identity?.IsAuthenticated ?? false;
+
+    public bool IsAdmin => this.httpContextAccessor?.HttpContext?.User.IsInRole(Roles.Admin) ?? false;
 }
