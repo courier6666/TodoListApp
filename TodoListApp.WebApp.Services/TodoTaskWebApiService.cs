@@ -17,6 +17,8 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
 {
     private const string BaseResourceUrl = "todotasks";
 
+    private const string TodoListResourceUrl = "todolists";
+
     private readonly HttpClient httpClient;
 
     public TodoTaskWebApiService(IHttpClientFactory httpClientFactory)
@@ -317,6 +319,51 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     {
         using HttpResponseMessage response =
             await this.httpClient.GetAsync($"{this.httpClient.BaseAddress}{BaseResourceUrl}{(string.IsNullOrWhiteSpace(title) ? "?title=" + title : string.Empty)}", token ?? CancellationToken.None);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return ResultFactory.Failure<IEnumerable<TodoTask>>((int)response.StatusCode, response.ToString());
+        }
+
+        var todoTaskWebApiModels = await response.Content.ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
+
+        if (todoTaskWebApiModels is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task collection!");
+        }
+
+        return ResultFactory.
+            Success(todoTaskWebApiModels.Select(t => t.MapToTodoTask()), (int)response.StatusCode);
+    }
+
+    public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksOfTodoListByIdPaginatedAsync(long todoListId, int page, int pageLength, CancellationToken? token = null)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{TodoListResourceUrl}/{todoListId}/{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return ResultFactory.Failure<PagingInfo<TodoTask>>((int)response.StatusCode, response.ToString());
+        }
+
+        var pagedTodoTaskWebApiModels = await response.Content.ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
+
+        if (pagedTodoTaskWebApiModels is null)
+        {
+            throw new InvalidOperationException("Failed to deserialize a todo task collection!");
+        }
+
+        return ResultFactory.
+            Success(pagedTodoTaskWebApiModels.MapTo(t => t.MapToTodoTask()), (int)response.StatusCode);
+    }
+
+    public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksOfTodoListByIdAsync(long todoListId, CancellationToken? token = null)
+    {
+        using HttpResponseMessage response =
+            await this.httpClient.GetAsync($"{this.httpClient.BaseAddress}{TodoListResourceUrl}/{todoListId}/{BaseResourceUrl}", token ?? CancellationToken.None);
 
         if (!response.IsSuccessStatusCode)
         {

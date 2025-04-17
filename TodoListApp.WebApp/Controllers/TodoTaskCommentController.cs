@@ -43,6 +43,7 @@ public class TodoTaskCommentController : Controller
         }
 
         todoTaskCommentModel.TaskId = taskId;
+        todoTaskCommentModel.AuthorId = this.HttpContext.User.GetId() ?? 0;
         var result = await this.todoTaskCommentWebApiService.AddAsync(todoTaskCommentModel.MapToTodoTaskComment());
 
         if (result.Failed)
@@ -102,6 +103,10 @@ public class TodoTaskCommentController : Controller
     [Authorize]
     public async Task<IActionResult> EditComment(long id, [FromForm] TodoTaskCommentModel todoTaskCommentModel, string returnUrl = "/")
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View("Edit", todoTaskCommentModel);
+        }
         todoTaskCommentModel.Id = id;
         var result = await this.todoTaskCommentWebApiService.UpdateAsync(todoTaskCommentModel.MapToTodoTaskComment());
 
@@ -147,8 +152,8 @@ public class TodoTaskCommentController : Controller
         if (!await this.authorizationService.IsAuthorizedAnyForResource(
             this.HttpContext,
             todoTaskComment,
-            Policies.MustBeOwnerOfTodoTask,
-            Policies.MustBeEditorOfTodoTask))
+            Policies.MustBeOwnerOfTodoTaskComment,
+            Policies.MustBeEditorOfTodoTaskComment))
         {
             return this.Forbid();
         }

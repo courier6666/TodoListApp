@@ -19,15 +19,12 @@ public class TodoTaskCommentController : ControllerBase
 
     private readonly ITodoTaskCommentDatabaseService todoTaskCommentDatabaseService;
 
-    private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
-
     private readonly IAuthorizationService authorizationService;
 
-    public TodoTaskCommentController(ILogger<TodoTaskCommentController> logger, ITodoTaskCommentDatabaseService todoTaskCommentDatabaseService, ITodoTaskDatabaseService todoTaskDatabaseService, IAuthorizationService authorizationService)
+    public TodoTaskCommentController(ILogger<TodoTaskCommentController> logger, ITodoTaskCommentDatabaseService todoTaskCommentDatabaseService, IAuthorizationService authorizationService)
     {
         this.logger = logger;
         this.todoTaskCommentDatabaseService = todoTaskCommentDatabaseService;
-        this.todoTaskDatabaseService = todoTaskDatabaseService;
         this.authorizationService = authorizationService;
     }
 

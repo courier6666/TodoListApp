@@ -1,4 +1,4 @@
-@model TodoListModel
+@model TodoListDetailViewModel
 
 @{
     var request = this.Context.Request;
@@ -26,35 +26,40 @@
         returnUrl = returnUrl ?? "/";
     }
 
+    var todoList = Model.TodoList;
+
     this.ViewData["returnUrlReferal"] = returnUrl;
-    this.ViewData["isAllowedToEdit"] = Model.IsAllowedToEdit ?? false;
+    this.ViewData["isAllowedToEdit"] = todoList.IsAllowedToEdit ?? false;
+
+    var taskAssigneesFullNames = this.ViewData["taskAssigneesFullNames"]
+     as Dictionary<long, string> ?? null;
 }
 
 <div class="card bg-dark text-light shadow-lg rounded-3">
     <div class="card-body">
-        <h5 class="card-title fw-bold">@Model.Title</h5>
-        <p class="card-text">@Model.Description</p>
+        <h5 class="card-title fw-bold">@todoList.Title</h5>
+        <p class="card-text">@todoList.Description</p>
     </div>
     <div class="card-footer bg-secondary text-white rounded-bottom">
         <div class="d-flex flex-row justify-content-start gap-2">
-            @if ((Model.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin))
+            @if ((todoList.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin))
             {
-                <a class="btn btn-light" asp-action="Edit" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <a class="btn btn-light" asp-action="Edit" asp-controller="TodoList" asp-route-id="@todoList.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-edit"></i> Edit
                 </a>
             }
-            @if (Model.AuthorId == (this.User.GetId() ?? 0) || this.User.IsInRole(Roles.Admin))
+            @if (todoList.AuthorId == (this.User.GetId() ?? 0) || this.User.IsInRole(Roles.Admin))
             {
-                <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoList" asp-route-id="@todoList.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-trash"></i> Delete
                 </a>
             }
             <a class="btn btn-light" href='@returnUrlReferal'>
                 <i class="fa fa-arrow-left"></i> Back
             </a>
-            @if ((Model.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin))
+            @if ((todoList.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin))
             {
-                <a class="btn btn-success" asp-action="AddTodoTask" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <a class="btn btn-success" asp-action="AddTodoTask" asp-controller="TodoTask" asp-route-id="@todoList.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-plus"></i> Add Task
                 </a>
             }
@@ -62,7 +67,24 @@
     </div>
 </div>
 
-@foreach (var task in Model.Tasks ?? Enumerable.Empty<TodoTaskModel>())
+@foreach (var task in todoList.Tasks ?? Enumerable.Empty<TodoTaskModel>())
 {
-    <partial name="_TodoTaskSummary" model="task" />
+    string? fullName = null;
+    _ = taskAssigneesFullNames?.TryGetValue(task.AssigneeId ?? 0, out fullName);
+    <partial name="_TodoTaskSummary" model="(task, fullName)" />
+}
+
+@if (todoList.Tasks != null && todoList.Tasks.Any())
+{
+    <div page-model="@Model.PagingInfoForTasks"
+         page-action="Details"
+         asp-route-id="@todoList.Id"
+         page-arrow-class="btn btn-outline-light mx-2"
+         page-class="btn btn-outline-secondary p-2 rounded-3 mx-1"
+         page-selected-class="btn btn-primary text-white p-2 rounded-3 mx-1"
+         class="d-flex flex-row justify-content-center align-items-center shadow-sm m-4"
+         number-of-pages-from-selected-page-visible="3"
+         page-left-symbol="fa-solid fa-angle-left"
+         page-right-symbol="fa-solid fa-angle-right">
+    </div>
 }

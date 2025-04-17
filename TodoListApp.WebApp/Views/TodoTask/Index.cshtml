@@ -3,6 +3,9 @@
 @{
     var returnUrl = QueryHelpers.AddQueryString(this.Context.Request.Path.ToString(), this.Context.Request.Query);
     this.ViewData["returnUrlReferal"] = returnUrl;
+
+    var taskAssigneesFullNames = this.ViewData["taskAssigneesFullNames"]
+         as Dictionary<long, string> ?? null;
 }
 
 <div class="container">
@@ -21,9 +24,11 @@
         </div>
     </form>
     <div class="d-grid gap-3">
-        @foreach (var todoTask in Model.PagedTodoTasks)
+        @foreach (var todoTask in Model.PagedTodoTasks ?? Enumerable.Empty<TodoTaskModel>())
         {
-            <partial name="_TodoTaskSummary" model="todoTask" />
+            string? fullName = null;
+            _ = taskAssigneesFullNames?.TryGetValue(todoTask.AssigneeId ?? 0, out fullName);
+            <partial name="_TodoTaskSummary" model="(todoTask, fullName)" />
         }
     </div>
 

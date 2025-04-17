@@ -5,6 +5,8 @@
 
     var returnUrl = QueryHelpers.AddQueryString(this.Context.Request.Path.ToString(), this.Context.Request.Query);
     this.ViewData["returnUrlReferal"] = returnUrl;
+    var taskAssigneesFullNames = this.ViewData["taskAssigneesFullNames"]
+        as Dictionary<long, string> ?? null;
 
     var todoTaskFilter = Model.TodoTaskFilter;
     IEnumerable<(string label, string? val)> statuses = new[]
@@ -126,9 +128,11 @@
             </form>
         </div>
         <div class="col-9 overflow-auto">
-            @foreach (var task in Model.PagedTodoTasks)
+            @foreach (var task in Model.PagedTodoTasks ?? Enumerable.Empty<TodoTaskModel>())
             {
-                <partial name="_TodoTaskSummary" model="task" />
+                string? fullName = null;
+                _ = taskAssigneesFullNames?.TryGetValue(task.AssigneeId ?? 0, out fullName);
+                <partial name="_TodoTaskSummary" model="(task, fullName)" />
             }
             @if (Model.PagedTodoTasks.Any())
             {

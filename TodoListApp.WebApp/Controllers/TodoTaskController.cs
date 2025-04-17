@@ -1,12 +1,15 @@
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures.QueryFilters;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.Authorization.Constants;
 using TodoListApp.WebApp.Extensions;
+using TodoListApp.WebApp.Identity;
 using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services.Interfaces;
@@ -28,17 +31,22 @@ public class TodoTaskController : Controller
 
     private readonly IAuthorizationService authorizationService;
 
-    public TodoTaskController(ITodoTaskWebApiService todoTaskWebApiService,
+    private readonly UserManager<AppUser> userManager;
+
+    public TodoTaskController(
+        ITodoTaskWebApiService todoTaskWebApiService,
         ITodoListWebApiService todoListWebApiService,
         ITodoTaskSearchByTagWebApiService todoTaskSearchByTagWebApiService,
         ITodoTaskCommentWebApiService todoTaskCommentWebApiService,
-        IAuthorizationService authorizationService)
+        IAuthorizationService authorizationService,
+        UserManager<AppUser> userManager)
     {
         this.todoTaskWebApiService = todoTaskWebApiService;
         this.todoListWebApiService = todoListWebApiService;
         this.todoTaskSearchByTagWebApiService = todoTaskSearchByTagWebApiService;
         this.todoTaskCommentWebApiService = todoTaskCommentWebApiService;
         this.authorizationService = authorizationService;
+        this.userManager = userManager;
     }
 
     [HttpGet]
@@ -75,6 +83,11 @@ public class TodoTaskController : Controller
         {
             return this.StatusCode(result.StatusCode);
         }
+
+        this.ViewData["taskAssigneesFullNames"] = await this.userManager.GetFullNamesOfUsersByIds(
+            result.Value!.Items.
+            Select(t => t.AssigneeId ?? 0).
+            Where(id => id != 0));
 
         return this.View("Index", new TodoTasksIndexPageViewModel()
         {
@@ -123,6 +136,7 @@ public class TodoTaskController : Controller
         }
 
         this.ViewData["returnUrlReferal"] = returnUrl;
+
         return await Task.FromResult(this.View("AddTodoTask", new TodoTaskModel()
         {
             TodoListId = id,
@@ -327,6 +341,11 @@ public class TodoTaskController : Controller
                 return this.StatusCode(result.StatusCode);
             }
 
+            this.ViewData["taskAssigneesFullNames"] = await this.userManager.GetFullNamesOfUsersByIds(
+                result.Value!.Items.
+                Select(t => t.AssigneeId ?? 0).
+                Where(id => id != 0));
+
             this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
             return this.View("Assigned", new AssignedTodoTasksPageViewModel()
             {
@@ -343,6 +362,11 @@ public class TodoTaskController : Controller
                 TodoTaskFilter = new TodoTaskFilter(),
             });
         }
+
+        this.ViewData["taskAssigneesFullNames"] = await this.userManager.GetFullNamesOfUsersByIds(
+            result.Value!.Items.
+            Select(t => t.AssigneeId ?? 0).
+            Where(id => id != 0));
 
         return this.View("Assigned", new AssignedTodoTasksPageViewModel()
         {
@@ -369,7 +393,7 @@ public class TodoTaskController : Controller
             return this.Redirect(returnUrl);
         }
 
-        var result = await this.todoTaskWebApiService.GetByIdAsync(id);
+        var result = await this.todoTaskWebApiService.GetByIdWithListAsync(id);
 
         if (result.Failed)
         {
@@ -395,21 +419,35 @@ public class TodoTaskController : Controller
             return this.StatusCode(commentsResult.StatusCode);
         }
 
-        result.Value!.Comments = commentsResult.Value!.Items;
+        var todoTask = result.Value!;
+        todoTask.Comments = commentsResult.Value!.Items;
+        var comments = commentsResult.Value!;
+
+        string assigneeName = await this.userManager.GetFullNameOfUserByIdAsync(todoTask.AssigneeId ?? 0);
 
         this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["commentsUsersFullNames"] =
+            await this.userManager.GetFullNamesOfUsersByIds(comments.Items.Select(c => c.AuthorId));
+
+        this.ViewData["isAllowedToEditTask"] = await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            todoTask,
+            Policies.MustBeEditorOfTodoTask,
+            Policies.MustBeOwnerOfTodoTask);
+
         return this.View("Details", new TodoTaskDetailViewModel()
         {
-            Task = result.Value.MapTodoTaskModel(),
+            Task = todoTask.MapTodoTaskModel(),
             PagingInfoForComments = new PagingInfoModel()
             {
-                HasNextPage = commentsResult.Value!.HasNextPage,
-                HasPreviousPage = commentsResult.Value!.HasPreviousPage,
-                Page = commentsResult.Value!.Page,
-                PageSize = commentsResult.Value!.PageLength,
-                TotalCount = commentsResult.Value!.TotalCount,
-                TotalPages = commentsResult.Value!.Pages,
+                HasNextPage = comments.HasNextPage,
+                HasPreviousPage = comments.HasPreviousPage,
+                Page = comments.Page,
+                PageSize = comments.PageLength,
+                TotalCount = comments.TotalCount,
+                TotalPages = comments.Pages,
             },
+            AssigneeFullName = assigneeName,
         });
     }
 

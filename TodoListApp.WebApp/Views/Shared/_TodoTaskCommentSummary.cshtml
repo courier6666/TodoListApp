@@ -1,29 +1,43 @@
-@model TodoTaskCommentModel
+@model (TodoTaskCommentModel Comment, string? UserFullName)
 
 @{
     var returnUrl = this.ViewData["returnUrlReferal"];
+    var comment = Model.Comment;
+    bool isAllowedToEditComment = this.ViewData["isAllowedToEditComment"] as bool? ?? false;
 }
 
 <div class="card bg-dark text-light border-light border-2 mt-3 shadow-lg rounded-3">
     <div class="card-body">
         <div class="d-flex align-items-left flex-column">
-            <h6 class="mb-0 fw-bold">@Model.AuthorId</h6>
-            <small class="text-muted">@Model.CreatedAt?.ToString("F")</small>
+            <h6 class="mb-0 fw-bold">
+                @if (Model.UserFullName == null)
+                {
+                    @comment.AuthorId
+                }
+                else
+                {
+                    @Model.UserFullName
+                }
+            </h6>
+            <small class="text-muted">@comment.CreatedAt?.ToString("F")</small>
         </div>
         <hr class="border-light">
         <p class="card-text mt-2">
-            @Model.Content
+            @comment.Content
         </p>
     </div>
-    <div class="card-footer bg-dark border-light">
-        <div class="d-flex flex-row gap-2">
-            <a class="btn btn-light" asp-action="EditComment" asp-controller="TodoTaskComment" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
-                <i class="fa fa-edit"></i> Edit
-            </a>
-            <a class="btn btn-danger" asp-action="DeleteComment" asp-controller="TodoTaskComment" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
-                <i class="fa fa-trash"></i> Delete
-            </a>
+    @if (isAllowedToEditComment || (this.User.GetId() ?? 0) == @comment.AuthorId || this.User.IsInRole(Roles.Admin))
+    {
+        <div class="card-footer bg-dark border-light">
+            <div class="d-flex flex-row gap-2">
+                <a class="btn btn-light" asp-action="EditComment" asp-controller="TodoTaskComment" asp-route-id="@comment.Id" asp-route-returnUrl="@returnUrl">
+                    <i class="fa fa-edit"></i> Edit
+                </a>
+                <a class="btn btn-danger" asp-action="DeleteComment" asp-controller="TodoTaskComment" asp-route-id="@comment.Id" asp-route-returnUrl="@returnUrl">
+                    <i class="fa fa-trash"></i> Delete
+                </a>
+            </div>
         </div>
-    </div>
+    }
 </div>
 

@@ -38,11 +38,19 @@
                 <label asp-for="@todoListModel.Description" class="form-label" for="Description"></label>
                 @if (Model.AllReadonly)
                 {
-                    <input asp-for="@todoListModel.Description" class="form-control bg-dark text-white" id="Description" name="Description" readonly />
+                    <textarea asp-for="@todoListModel.Description" id="Description" name="Description"
+                              oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
+                              class="form-control bg-dark text-white rounded-3 border-2 p-2"
+                              placeholder="Write a comment..." maxlength="2024"
+                              rows="1" style="resize: none; overflow: hidden;"></textarea>
                 }
                 else
                 {
-                    <input asp-for="@todoListModel.Description" class="form-control bg-dark text-white" id="Description" name="Description" />
+                    <textarea asp-for="@todoListModel.Description" id="Description" name="Description"
+                              oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
+                              class="form-control bg-dark text-white rounded-3 border-2 p-2"
+                              placeholder="Write a comment..." maxlength="2024"
+                              rows="1" style="resize: none; overflow: hidden;"></textarea>
                 }
                 <span asp-validation-for="@todoListModel.Description" class="text-danger small"></span>
             </div>
@@ -54,3 +62,16 @@
         </form>
     </div>
 </div>
+
+@*
+Small script to set intial height of todo list description textarea to the height of todolist description content
+*@
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const textarea = document.getElementById('Description');
+        if (textarea) {
+            textarea.style.height = "auto";
+            textarea.style.height = textarea.scrollHeight + "px";
+        }
+    });
+</script>

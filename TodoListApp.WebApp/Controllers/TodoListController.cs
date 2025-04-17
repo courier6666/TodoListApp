@@ -1,9 +1,12 @@
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.SharedFeatures;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.Authorization.Constants;
 using TodoListApp.WebApp.Extensions;
+using TodoListApp.WebApp.Identity;
 using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services.Interfaces;
@@ -18,14 +21,20 @@ public class TodoListController : Controller
 
     private readonly ITodoListWebApiService todoListWebApiService;
 
+    private readonly ITodoTaskWebApiService todoTaskWebApiService;
+
     private readonly IAuthorizationService authorizationService;
-    public TodoListController(ITodoListWebApiService todoListWebApiService, IAuthorizationService authorizationService)
+
+    private readonly UserManager<AppUser> userManager;
+
+    public TodoListController(ITodoListWebApiService todoListWebApiService, ITodoTaskWebApiService todoTaskWebApiService, IAuthorizationService authorizationService, UserManager<AppUser> userManager)
     {
         this.todoListWebApiService = todoListWebApiService;
+        this.todoTaskWebApiService = todoTaskWebApiService;
         this.authorizationService = authorizationService;
+        this.userManager = userManager;
     }
 
-    [Authorize]
     public async Task<IActionResult> Index([FromQuery] int page = 1)
     {
         if (!this.ModelState.IsValid)
@@ -212,30 +221,57 @@ public class TodoListController : Controller
     }
 
     [HttpGet]
-    [Authorize]
     [Route("Details/{id:long}")]
-    public async Task<IActionResult> Details(long id, string returnUrl = "/")
+    public async Task<IActionResult> Details(long id, string returnUrl = "/", [FromQuery] int page = 1)
     {
         if (!this.ModelState.IsValid)
         {
             return this.View("Index");
         }
 
-        var result = await this.todoListWebApiService.GetByIdWithTasksAsync(id);
+        var result = await this.todoListWebApiService.GetByIdAsync(id);
 
         if (result.Failed)
         {
             return this.StatusCode(result.StatusCode);
         }
 
-        var todoList = result.Value;
+        var todoList = result.Value!;
 
-        if (todoList is null)
+        var tasksResult = await this.todoTaskWebApiService.GetAllTodoTasksOfTodoListByIdPaginatedAsync(id, page, this.pageSize);
+
+        if (tasksResult.Failed)
         {
-            return this.StatusCode(StatusCodes.Status404NotFound);
+            if (tasksResult.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(tasksResult.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", tasksResult.ErrorDescription ?? string.Empty);
+            return this.StatusCode(tasksResult.StatusCode);
         }
 
+        var todoTaskPaginated = tasksResult.Value!;
+        todoList.Tasks = todoTaskPaginated.Items;
+
         this.ViewData["returnUrlReferal"] = returnUrl;
-        return await Task.FromResult(this.View("Details", todoList.MapToTodoListModel()));
+        this.ViewData["taskAssigneesFullNames"] = await this.userManager.GetFullNamesOfUsersByIds(
+            todoTaskPaginated.Items.
+            Select(t => t.AssigneeId ?? 0).
+            Where(id => id != 0));
+
+        return this.View("Details", new TodoListDetailViewModel()
+        {
+            TodoList = todoList.MapToTodoListModel(),
+            PagingInfoForTasks = new PagingInfoModel()
+            {
+                HasNextPage = todoTaskPaginated.HasNextPage,
+                HasPreviousPage = todoTaskPaginated.HasPreviousPage,
+                Page = todoTaskPaginated.Page,
+                PageSize = todoTaskPaginated.PageLength,
+                TotalCount = todoTaskPaginated.TotalCount,
+                TotalPages = todoTaskPaginated.Pages,
+            },
+        });
     }
 }

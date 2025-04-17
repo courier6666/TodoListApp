@@ -12,4 +12,6 @@ public class AppUser : IdentityUser<long>
     [Required]
     [MaxLength(100)]
     public string LastName { get; set; } = string.Empty;
+
+    public string FullName => $"{this.FirstName} {this.LastName}";
 }

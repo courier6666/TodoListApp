@@ -1,4 +1,4 @@
-@model TodoTaskModel
+@model (TodoTaskModel todoTaskModel, string? assigneeFullName)
 
 @{
     var returnUrl = this.ViewData["returnUrlReferal"] ?? string.Empty;
@@ -11,7 +11,9 @@
     string badgeColor;
     string badgeLabel;
 
-    switch (Model.StatusId)
+    var todoTaskModel = Model.todoTaskModel;
+
+    switch (todoTaskModel.StatusId)
     {
         case (long)TaskStatusId.NotStarted:
             borderForTaskCard = "border-secondary";
@@ -36,7 +38,7 @@
     }
 
     // Handle overdue task
-    if (Model.IsOverDue && Model.StatusId != (long)TaskStatusId.Completed)
+    if (todoTaskModel.IsOverDue && todoTaskModel.StatusId != (long)TaskStatusId.Completed)
     {
         borderForTaskCard = "border-danger";
         badgeColor = "bg-danger";
@@ -49,32 +51,32 @@
 <div class="card bg-dark text-light @(borderForTaskCard) border-2 mt-2 mb-2">
     <div class="card-body">
         <h5 class="card-title">
-            @Model.Title
+            @todoTaskModel.Title
             <span class="badge @(badgeColor)">@badgeLabel</span>
         </h5>
-        @if (Model.Tags != null && Model.Tags.Any())
+        @if (todoTaskModel.Tags != null && todoTaskModel.Tags.Any())
         {
             <div class="d-flex flex-wrap flex-row gap-2 justify-content-start">
-                @foreach (var tag in Model.Tags.Select(tag => tag.TagName))
+                @foreach (var tag in todoTaskModel.Tags.Select(tag => tag.TagName))
                 {
                     <a class="badge bg-light text-dark" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>#@tag</a>
                 }
             </div>
         }
         <p class="card-text">
-            @Model.Description
+            @todoTaskModel.Description
         </p>
         <p class="card-text text-muted">
-            <i class="fa-solid fa-calendar-days"></i> Created: @Model.CreatedDate.ToString("yyyy-MM-dd") |
-            <i class="fa-solid fa-calendar-check"></i> Due: @Model.TaskDueDate.ToString("yyyy-MM-dd")
+            <i class="fa-solid fa-calendar-days"></i> Created: @todoTaskModel.CreatedDate.ToString("yyyy-MM-dd") |
+            <i class="fa-solid fa-calendar-check"></i> Due: @todoTaskModel.TaskDueDate.ToString("yyyy-MM-dd")
         </p>
         <p class="card-text">
-            <strong>Status:</strong> @(Model.Status?.Status ?? "Unknown")
+            <strong>Status:</strong> @(todoTaskModel.Status?.Status ?? "Unknown")
         </p>
-        @if (Model.AssigneeId.HasValue)
+        @if (todoTaskModel.AssigneeId.HasValue && todoTaskModel.AssigneeId != 0)
         {
             <p class="card-text">
-                <strong>Assignee ID:</strong> @Model.AssigneeId
+                <strong>Assigned To:</strong> @(Model.assigneeFullName ?? ("Id " + todoTaskModel.AssigneeId.ToString()))
             </p>
         }
         else
@@ -86,25 +88,25 @@
     </div>
     <div class="card-footer bg-dark">
         <div class="d-flex flex-row justify-content-start gap-2">
-            <a class="btn btn-light" asp-action="Details" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+            <a class="btn btn-light" asp-action="Details" asp-controller="TodoTask" asp-route-id="@todoTaskModel.Id" asp-route-returnUrl="@returnUrl">
                 <i class="fa-solid fa-info-circle"></i> Details
             </a>
             @if (isAllowedToEdit || this.User.IsInRole(Roles.Admin))
             {
-                <a class="btn btn-light" asp-action="Edit" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <a class="btn btn-light" asp-action="Edit" asp-controller="TodoTask" asp-route-id="@todoTaskModel.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa-solid fa-edit"></i> Edit
                 </a>
             }
             @if (isAllowedToEdit || this.User.IsInRole(Roles.Admin))
             {
-                <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoTask" asp-route-id="@todoTaskModel.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa-solid fa-trash"></i> Delete
                 </a>
             }
 
             @if (isAssigned)
             {
-                switch (Model.StatusId)
+                switch (todoTaskModel.StatusId)
                 {
                     case (long)TaskStatusId.NotStarted:
                         statusAction = "StartAssignedTask";
@@ -120,7 +122,7 @@
                         break;
                 }
 
-                <form asp-action="@statusAction" asp-controller="TodoTask" asp-route-taskId="@Model.Id" method="post">
+                <form asp-action="@statusAction" asp-controller="TodoTask" asp-route-taskId="@todoTaskModel.Id" method="post">
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
                     <button class="btn btn-light" type="submit">
                         <i class="fa-solid fa-play-circle"></i> @statusActionLabel
