@@ -11,13 +11,13 @@
     </div>
     <div class="card-footer bg-dark text-white rounded-bottom">
         <div class="d-flex flex-wrap gap-2">
-            @if (Model.IsAllowedToEdit ?? false)
+            @if (this.User.IsUserAuthenticated() && (Model.IsAllowedToEdit ?? false))
             {
                 <a class="btn btn-light p-2" asp-action="Edit" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-edit"></i> Edit
                 </a>
             }
-            @if (Model.AuthorId == (this.User.GetId() ?? 0) || this.User.IsInRole(Roles.Admin))
+            @if (this.User.IsUserAuthenticated() && (Model.AuthorId == (this.User.GetId() ?? 0) || this.User.IsInRole(Roles.Admin)))
             {
                 <a class="btn btn-danger p-2" asp-action="Delete" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-trash"></i> Delete
@@ -26,7 +26,7 @@
             <a class="btn btn-info p-2 text-white" asp-action="Details" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
                 <i class="fa fa-eye"></i> View
             </a>
-            @if (Model.IsAllowedToEdit ?? false)
+            @if (this.User.IsUserAuthenticated() && (Model.IsAllowedToEdit ?? false))
             {
                 <a class="btn btn-success p-2" asp-action="AddTodoTask" asp-controller="TodoTask" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-plus"></i> Add Task

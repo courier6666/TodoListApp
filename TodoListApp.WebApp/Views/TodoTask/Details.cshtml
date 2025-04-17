@@ -124,19 +124,19 @@
         <hr>
 
         <div class="d-flex flex-row justify-content-start gap-3">
-            @if (isAllowedToEditTask || this.User.IsInRole(Roles.Admin))
+            @if (this.User.IsUserAuthenticated() && (isAllowedToEditTask || this.User.IsInRole(Roles.Admin)))
             {
                 <a class="btn btn-primary text-white border-2" asp-action="Edit" asp-controller="TodoTask" asp-route-id="@todoTaskModel.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-edit"></i> Edit
                 </a>
             }
-            @if (isAllowedToEditTask || this.User.IsInRole(Roles.Admin))
+            @if (this.User.IsUserAuthenticated() && (isAllowedToEditTask || this.User.IsInRole(Roles.Admin)))
             {
                 <a class="btn btn-danger text-white border-2" asp-action="Delete" asp-controller="TodoTask" asp-route-id="@todoTaskModel.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-trash"></i> Delete
                 </a>
             }
-            @if (isAssigned)
+            @if (this.User.IsUserAuthenticated() && (this.User.GetId() ?? 0) == todoTaskModel.AssigneeId)
             {
                 switch (todoTaskModel.StatusId)
                 {
@@ -161,7 +161,7 @@
                     </button>
                 </form>
             }
-            @if (isAllowedToEditTask || this.User.IsInRole(Roles.Admin))
+            @if (this.User.IsUserAuthenticated() && (isAllowedToEditTask || this.User.IsInRole(Roles.Admin)))
             {
                 <a class="btn btn-info text-white border-2" asp-action="TaskTags" asp-controller="TodoTaskTag" asp-route-taskId="@todoTaskModel.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-tags"></i> Tags

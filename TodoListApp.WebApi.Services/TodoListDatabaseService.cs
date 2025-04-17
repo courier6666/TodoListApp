@@ -168,10 +168,9 @@ namespace TodoListApp.WebApi.Services
             }
             else
             {
-                foundTodoList = await this.dbContext.TodoLists.
+                foundTodoList = (await this.dbContext.TodoLists.
                     AsNoTracking().
-                    Select(t => t.MapToTodoList()).
-                    FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None);
+                    FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None)).MapToTodoList();
             }
 
             return foundTodoList;

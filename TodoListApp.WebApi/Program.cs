@@ -8,6 +8,7 @@ using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.Helpers;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using TodoListApp.WebApi.ExceptionHandlers;
 
 var builder = WebApplication.CreateBuilder(args);
 const string corsPolicy = "_allowedOrigins";
@@ -32,8 +33,9 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "Bearer",
         BearerFormat = "JWT",
         In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-        Description = "JWT Authorization header using the Bearer scheme."
+        Description = "JWT Authorization header using the Bearer scheme.",
     });
+
     options.AddSecurityRequirement(
         new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
     {
@@ -45,8 +47,8 @@ builder.Services.AddSwaggerGen(options =>
                         Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
                         Id = "Bearer",
                     },
-             },
-             new string[] {}
+            },
+            Array.Empty<string>()
         },
     });
 });
@@ -66,6 +68,8 @@ builder.Services.AddScoped<ITodoTaskTagDatabaseService, TodoTaskTagDatabaseServi
 builder.Services.AddScoped<ITodoTaskCommentDatabaseService, TodoTaskCommentDatabaseService>();
 builder.Services.AddJwtTokenServices(builder.Configuration);
 builder.Services.AddTodoListWebApiAuthorization();
+
+builder.Services.AddExceptionHandler<LoggingExceptionHandler>();
 
 var app = builder.Build();
 
