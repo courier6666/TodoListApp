@@ -134,7 +134,7 @@
                 _ = taskAssigneesFullNames?.TryGetValue(task.AssigneeId ?? 0, out fullName);
                 <partial name="_TodoTaskSummary" model="(task, fullName)" />
             }
-            @if (Model.PagedTodoTasks.Any())
+            @if (Model.PagingInfo.TotalCount > 0)
             {
                 <div page-model="@Model.PagingInfo"
                      page-action="Index"

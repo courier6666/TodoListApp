@@ -74,7 +74,7 @@
     <partial name="_TodoTaskSummary" model="(task, fullName)" />
 }
 
-@if (todoList.Tasks != null && todoList.Tasks.Any())
+@if (Model.PagingInfoForTasks.TotalCount > 0)
 {
     <div page-model="@Model.PagingInfoForTasks"
          page-action="Details"

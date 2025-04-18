@@ -112,16 +112,16 @@ public class TodoTaskController : Controller
     [Authorize]
     public async Task<IActionResult> AddTodoTask(long id, string returnUrl = "/")
     {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
         var result = await this.todoListWebApiService.GetByIdAsync(id);
 
         if (!result.IsSuccess)
         {
             return this.StatusCode(result.StatusCode);
-        }
-
-        if (!this.ModelState.IsValid)
-        {
-            return this.Redirect(returnUrl);
         }
 
         var foundTodoList = result.Value!;
@@ -538,6 +538,114 @@ public class TodoTaskController : Controller
 
             this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
             return this.StatusCode(result.StatusCode);
+        }
+
+        return this.Redirect(returnUrl);
+    }
+
+    [HttpGet]
+    [Route("TodoTask/{taskId:long}/Assignee")]
+    [Authorize]
+    public async Task<IActionResult> Assign(long taskId, [FromQuery] string userName = "", string returnUrl = "/", [FromQuery] int page = 1)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var resultFoundTodoTask = await this.todoTaskWebApiService.GetByIdWithListAsync(taskId);
+        if (resultFoundTodoTask.Failed)
+        {
+            if (resultFoundTodoTask.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(resultFoundTodoTask.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", resultFoundTodoTask.ErrorDescription ?? string.Empty);
+            return this.StatusCode(resultFoundTodoTask.StatusCode);
+        }
+
+        TodoTask foundTodoTask = resultFoundTodoTask.Value!;
+
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            foundTodoTask,
+            Policies.MustBeOwnerOfTodoTask,
+            Policies.MustBeEditorOfTodoTask))
+        {
+            return this.Forbid();
+        }
+
+        AppUserModel? foundUser = await this.userManager.GetUserById(foundTodoTask.AssigneeId ?? 0);
+
+        var users = await this.userManager.GetUsersByUserNamePagedAsync(this.pageSize, page, userName);
+
+        this.ViewData["returnUrlReferal"] = returnUrl;
+        return this.View("Assignee", new TodoTaskAssigneeViewModel()
+        {
+            Assignee = foundUser,
+            PagingInfoUsers = new PagingInfoModel()
+            {
+                HasNextPage = users.HasNextPage,
+                HasPreviousPage = users.HasPreviousPage,
+                Page = users.Page,
+                PageSize = users.PageLength,
+                TotalCount = users.TotalCount,
+                TotalPages = users.Pages,
+            },
+            Users = users.Items,
+            UserName = userName,
+            TaskId = taskId,
+        });
+    }
+
+    [HttpPost]
+    [Route("TodoTask/{taskId:long}/Assignee")]
+    [Authorize]
+    public async Task<IActionResult> SetAssignee(long taskId, [FromForm] long? assigneeId = null, [FromForm] string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var resultFoundTodoTask = await this.todoTaskWebApiService.GetByIdWithListAsync(taskId);
+        if (resultFoundTodoTask.Failed)
+        {
+            if (resultFoundTodoTask.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(resultFoundTodoTask.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", resultFoundTodoTask.ErrorDescription ?? string.Empty);
+            return this.StatusCode(resultFoundTodoTask.StatusCode);
+        }
+
+        TodoTask foundTodoTask = resultFoundTodoTask.Value!;
+
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            foundTodoTask,
+            Policies.MustBeOwnerOfTodoTask,
+            Policies.MustBeEditorOfTodoTask))
+        {
+            return this.Forbid();
+        }
+
+        foundTodoTask.TodoList = null!;
+        foundTodoTask.AssigneeId = assigneeId;
+
+        var updateResult = await this.todoTaskWebApiService.UpdateAsync(foundTodoTask);
+
+        if (updateResult.Failed)
+        {
+            if (updateResult.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(updateResult.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", updateResult.ErrorDescription ?? string.Empty);
+            return this.StatusCode(updateResult.StatusCode);
         }
 
         return this.Redirect(returnUrl);

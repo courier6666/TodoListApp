@@ -11,4 +11,10 @@ public interface ITodoListWebApiService : ICrudWebApiService<TodoList>, IPaginat
     Task<Result<TodoList>> GetByIdWithTasksAsync(long todoListId, CancellationToken? token = null);
 
     Task<Result<bool>> IsAllowedToEditListByUserAsync(long todoListId, long userId, CancellationToken? token = null);
+
+    Task<Result<Dictionary<long, bool>>> AreAllowedToEditListByUsersAsync(long todoListId, long[] userIds, CancellationToken? token = default!);
+
+    Task<Result<IEnumerable<TodoList>>> GetAllOfUserByIdAsync(long userId, CancellationToken? token = default!);
+
+    Task<Result<PagingInfo<TodoList>>> GetAllOfUserByIdPaginatedAsync(long userId, int page, int pageLength, CancellationToken? token = default!);
 }

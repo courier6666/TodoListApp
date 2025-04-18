@@ -134,15 +134,7 @@
 
             <div class="form-group">
                 <label asp-for="@todoTaskModel.AssigneeId" class="control-label" for="AssigneeId"></label>
-                @if (Model.AllReadonly)
-                {
-                    <input asp-for="@todoTaskModel.AssigneeId" class="form-control bg-dark text-white" id="AssigneeId" name="AssigneeId" readonly />
-                }
-                else
-                {
-                    <input asp-for="@todoTaskModel.AssigneeId" class="form-control bg-dark text-white" id="AssigneeId" name="AssigneeId" />
-                }
-
+                <input asp-for="@todoTaskModel.AssigneeId" class="form-control bg-dark text-white" id="AssigneeId" name="AssigneeId" readonly />
                 <span asp-validation-for="@todoTaskModel.AssigneeId" class="text-danger"></span>
             </div>
 

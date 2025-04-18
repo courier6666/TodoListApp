@@ -260,5 +260,74 @@ namespace TodoListApp.WebApp.Services
 
             return ResultFactory.Success(isEditor, (int)response.StatusCode);
         }
+
+        public async Task<Result<Dictionary<long, bool>>> AreAllowedToEditListByUsersAsync(long todoListId, long[] userIds, CancellationToken? token = null)
+        {
+            string userIdsQuery = string.Join("&", userIds.Select((userId, index) => $"userIds[{index}]={userId}"));
+
+            using HttpResponseMessage response = await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{todoListId}/{EditorsResourceUrl}/are-editors?{userIdsQuery}"), token ?? CancellationToken.None);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<Dictionary<long, bool>>((int)response.StatusCode, response.ToString());
+            }
+
+            var areEditors = await response.Content.ReadFromJsonAsync<Dictionary<long, bool>>(token ?? CancellationToken.None);
+
+            if (areEditors is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a dictionary of allowed and unallowed editors!");
+            }
+
+            return ResultFactory.Success(areEditors, (int)response.StatusCode);
+        }
+
+        public async Task<Result<IEnumerable<TodoList>>> GetAllOfUserByIdAsync(long userId, CancellationToken? token = null)
+        {
+            using HttpResponseMessage response =
+                await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/of-user/{userId}"), token ?? CancellationToken.None);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<IEnumerable<TodoList>>((int)response.StatusCode, response.ToString());
+            }
+
+            var todoListWebApiModels = await response.Content.
+                ReadFromJsonAsync<IEnumerable<TodoListWebApiModel>>(token ?? CancellationToken.None);
+
+            if (todoListWebApiModels is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a collection of todo lists");
+            }
+
+            return ResultFactory.Success(
+                todoListWebApiModels.Select(t => t.MapToTodoList()),
+                (int)response.StatusCode);
+        }
+
+        public async Task<Result<PagingInfo<TodoList>>> GetAllOfUserByIdPaginatedAsync(long userId, int page, int pageLength, CancellationToken? token = null)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+            using HttpResponseMessage response =
+                await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/of-user/{userId}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<PagingInfo<TodoList>>((int)response.StatusCode, response.ToString());
+            }
+
+            var pagedTodoLists = await response.Content.ReadFromJsonAsync<PagingInfo<TodoListWebApiModel>>(token ?? CancellationToken.None);
+
+            if (pagedTodoLists is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize a paged collection of todo lists");
+            }
+
+            return ResultFactory.Success(
+                pagedTodoLists.MapTo(t => t.MapToTodoList()),
+                (int)response.StatusCode);
+        }
     }
 }

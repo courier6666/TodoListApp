@@ -170,7 +170,7 @@ namespace TodoListApp.WebApi.Services
             {
                 foundTodoList = (await this.dbContext.TodoLists.
                     AsNoTracking().
-                    FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None)).MapToTodoList();
+                    FirstOrDefaultAsync(t => t.Id == id, token ?? CancellationToken.None))?.MapToTodoList();
             }
 
             return foundTodoList;
@@ -294,6 +294,124 @@ namespace TodoListApp.WebApi.Services
 
             _ = this.dbContext.Update(foundTodolist);
             return true;
+        }
+
+        public async Task<IEnumerable<TodoList>> GetAllOfUserByIdAsync(long userId, CancellationToken? token = null)
+        {
+            if (this.userContextRetrievalHelper.IsAuthenticated)
+            {
+                var currentUserId = this.userContextRetrievalHelper.Id;
+                bool isAdmin = this.userContextRetrievalHelper.IsAdmin;
+
+                return (await this.dbContext.TodoLists.
+                    Include(t => t.Editors).
+                    AsNoTracking().
+                    Where(t => t.AuthorId == userId).
+                    Select(t => new
+                    {
+                        TodoList = new TodoList()
+                        {
+                            Id = t.Id,
+                            Title = t.Title,
+                            Description = t.Description,
+                            AuthorId = t.AuthorId,
+                        },
+                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == currentUserId) || t.AuthorId == currentUserId || isAdmin,
+                    }).
+                    ToListAsync(token ?? CancellationToken.None)).
+                    Select(t =>
+                    {
+                        var todoList = t.TodoList;
+                        todoList.IsAllowedToEdit = t.IsAllowedToEdit;
+                        return todoList;
+                    });
+            }
+
+            return await this.dbContext.TodoLists.
+                AsNoTracking().
+                Where(t => t.AuthorId == userId).
+                Select(t => t.MapToTodoList()).
+                ToListAsync(token ?? CancellationToken.None);
+        }
+
+        public async Task<PagingInfo<TodoList>> GetAllOfUserByIdPaginatedAsync(long userId, int page, int pageLength, CancellationToken? token = null)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+
+            if (this.userContextRetrievalHelper.IsAuthenticated)
+            {
+                var currentUserId = this.userContextRetrievalHelper.Id;
+                bool isAdmin = this.userContextRetrievalHelper.IsAdmin;
+
+                var queryAuth = this.dbContext.TodoLists.Include(t => t.Editors).AsNoTracking().Where(t => t.AuthorId == userId);
+
+                var totalCountAuth = await queryAuth.CountAsync(token ?? CancellationToken.None);
+
+                var pagedItemsAuth = (await queryAuth.Skip((page - 1) * pageLength).Take(pageLength).
+                    Select(t => new
+                    {
+                        TodoList = new TodoList()
+                        {
+                            Id = t.Id,
+                            Title = t.Title,
+                            Description = t.Description,
+                            AuthorId = t.AuthorId,
+                        },
+                        IsAllowedToEdit = t.Editors.Any(e => e.UserId == currentUserId) || t.AuthorId == currentUserId || isAdmin,
+                    }).
+                    ToListAsync(token ?? CancellationToken.None)).
+                    Select(t =>
+                    {
+                        var todoList = t.TodoList;
+                        todoList.IsAllowedToEdit = t.IsAllowedToEdit;
+                        return todoList;
+                    });
+
+                return new PagingInfo<TodoList>(pagedItemsAuth, totalCountAuth, page, pageLength);
+            }
+
+            var query = this.dbContext.TodoLists.AsNoTracking().Where(t => t.AuthorId == userId);
+
+            var totalCount = await query.CountAsync(token ?? CancellationToken.None);
+
+            var pagedItems = await query.Skip((page - 1) * pageLength).Take(pageLength)
+                .Select(t => t.MapToTodoList()).ToListAsync(token ?? CancellationToken.None);
+
+            return new PagingInfo<TodoList>(pagedItems, totalCount, page, pageLength);
+        }
+
+        public async Task<Dictionary<long, bool>> AreAllowedToEditListByUsersAsync(long todoListId, long[] userIds, CancellationToken? token = null)
+        {
+            ArgumentNullException.ThrowIfNull(userIds);
+
+            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId, token ?? CancellationToken.None);
+
+            if (foundTodoList == null)
+            {
+                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
+            }
+
+            Dictionary<long, bool> result =
+                [];
+
+            foreach (var userId in userIds)
+            {
+                _ = result.TryAdd(userId, false);
+            }
+
+            var allowedUsers = await this.dbContext.TodoListEditors.
+                AsNoTracking().
+                Where(e => e.TodoListId == todoListId && userIds.Contains(e.UserId)).
+                Select(e => e.UserId).
+                ToListAsync();
+
+            foreach (var allowedUser in allowedUsers)
+            {
+                result[allowedUser] = true;
+            }
+
+            return result;
         }
     }
 }

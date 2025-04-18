@@ -32,7 +32,7 @@
         }
     </div>
 
-    @if (Model.PagedTodoTasks.Any())
+    @if (Model.PagingInfo.TotalCount > 0)
     {
         <div page-model="@Model.PagingInfo"
              page-action="Index"

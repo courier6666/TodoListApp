@@ -99,6 +99,12 @@
             }
             @if (this.User.IsUserAuthenticated() && (isAllowedToEdit || this.User.IsInRole(Roles.Admin)))
             {
+                <a class="btn btn-light" asp-action="Assign" asp-controller="TodoTask" asp-route-taskId="@todoTaskModel.Id" asp-route-returnUrl="@returnUrl">
+                    <i class="fa-solid fa-user-check"></i> Assign
+                </a>
+            }
+            @if (this.User.IsUserAuthenticated() && (isAllowedToEdit || this.User.IsInRole(Roles.Admin)))
+            {
                 <a class="btn btn-danger" asp-action="Delete" asp-controller="TodoTask" asp-route-id="@todoTaskModel.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa-solid fa-trash"></i> Delete
                 </a>

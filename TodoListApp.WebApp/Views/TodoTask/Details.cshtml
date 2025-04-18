@@ -211,7 +211,7 @@
     <partial name="_TodoTaskCommentSummary" model="(comment, fullName)" />
 }
 
-@if (todoTaskModel.Comments != null && todoTaskModel.Comments.Any())
+@if (Model.PagingInfoForComments.TotalCount > 0)
 {
     <div page-model="@Model.PagingInfoForComments"
          page-action="Details"
