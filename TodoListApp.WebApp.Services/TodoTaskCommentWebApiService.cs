@@ -71,7 +71,7 @@ namespace TodoListApp.WebApp.Services
             }
 
             var todoTaskComments = await response.Content.
-                ReadFromJsonAsync<IEnumerable<TodoTaskCommentWebApiModel>>(token ?? CancellationToken.None);
+                ReadFromJsonAsync<IEnumerable<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (todoTaskComments is null)
             {
@@ -85,8 +85,15 @@ namespace TodoListApp.WebApp.Services
 
         public async Task<Result<PagingInfo<TodoTaskComment>>> GetAllCommentsForTaskPaginatedAsync(long todoTaskId, int page, int pageLength, CancellationToken? token = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
 
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{todoTaskId}/comments?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -97,7 +104,7 @@ namespace TodoListApp.WebApp.Services
             }
 
             var pagedTodoTaskComments = await response.Content.
-                ReadFromJsonAsync<PagingInfo<TodoTaskCommentWebApiModel>>(token ?? CancellationToken.None);
+                ReadFromJsonAsync<PagingInfo<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (pagedTodoTaskComments is null)
             {
@@ -120,7 +127,7 @@ namespace TodoListApp.WebApp.Services
             }
 
             var todoTaskComments = await response.Content.
-                ReadFromJsonAsync<IEnumerable<TodoTaskCommentWebApiModel>>(token ?? CancellationToken.None);
+                ReadFromJsonAsync<IEnumerable<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (todoTaskComments is null)
             {
@@ -134,8 +141,15 @@ namespace TodoListApp.WebApp.Services
 
         public async Task<Result<PagingInfo<TodoTaskComment>>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
 
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -146,7 +160,7 @@ namespace TodoListApp.WebApp.Services
             }
 
             var pagedTodoTaskComments = await response.Content.
-                ReadFromJsonAsync<PagingInfo<TodoTaskCommentWebApiModel>>(token ?? CancellationToken.None);
+                ReadFromJsonAsync<PagingInfo<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (pagedTodoTaskComments is null)
             {
@@ -168,7 +182,7 @@ namespace TodoListApp.WebApp.Services
                 return ResultFactory.Failure<TodoTaskComment>((int)response.StatusCode, response.ToString());
             }
 
-            var todoTaskCommentWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskCommentWebApiModel>(token ?? CancellationToken.None);
+            var todoTaskCommentWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskCommentWebApiModel>(cancellationToken: token ?? CancellationToken.None);
 
             if (todoTaskCommentWebApiModel is null)
             {
@@ -188,7 +202,7 @@ namespace TodoListApp.WebApp.Services
                 return ResultFactory.Failure<TodoTaskComment>((int)response.StatusCode, response.ToString());
             }
 
-            var todoTaskCommentWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskCommentWebApiModel>(token ?? CancellationToken.None);
+            var todoTaskCommentWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskCommentWebApiModel>(cancellationToken: token ?? CancellationToken.None);
 
             if (todoTaskCommentWebApiModel is null)
             {

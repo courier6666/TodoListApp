@@ -8,7 +8,7 @@ using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.Helpers;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using TodoListApp.WebApi.ExceptionHandlers;
+using TodoListApp.WebApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 const string corsPolicy = "_allowedOrigins";
@@ -69,8 +69,6 @@ builder.Services.AddScoped<ITodoTaskCommentDatabaseService, TodoTaskCommentDatab
 builder.Services.AddJwtTokenServices(builder.Configuration);
 builder.Services.AddTodoListWebApiAuthorization();
 
-builder.Services.AddExceptionHandler<LoggingExceptionHandler>();
-
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -79,6 +77,8 @@ if (app.Environment.IsDevelopment())
     _ = app.UseSwagger();
     _ = app.UseSwaggerUI();
 }
+
+app.UseMiddleware<GlobalExceptionLoggingMiddleware>();
 
 app.UseHttpsRedirection();
 

@@ -64,6 +64,46 @@ public class TodoListController : Controller
         });
     }
 
+    [HttpGet]
+    [Route("/TodoList/{userId:long}")]
+    [Authorize]
+    public async Task<IActionResult> UserTodoLists(long userId, [FromQuery] int page = 1)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.StatusCode(400);
+        }
+
+        var result = await this.todoListWebApiService.GetAllOfUserByIdPaginatedAsync(userId, page, this.pageSize);
+
+        if (result.Failed)
+        {
+            return this.StatusCode(result.StatusCode);
+        }
+
+        var user = await this.userManager.GetUserById(userId);
+
+        if (user == null)
+        {
+            return this.NotFound();
+        }
+
+        return this.View("OfUser", new TodoListsOfUserViewModel()
+        {
+            PagedTodoLists = result.Value!.MapTo(t => t.MapToTodoListModel()).Items,
+            PagingInfo = new PagingInfoModel()
+            {
+                Page = result.Value!.Page,
+                PageSize = this.pageSize,
+                TotalCount = result.Value.TotalCount,
+                HasNextPage = result.Value.HasNextPage,
+                HasPreviousPage = result.Value.HasPreviousPage,
+                TotalPages = result.Value.Pages,
+            },
+            User = user
+        });
+    }
+
     [Route("Create")]
     [Authorize]
     public async Task<IActionResult> Create(string returnUrl = "/")
@@ -107,7 +147,7 @@ public class TodoListController : Controller
     {
         if (!this.ModelState.IsValid)
         {
-            return this.View("Index");
+            return this.Redirect(returnUrl);
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
@@ -171,7 +211,7 @@ public class TodoListController : Controller
     {
         if (!this.ModelState.IsValid)
         {
-            return this.View("Index");
+            return this.Redirect(returnUrl);
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
@@ -202,7 +242,7 @@ public class TodoListController : Controller
     {
         if (!this.ModelState.IsValid)
         {
-            return this.View("Index");
+            return this.Redirect(returnUrl);
         }
 
         var result = await this.todoListWebApiService.DeleteAsync(id);
@@ -226,7 +266,7 @@ public class TodoListController : Controller
     {
         if (!this.ModelState.IsValid)
         {
-            return this.View("Index");
+            return this.Redirect(returnUrl);
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
@@ -274,4 +314,35 @@ public class TodoListController : Controller
             },
         });
     }
+
+    //[HttpGet]
+    //[Route("TodoList/{todoListId:long}/Editors")]
+    //[Authorize]
+    //public async Task<IActionResult> Editors(long todoListId, string returnUrl = "/")
+    //{
+    //    if (!this.ModelState.IsValid)
+    //    {
+    //        return this.Redirect(returnUrl);
+    //    }
+
+    //    var result = await this.todoListWebApiService.GetByIdAsync(todoListId);
+
+    //    if (result.Failed)
+    //    {
+    //        return this.StatusCode(result.StatusCode);
+    //    }
+
+    //    var todoList = result.Value!;
+
+    //    if (!await this.authorizationService.IsAuthorizedAnyForResource(
+    //        this.HttpContext,
+    //        todoList,
+    //        Policies.MustBeOwnerOfTodoList,
+    //        Policies.MustBeEditorOfTodoList))
+    //    {
+    //        return this.Forbid();
+    //    }
+
+
+    //}
 }

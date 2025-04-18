@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Todo Lists";
+
+    var returnUrl = QueryHelpers.AddQueryString(this.Context.Request.Path.ToString(), this.Context.Request.Query);
+    this.ViewData["returnUrlReferal"] = returnUrl;
+}
+
+@model TodoListsOfUserViewModel
+
+<h2 class="mb-2">Todo Lists of user: @($"{Model.User.UserName}")</h2>
+
+<div class="container bg-dark text-light p-4 rounded-3 shadow-lg">
+    <div class="d-grid gap-3">
+        @foreach (var todolist in Model.PagedTodoLists)
+        {
+            <partial name="_TodoListSummary" model="todolist" />
+        }
+    </div>
+
+    <div class="m-3 text-center">
+        <a class="btn btn-outline-light btn-lg rounded-pill" asp-controller="TodoList" asp-action="Create" asp-route-returnUrl="@returnUrl">
+            <i class="fa fa-plus"></i> Create New Todo List
+        </a>
+    </div>
+
+    @if (Model.PagingInfo.TotalCount > 0)
+    {
+        <div page-model="@Model.PagingInfo"
+             page-action="Index"
+             page-arrow-class="btn btn-outline-light mx-2"
+             page-class="btn btn-outline-secondary p-2 rounded-3 mx-1"
+             page-selected-class="btn btn-primary text-white p-2 rounded-3 mx-1"
+             class="d-flex flex-row justify-content-center align-items-center shadow-sm m-4"
+             number-of-pages-from-selected-page-visible="3"
+             page-left-symbol="fa-solid fa-angle-left"
+             page-right-symbol="fa-solid fa-angle-right">
+        </div>
+    }
+</div>

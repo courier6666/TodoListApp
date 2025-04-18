@@ -6,7 +6,7 @@
     string returnUrlReferal = this.ViewData["returnUrlReferal"] as string ?? Url.Action("Index", "TodoTask") ?? "/";
 
     TodoTaskModel todoTaskModel = Model.TodoTask;
-    List<TodoTaskTagModel> tagsAdded = todoTaskModel.Tags?.ToList() ?? [];
+    List<TodoTaskTagModel> tagsAdded = todoTaskModel.Tags?.ToList() ?? new List<TodoTaskTagModel>();
 
     IEnumerable<(long, string)> statuses = new[]
     {

@@ -22,8 +22,7 @@ public class PageLinksTagHelper : TagHelper
     public string? PageRoute { get; set; }
 
     [HtmlAttributeName(DictionaryAttributePrefix = "page-url-")]
-    public Dictionary<string, object> PageUrlValues { get; set; } =
-        [];
+    public Dictionary<string, object> PageUrlValues { get; set; } = new Dictionary<string, object>();
 
     [ViewContext]
     [HtmlAttributeNotBound]
@@ -85,8 +84,7 @@ public class PageLinksTagHelper : TagHelper
             _ = result.InnerHtml.AppendHtml(pageLinkLeft);
 
             TagBuilder pagesLinks = new TagBuilder("div");
-            List<int> visiblePagesLinks =
-                [];
+            var visiblePagesLinks = new List<int>();
 
             int begin = Math.Max(1, this.PageModel.Page - this.NumberOfPagesFromSelectedPageVisible);
             int end = Math.Min(this.PageModel.TotalPages, this.PageModel.Page + this.NumberOfPagesFromSelectedPageVisible);

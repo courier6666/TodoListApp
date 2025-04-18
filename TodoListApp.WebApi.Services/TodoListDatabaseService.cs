@@ -90,8 +90,15 @@ namespace TodoListApp.WebApi.Services
 
         public async Task<PagingInfo<TodoList>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
 
             if (this.userContextRetrievalHelper.IsAuthenticated)
             {
@@ -336,8 +343,15 @@ namespace TodoListApp.WebApi.Services
 
         public async Task<PagingInfo<TodoList>> GetAllOfUserByIdPaginatedAsync(long userId, int page, int pageLength, CancellationToken? token = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
 
             if (this.userContextRetrievalHelper.IsAuthenticated)
             {
@@ -392,8 +406,7 @@ namespace TodoListApp.WebApi.Services
                 throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
             }
 
-            Dictionary<long, bool> result =
-                [];
+            var result = new Dictionary<long, bool>();
 
             foreach (var userId in userIds)
             {

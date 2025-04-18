@@ -90,8 +90,15 @@ namespace TodoListApp.WebApi.Services
 
         public async Task<PagingInfo<TodoTaskComment>?> GetAllCommentsForTaskPaginatedAsync(long todoTaskId, int page, int pageLength, CancellationToken? token = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
 
             var foundTask = await this.dbContext.TodoTasks.
                 FindAsync(todoTaskId, token ?? CancellationToken.None);
@@ -116,8 +123,15 @@ namespace TodoListApp.WebApi.Services
 
         public async Task<PagingInfo<TodoTaskComment>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
 
             var query = this.dbContext.TodoTaskComments.
                 AsNoTracking().

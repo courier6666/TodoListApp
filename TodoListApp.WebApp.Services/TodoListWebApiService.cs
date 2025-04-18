@@ -71,7 +71,7 @@ namespace TodoListApp.WebApp.Services
             }
 
             var todoListWebApiModels = await response.Content.
-                ReadFromJsonAsync<IEnumerable<TodoListWebApiModel>>(token ?? CancellationToken.None);
+                ReadFromJsonAsync<IEnumerable<TodoListWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (todoListWebApiModels is null)
             {
@@ -85,8 +85,15 @@ namespace TodoListApp.WebApp.Services
 
         public async Task<Result<PagingInfo<TodoList>>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
 
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -96,7 +103,7 @@ namespace TodoListApp.WebApp.Services
                 return ResultFactory.Failure<PagingInfo<TodoList>>((int)response.StatusCode, response.ToString());
             }
 
-            var pagedTodoLists = await response.Content.ReadFromJsonAsync<PagingInfo<TodoListWebApiModel>>(token ?? CancellationToken.None);
+            var pagedTodoLists = await response.Content.ReadFromJsonAsync<PagingInfo<TodoListWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (pagedTodoLists is null)
             {
@@ -118,7 +125,7 @@ namespace TodoListApp.WebApp.Services
                 return ResultFactory.Failure<TodoList>((int)response.StatusCode, response.ToString());
             }
 
-            var todoListWebApiModel = await response.Content.ReadFromJsonAsync<TodoListWebApiModel>(token ?? CancellationToken.None);
+            var todoListWebApiModel = await response.Content.ReadFromJsonAsync<TodoListWebApiModel>(cancellationToken: token ?? CancellationToken.None);
 
             if (todoListWebApiModel is null)
             {
@@ -138,7 +145,7 @@ namespace TodoListApp.WebApp.Services
                 return ResultFactory.Failure<TodoList>((int)response.StatusCode, response.ToString());
             }
 
-            var todoListWebApiModel = await response.Content.ReadFromJsonAsync<TodoListWebApiModel>(token ?? CancellationToken.None);
+            var todoListWebApiModel = await response.Content.ReadFromJsonAsync<TodoListWebApiModel>(cancellationToken: token ?? CancellationToken.None);
 
             if (todoListWebApiModel is null)
             {
@@ -150,8 +157,15 @@ namespace TodoListApp.WebApp.Services
 
         public async Task<Result<PagingInfo<TodoTask>>> GetPaginatedTodoTasksOfTodoListByIdAsync(long todoListId, int page, int pageLength, CancellationToken? token = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
 
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{todoListId}/todotasks?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -162,7 +176,7 @@ namespace TodoListApp.WebApp.Services
             }
 
             var pagedTodoTaskWebApiModels = await response.Content.
-                ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
+                ReadFromJsonAsync<PagingInfo<TodoTaskWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (pagedTodoTaskWebApiModels is null)
             {
@@ -185,7 +199,7 @@ namespace TodoListApp.WebApp.Services
             }
 
             var todoTaskWebApiModels = await response.Content.
-                ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>(token ?? CancellationToken.None);
+                ReadFromJsonAsync<IEnumerable<TodoTaskWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (todoTaskWebApiModels is null)
             {
@@ -256,7 +270,7 @@ namespace TodoListApp.WebApp.Services
                 return ResultFactory.Failure<bool>((int)response.StatusCode, response.ToString());
             }
 
-            var isEditor = await response.Content.ReadFromJsonAsync<bool>(token ?? CancellationToken.None);
+            var isEditor = await response.Content.ReadFromJsonAsync<bool>(cancellationToken: token ?? CancellationToken.None);
 
             return ResultFactory.Success(isEditor, (int)response.StatusCode);
         }
@@ -272,7 +286,7 @@ namespace TodoListApp.WebApp.Services
                 return ResultFactory.Failure<Dictionary<long, bool>>((int)response.StatusCode, response.ToString());
             }
 
-            var areEditors = await response.Content.ReadFromJsonAsync<Dictionary<long, bool>>(token ?? CancellationToken.None);
+            var areEditors = await response.Content.ReadFromJsonAsync<Dictionary<long, bool>>(cancellationToken: token ?? CancellationToken.None);
 
             if (areEditors is null)
             {
@@ -293,7 +307,7 @@ namespace TodoListApp.WebApp.Services
             }
 
             var todoListWebApiModels = await response.Content.
-                ReadFromJsonAsync<IEnumerable<TodoListWebApiModel>>(token ?? CancellationToken.None);
+                ReadFromJsonAsync<IEnumerable<TodoListWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (todoListWebApiModels is null)
             {
@@ -307,8 +321,15 @@ namespace TodoListApp.WebApp.Services
 
         public async Task<Result<PagingInfo<TodoList>>> GetAllOfUserByIdPaginatedAsync(long userId, int page, int pageLength, CancellationToken? token = null)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
 
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/of-user/{userId}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -318,7 +339,7 @@ namespace TodoListApp.WebApp.Services
                 return ResultFactory.Failure<PagingInfo<TodoList>>((int)response.StatusCode, response.ToString());
             }
 
-            var pagedTodoLists = await response.Content.ReadFromJsonAsync<PagingInfo<TodoListWebApiModel>>(token ?? CancellationToken.None);
+            var pagedTodoLists = await response.Content.ReadFromJsonAsync<PagingInfo<TodoListWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
             if (pagedTodoLists is null)
             {

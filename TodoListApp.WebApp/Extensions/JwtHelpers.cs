@@ -13,13 +13,17 @@ public static class JwtHelpers
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(userManager);
 
-        List<Claim> claims =
-        [
+        List<Claim> claims = new List<Claim>()
+        {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString(CultureInfo.InvariantCulture)),
             new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
             new Claim(ClaimTypes.Name, user.FirstName + " " + user.LastName),
-            .. userManager.GetRolesAsync(user).Result.Select(r => new Claim(ClaimTypes.Role, r)),
-        ];
+        };
+
+        foreach (var claim in userManager.GetRolesAsync(user).Result.Select(r => new Claim(ClaimTypes.Role, r)))
+        {
+            claims.Add(claim);
+        }
 
         return claims;
     }

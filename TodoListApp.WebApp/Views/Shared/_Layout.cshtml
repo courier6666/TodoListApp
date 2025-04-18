@@ -30,6 +30,10 @@
                         <li class="nav-item"><a class="nav-link" asp-controller="TodoList" asp-action="Index">Todo Lists</a></li>
                         @if (isAuthenticated)
                         {
+                            <li class="nav-item"><a class="nav-link" asp-controller="TodoList" asp-action="UserTodoLists" asp-route-userId="@(this.Context.User.GetId() ?? 0)">My Todo Lists</a></li>
+                        }
+                        @if (isAuthenticated)
+                        {
                             <li class="nav-item"><a class="nav-link" asp-controller="TodoTask" asp-action="Assigned">Assigned Tasks</a></li>
                         }
                         @await Component.InvokeAsync("TagsNavigation")

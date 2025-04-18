@@ -1,5 +1,10 @@
 namespace TodoListApp.DatabaseAccess.Entities;
-public abstract class Entity(long id = 0)
+public abstract class Entity
 {
-    public long Id { get; set; } = id;
+    protected Entity(long id = 0)
+    {
+        this.Id = id;
+    }
+
+    public long Id { get; set; }
 }

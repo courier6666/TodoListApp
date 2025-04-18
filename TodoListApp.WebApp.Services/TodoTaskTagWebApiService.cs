@@ -101,7 +101,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         }
 
         var todoTaskTags = await response.Content.
-            ReadFromJsonAsync<IEnumerable<TodoTaskTagWebApiModel>>(token ?? CancellationToken.None);
+            ReadFromJsonAsync<IEnumerable<TodoTaskTagWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
         if (todoTaskTags is null)
         {
@@ -124,7 +124,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         }
 
         var todoTaskTags = await response.Content.
-            ReadFromJsonAsync<IEnumerable<TodoTaskTagWebApiModel>>(token ?? CancellationToken.None);
+            ReadFromJsonAsync<IEnumerable<TodoTaskTagWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
         if (todoTaskTags is null)
         {
@@ -138,8 +138,15 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
 
     public async Task<Result<PagingInfo<TodoTaskTag>>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+        if (page <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
+
+        if (pageLength <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -150,7 +157,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         }
 
         var pagedTodoTaskTags = await response.Content.
-            ReadFromJsonAsync<PagingInfo<TodoTaskTagWebApiModel>>(token ?? CancellationToken.None);
+            ReadFromJsonAsync<PagingInfo<TodoTaskTagWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
         if (pagedTodoTaskTags is null)
         {
@@ -172,7 +179,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
             return ResultFactory.Failure<TodoTaskTag>((int)response.StatusCode, response.ToString());
         }
 
-        var todoTaskTagWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskTagWebApiModel>(token ?? CancellationToken.None);
+        var todoTaskTagWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskTagWebApiModel>(cancellationToken: token ?? CancellationToken.None);
 
         if (todoTaskTagWebApiModel is null)
         {
@@ -192,7 +199,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
             return ResultFactory.Failure<TodoTaskTag>((int)response.StatusCode, response.ToString());
         }
 
-        var todoTaskTagWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskTagWebApiModel>(token ?? CancellationToken.None);
+        var todoTaskTagWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskTagWebApiModel>(cancellationToken: token ?? CancellationToken.None);
 
         if (todoTaskTagWebApiModel is null)
         {
@@ -213,7 +220,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         }
 
         var todoTaskTags = await response.Content.
-            ReadFromJsonAsync<IEnumerable<TodoTaskTagWebApiModel>>(token ?? CancellationToken.None);
+            ReadFromJsonAsync<IEnumerable<TodoTaskTagWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
 
         if (todoTaskTags is null)
         {

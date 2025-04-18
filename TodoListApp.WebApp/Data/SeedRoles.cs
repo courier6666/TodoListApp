@@ -11,15 +11,13 @@ public class SeedRoles
         using var scope = app.ApplicationServices.CreateScope();
         using var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<long>>>();
 
-        string[] roles = ["User", "Admin"];
-
-        var r = await roleManager.RoleExistsAsync("User");
+        string[] roles = new string[] { "User", "Admin" };
 
         foreach (var role in roles)
         {
             if (!await roleManager.RoleExistsAsync(role))
             {
-                await roleManager.CreateAsync(new IdentityRole<long>(role));
+                _ = await roleManager.CreateAsync(new IdentityRole<long>(role));
             }
         }
     }

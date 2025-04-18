@@ -8,7 +8,6 @@ using TodoListApp.WebApi.Services.Models;
 using TodoListApp.WebApi.Services.Models.Enums;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
-using Azure;
 
 namespace TodoListApp.WebApi.Services;
 public class TodoTaskDatabaseService : ITodoTaskDatabaseService
@@ -318,8 +317,15 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
     public async Task<PagingInfo<TodoTask>?> GetAllTasksForTodoListPaginatedAsync(long todoListId, int page, int pageLength, CancellationToken? token = null)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+        if (page <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
+
+        if (pageLength <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
 
         var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
@@ -345,8 +351,15 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
     public async Task<PagingInfo<TodoTask>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+        if (page <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
+
+        if (pageLength <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
 
         var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status).Include(t => t.Tags);
         var totalCount = await query.CountAsync(token ?? CancellationToken.None);
@@ -466,8 +479,15 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
     public async Task<PagingInfo<TodoTask>> GetAllTodoTasksByTitlePaginatedAsync(string title, int page, int pageLength, CancellationToken? token = null)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageLength);
+        if (page <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
+
+        if (pageLength <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
 
         var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status).Include(t => t.Tags).Where(t => t.Title.Contains(title));
         var totalCount = await query.CountAsync(token ?? CancellationToken.None);

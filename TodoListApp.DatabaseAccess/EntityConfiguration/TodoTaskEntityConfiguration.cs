@@ -32,7 +32,7 @@ public class TodoTaskEntityConfiguration : IEntityTypeConfiguration<TodoTaskEnti
         _ = builder.Property(t => t.StatusId).
                 HasDefaultValue(1);
 
-        _ = builder.ToTable(t => t.HasCheckConstraint("CK_TaskDueDateLargerThanCreateDate", "[TaskDueDate] >= [CreatedDate]"));
+        _ = builder.HasCheckConstraint("CK_TaskDueDateLargerThanCreateDate", "[TaskDueDate] >= [CreatedDate]");
 
         _ = builder.HasOne(t => t.TodoList).
                 WithMany(t => t.Tasks).
