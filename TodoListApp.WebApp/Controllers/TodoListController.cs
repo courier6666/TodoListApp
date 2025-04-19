@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -9,6 +10,7 @@ using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.Identity;
 using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Models;
+using TodoListApp.WebApp.Models.Constants;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.ViewModel;
 
@@ -315,34 +317,140 @@ public class TodoListController : Controller
         });
     }
 
-    //[HttpGet]
-    //[Route("TodoList/{todoListId:long}/Editors")]
-    //[Authorize]
-    //public async Task<IActionResult> Editors(long todoListId, string returnUrl = "/")
-    //{
-    //    if (!this.ModelState.IsValid)
-    //    {
-    //        return this.Redirect(returnUrl);
-    //    }
+    [HttpGet]
+    [Route("TodoList/{id:long}/Editors")]
+    [Authorize]
+    public async Task<IActionResult> Editors(long id, string? userName = "", string returnUrl = "/", int pageEditors = 1, int pageUsers = 1)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
 
-    //    var result = await this.todoListWebApiService.GetByIdAsync(todoListId);
+        var result = await this.todoListWebApiService.GetByIdAsync(id);
 
-    //    if (result.Failed)
-    //    {
-    //        return this.StatusCode(result.StatusCode);
-    //    }
+        if (result.Failed)
+        {
+            return this.StatusCode(result.StatusCode);
+        }
 
-    //    var todoList = result.Value!;
+        var todoList = result.Value!;
 
-    //    if (!await this.authorizationService.IsAuthorizedAnyForResource(
-    //        this.HttpContext,
-    //        todoList,
-    //        Policies.MustBeOwnerOfTodoList,
-    //        Policies.MustBeEditorOfTodoList))
-    //    {
-    //        return this.Forbid();
-    //    }
+        if (!await this.authorizationService.IsAuthorizedAnyForResource(
+            this.HttpContext,
+            todoList,
+            Policies.MustBeOwnerOfTodoList,
+            Policies.MustBeEditorOfTodoList))
+        {
+            return this.Forbid();
+        }
 
+        var editorsResult = await this.todoListWebApiService.GetEditorsOfTodoListByIdAsync(id);
 
-    //}
+        if (editorsResult.Failed)
+        {
+            return this.StatusCode(editorsResult.StatusCode);
+        }
+
+        var editorsIds = editorsResult.Value!;
+
+        var editors = await this.userManager.GetUsersByUserNameAndByUserIdsPagedAsync(
+            this.pageSize,
+            pageEditors,
+            userName,
+            editorsIds);
+
+        var excludedEditorsTodoListOwnerAndAdmins = editorsIds.ToList();
+        excludedEditorsTodoListOwnerAndAdmins.Add(todoList.AuthorId);
+        excludedEditorsTodoListOwnerAndAdmins.AddRange(
+            (await this.userManager.GetUsersInRoleAsync(Roles.Admin)).Select(u => u.Id));
+
+        var users = await this.userManager.GetUsersByUserNameAndExcludeUsersByUserIdsPagedAsync(
+            this.pageSize,
+            pageUsers,
+            userName,
+            excludedEditorsTodoListOwnerAndAdmins.ToArray() ?? Array.Empty<long>());
+
+        this.ViewData["returnUrlReferal"] = returnUrl;
+        return this.View("Editors", new TodoListEditorsViewModel()
+        {
+            TodoListId = id,
+            UserName = userName,
+            Editors = editors.Items,
+            EditorsPagingInfo = new PagingInfoModel()
+            {
+                Page = editors.Page,
+                PageSize = this.pageSize,
+                TotalCount = editors.TotalCount,
+                HasNextPage = editors.HasNextPage,
+                HasPreviousPage = editors.HasPreviousPage,
+                TotalPages = editors.Pages,
+            },
+            Users = users.Items,
+            UsersPagingInfo = new PagingInfoModel()
+            {
+                Page = users.Page,
+                PageSize = this.pageSize,
+                TotalCount = users.TotalCount,
+                HasNextPage = users.HasNextPage,
+                HasPreviousPage = users.HasPreviousPage,
+                TotalPages = users.Pages,
+            },
+        });
+    }
+
+    [HttpPost]
+    [Route("TodoList/{id:long}/Editors/Add/{userId:long}")]
+    [Authorize]
+    public async Task<IActionResult> AddEditor(long id, long userId, string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var result = await this.todoListWebApiService.AddEditorToTodoListAsync(id, userId);
+
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+        }
+
+        return this.Redirect(returnUrl);
+    }
+
+    [HttpPost]
+    [Route("TodoList/{id:long}/Editors/Remove/{userId:long}")]
+    [Authorize]
+    public async Task<IActionResult> RemoveEditor(long id, long userId, string returnUrl = "/")
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        if (userId == (this.User.GetId() ?? 0))
+        {
+            return this.Redirect(returnUrl);
+        }
+
+        var result = await this.todoListWebApiService.RemoveEditorFromTodoListAsync(id, userId);
+
+        if (result.Failed)
+        {
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
+
+            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+        }
+
+        return this.Redirect(returnUrl);
+    }
 }

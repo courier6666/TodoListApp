@@ -11,7 +11,13 @@
     </div>
     <div class="card-footer bg-dark text-white rounded-bottom">
         <div class="d-flex flex-wrap gap-2">
-            @if (this.User.IsUserAuthenticated() && (Model.IsAllowedToEdit ?? false))
+            @if (this.User.IsUserAuthenticated() && (Model.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin))
+            {
+                <a class="btn btn-light" asp-action="Editors" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
+                    <i class="fa fa-edit"></i> Editors
+                </a>
+            }
+            @if (this.User.IsUserAuthenticated() && ((Model.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin)))
             {
                 <a class="btn btn-light p-2" asp-action="Edit" asp-controller="TodoList" asp-route-id="@Model.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-edit"></i> Edit

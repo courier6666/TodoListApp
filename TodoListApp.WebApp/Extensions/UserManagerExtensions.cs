@@ -75,4 +75,46 @@ public static class UserManagerExtensions
 
         return new PagingInfo<AppUserModel>(users, usersCount, page, pageLength);
     }
+
+    public static async Task<PagingInfo<AppUserModel>> GetUsersByUserNameAndByUserIdsPagedAsync(this UserManager<AppUser> userManager, int pageLength, int page, string userName, long[] userIds)
+    {
+        ArgumentNullException.ThrowIfNull(userManager);
+
+        var usersQuery = userManager.Users.AsNoTracking().Select(u => new AppUserModel()
+        {
+            Id = u.Id,
+            UserName = u.UserName ?? string.Empty,
+            LastName = u.LastName,
+            FirstName = u.FirstName,
+        }).Where(u => u.UserName.Contains(userName ?? string.Empty) && userIds.Contains(u.Id));
+
+        var usersCount = usersQuery.Count();
+
+        var users = await usersQuery.Skip((page - 1) * pageLength).
+            Take(pageLength).
+            ToListAsync();
+
+        return new PagingInfo<AppUserModel>(users, usersCount, page, pageLength);
+    }
+
+    public static async Task<PagingInfo<AppUserModel>> GetUsersByUserNameAndExcludeUsersByUserIdsPagedAsync(this UserManager<AppUser> userManager, int pageLength, int page, string userName, long[] userIds)
+    {
+        ArgumentNullException.ThrowIfNull(userManager);
+
+        var usersQuery = userManager.Users.AsNoTracking().Select(u => new AppUserModel()
+        {
+            Id = u.Id,
+            UserName = u.UserName ?? string.Empty,
+            LastName = u.LastName,
+            FirstName = u.FirstName,
+        }).Where(u => u.UserName.Contains(userName ?? string.Empty) && !userIds.Contains(u.Id));
+
+        var usersCount = usersQuery.Count();
+
+        var users = await usersQuery.Skip((page - 1) * pageLength).
+            Take(pageLength).
+            ToListAsync();
+
+        return new PagingInfo<AppUserModel>(users, usersCount, page, pageLength);
+    }
 }

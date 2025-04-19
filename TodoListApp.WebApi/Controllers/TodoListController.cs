@@ -438,13 +438,6 @@ public class TodoListController : ControllerBase
 
         try
         {
-            var foundTodoList = await this.todoListService.GetByIdAsync(id);
-
-            if (foundTodoList == null)
-            {
-                return this.NotFound($"Todo list by id '{id}' not found.");
-            }
-
             var result = await this.todoListService.IsAllowedToEditListByUserAsync(id, userId);
             return this.Ok(result);
         }
@@ -474,13 +467,6 @@ public class TodoListController : ControllerBase
 
         try
         {
-            var foundTodoList = await this.todoListService.GetByIdAsync(id);
-
-            if (foundTodoList == null)
-            {
-                return this.NotFound($"Todo list by id '{id}' not found.");
-            }
-
             var result = await this.todoListService.AreAllowedToEditListByUsersAsync(id, userIds);
             return this.Ok(result);
         }
@@ -491,6 +477,35 @@ public class TodoListController : ControllerBase
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex, "An error occured while checking editor access for user!");
+            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while checking editor access for user!");
+        }
+    }
+
+    [HttpGet("{id:long}/editors")]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [Authorize]
+    public async Task<IActionResult> GetEditorsOfTodoListById(long id)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+        }
+
+        try
+        {
+            var result = await this.todoListService.GetEditorsOfTodoListByIdAsync(id);
+            return this.Ok(result);
+        }
+        catch (EntityNotFoundException ex)
+        {
+            return this.NotFound(ex.Message);
+        }
+        catch (DbUpdateException ex)
+        {
+            this.logger.LogError(ex, "An error occured while getting editors of todo list!");
             return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while checking editor access for user!");
         }
     }

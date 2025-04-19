@@ -48,7 +48,7 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
             return ModifyTodoTaskTagsResult.TaskNotFound;
         }
 
-        var foundTag = await this.dbContext.TodoTaskTags.FindAsync(todoTaskTagId, token ?? CancellationToken.None);
+        var foundTag = await this.dbContext.TodoTaskTags.FindAsync(todoTaskTagId);
 
         if (foundTag == null)
         {
@@ -195,7 +195,7 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
             return ModifyTodoTaskTagsResult.TaskNotFound;
         }
 
-        var foundTag = await this.dbContext.TodoTaskTags.FindAsync(todoTaskTagId, token ?? CancellationToken.None);
+        var foundTag = await this.dbContext.TodoTaskTags.FindAsync(todoTaskTagId);
 
         if (foundTag == null)
         {
@@ -223,6 +223,8 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
 
     public bool Update(TodoTaskTag entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         var foundTaskTag = this.dbContext.TodoTaskTags.Find(entity.Id);
 
         if (foundTaskTag == null)

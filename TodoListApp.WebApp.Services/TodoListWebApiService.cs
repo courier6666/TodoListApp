@@ -350,5 +350,25 @@ namespace TodoListApp.WebApp.Services
                 pagedTodoLists.MapTo(t => t.MapToTodoList()),
                 (int)response.StatusCode);
         }
+
+        public async Task<Result<long[]>> GetEditorsOfTodoListByIdAsync(long todoListId, CancellationToken? token = null)
+        {
+            using HttpResponseMessage response = await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{todoListId}/{EditorsResourceUrl}"), token ?? CancellationToken.None);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<long[]>((int)response.StatusCode, response.ToString());
+            }
+
+            var editors = await response.Content.
+                ReadFromJsonAsync<long[]>(cancellationToken: token ?? CancellationToken.None);
+
+            if (editors is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize an array of editors ids");
+            }
+
+            return ResultFactory.Success(editors, (int)response.StatusCode);
+        }
     }
 }

@@ -35,7 +35,7 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
             StatusName = entity.Status,
         };
 
-        await this.dbContext.AddAsync(newStatus, token ?? CancellationToken.None);
+        _ = await this.dbContext.AddAsync(newStatus, token ?? CancellationToken.None);
     }
 
     public bool DeleteById(long id)
@@ -46,7 +46,7 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
             return false;
         }
 
-        this.dbContext.TodoTasksStatuses.Remove(foundStatus);
+        _ = this.dbContext.TodoTasksStatuses.Remove(foundStatus);
         return true;
     }
 
@@ -68,16 +68,18 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
 
     public void Save()
     {
-        this.dbContext.SaveChanges();
+        _ = this.dbContext.SaveChanges();
     }
 
     public async Task SaveAsync(CancellationToken? token = null)
     {
-        await this.dbContext.SaveChangesAsync(token ?? CancellationToken.None);
+        _ = await this.dbContext.SaveChangesAsync(token ?? CancellationToken.None);
     }
 
     public bool Update(TodoTaskStatus entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         var foundStatus = this.dbContext.TodoTasksStatuses.Find(entity.Id);
         if (foundStatus == null)
         {

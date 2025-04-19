@@ -224,7 +224,7 @@ namespace TodoListApp.WebApi.Services
 
         public async Task<bool> IsAllowedToEditListByUserAsync(long todoListId, long userId, CancellationToken? token = null)
         {
-            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId, token ?? CancellationToken.None);
+            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
             if (foundTodoList == null)
             {
@@ -237,7 +237,7 @@ namespace TodoListApp.WebApi.Services
 
         public async Task RemoveEditorFromTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
         {
-            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId, token ?? CancellationToken.None);
+            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
             if (foundTodoList == null)
             {
@@ -256,7 +256,7 @@ namespace TodoListApp.WebApi.Services
 
         public async Task AddEditorToTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
         {
-            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId, token ?? CancellationToken.None);
+            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
             if (foundTodoList == null)
             {
@@ -399,7 +399,7 @@ namespace TodoListApp.WebApi.Services
         {
             ArgumentNullException.ThrowIfNull(userIds);
 
-            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId, token ?? CancellationToken.None);
+            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
             if (foundTodoList == null)
             {
@@ -425,6 +425,22 @@ namespace TodoListApp.WebApi.Services
             }
 
             return result;
+        }
+
+        public async Task<long[]> GetEditorsOfTodoListByIdAsync(long todoListId, CancellationToken? token = null)
+        {
+            var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
+
+            if (foundTodoList == null)
+            {
+                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
+            }
+
+            return await this.dbContext.TodoListEditors.
+                AsNoTracking().
+                Where(e => e.TodoListId == todoListId).
+                Select(e => e.UserId).
+                ToArrayAsync(token ?? CancellationToken.None);
         }
     }
 }

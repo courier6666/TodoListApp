@@ -65,6 +65,8 @@ else
 
 app.UseStatusCodePagesWithRedirects("/Error/{0}");
 
+app.UseMiddleware<GlobalExceptionLoggingMiddleware>();
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 

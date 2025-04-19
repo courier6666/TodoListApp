@@ -1,0 +1,139 @@
+@model TodoListEditorsViewModel
+
+@{
+    var request = this.Context.Request;
+
+    // Getting return URL that will be passed to next pages from this page.
+    var returnUrl = $"{request.Scheme}://{request.Host}{QueryHelpers.AddQueryString(request.Path.ToString(), request.Query)}";
+
+    // Getting URL of the previous page
+    var returnUrlReferal = this.ViewData["returnUrlReferal"] as string ?? string.Empty;
+
+    // Adding previous return URL to chain return URLs in order to get to the first initial page
+    if (this.ViewData.ContainsKey("returnUrlReferal"))
+    {
+        Uri uri = new Uri(returnUrl ?? string.Empty);
+
+        var queryParams = QueryHelpers.
+            ParseQuery(uri.Query).ToDictionary(i => i.Key, i => i.Value);
+
+        queryParams["returnUrl"] = returnUrlReferal;
+
+        returnUrl = QueryHelpers.AddQueryString(uri.AbsolutePath, queryParams);
+    }
+    else
+    {
+        returnUrl = returnUrl ?? "/";
+    }
+
+    this.ViewData["returnUrlReferal"] = returnUrl;
+}
+
+<h2>Editors of todo list: @Model.TodoListId</h2>
+
+<div class="container">
+    <form class="d-flex mx-auto mb-2" method="get" asp-action="Editors" asp-controller="TodoList">
+        <div class="input-group rounded-pill " id="searchBarGroupEditors">
+            <input type="hidden" asp-for="@returnUrl" name="returnUrl" id="returnUrl" value="@returnUrl" />
+            <input name="userName" value="@Model.UserName" class="form-control bg-dark text-light border-0 rounded-pill" type="search" placeholder="Search..." aria-label="Search" onfocus="setFocus(this)" onblur="resetFocus(this)">
+            <button class="btn" type="submit">
+                <i class="fa-solid fa-search"></i>
+            </button>
+        </div>
+    </form>
+    <div class="row">
+        <div class="col-6">
+            <h2>Editors</h2>
+            @foreach (var editor in Model.Editors)
+            {
+                <div class="card bg-dark text-light shadow-lg rounded-3 mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@editor.FullName</h5>
+                        <p class="card-text mb-1"><strong>Username:</strong> @editor.UserName</p>
+                        <p class="card-text"><strong>User ID:</strong> @editor.Id</p>
+                    </div>
+                    <div class="card-footer bg-secondary text-white rounded-bottom">
+                        <div class="d-flex flex-row justify-content-start gap-2">
+                            <form asp-controller="TodoList" asp-action="RemoveEditor" asp-route-id="@Model.TodoListId" asp-route-userId="@editor.Id" method="post">
+                                <input type="hidden" asp-for="@returnUrl" name="returnUrl" id="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-dark btn-sm">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (Model.EditorsPagingInfo.TotalCount > 0)
+            {
+                <div page-model="@Model.EditorsPagingInfo"
+                     page-action="Details"
+                     asp-route-id="@Model.TodoListId"
+                     page-arrow-class="btn btn-outline-light mx-2"
+                     page-class="btn btn-outline-secondary p-2 rounded-3 mx-1"
+                     page-selected-class="btn btn-primary text-white p-2 rounded-3 mx-1"
+                     class="d-flex flex-row justify-content-center align-items-center shadow-sm m-4"
+                     number-of-pages-from-selected-page-visible="3"
+                     page-left-symbol="fa-solid fa-angle-left"
+                     page-right-symbol="fa-solid fa-angle-right">
+                </div>
+            }
+        </div>
+        <div class="col-6">
+            <h2>Users</h2>
+            @foreach (var user in Model.Users)
+            {
+                <div class="card bg-dark text-light shadow-lg rounded-3 mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@user.FullName</h5>
+                        <p class="card-text mb-1"><strong>Username:</strong> @user.UserName</p>
+                        <p class="card-text"><strong>User ID:</strong> @user.Id</p>
+                    </div>
+                    <div class="card-footer bg-secondary text-white rounded-bottom">
+                        <div class="d-flex flex-row justify-content-start gap-2">
+                            <form asp-controller="TodoList" asp-action="AddEditor" asp-route-id="@Model.TodoListId" asp-route-userId="@user.Id" method="post">
+                                <input type="hidden" asp-for="@returnUrl" name="returnUrl" id="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-dark btn-sm">Add</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (Model.UsersPagingInfo.TotalCount > 0)
+            {
+                <div page-model="@Model.UsersPagingInfo"
+                     page-action="Details"
+                     asp-route-id="@Model.TodoListId"
+                     page-arrow-class="btn btn-outline-light mx-2"
+                     page-class="btn btn-outline-secondary p-2 rounded-3 mx-1"
+                     page-selected-class="btn btn-primary text-white p-2 rounded-3 mx-1"
+                     class="d-flex flex-row justify-content-center align-items-center shadow-sm m-4"
+                     number-of-pages-from-selected-page-visible="3"
+                     page-left-symbol="fa-solid fa-angle-left"
+                     page-right-symbol="fa-solid fa-angle-right">
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    let searchBarGroupObj = document.getElementById("searchBarGroupEditors");
+    searchBarGroupObj.style.borderWidth = '1px';
+    searchBarGroupObj.style.borderColor = '#444';
+    searchBarGroupObj.style.borderStyle = 'solid';
+    searchBarGroupObj.style.transition = 'border 0.3s ease'; // Smooth transition
+
+    function setFocus(element) {
+        element.style.outline = 'none';
+        element.style.boxShadow = 'none';
+        element.style.borderColor = 'inherit';
+        searchBarGroupObj.style.borderWidth = "2px";
+        searchBarGroupObj.style.borderColor = "#03dac6"; // Greenish color for focus
+    }
+
+    function resetFocus(element) {
+        searchBarGroupObj.style.borderWidth = "1px";
+        searchBarGroupObj.style.borderColor = "#444"; // Default border color
+    }
+</script>

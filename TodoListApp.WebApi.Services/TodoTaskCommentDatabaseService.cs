@@ -73,7 +73,7 @@ namespace TodoListApp.WebApi.Services
         public async Task<IEnumerable<TodoTaskComment>?> GetAllCommentsForTaskAsync(long todoTaskId, CancellationToken? token = null)
         {
             var foundTask = await this.dbContext.TodoTasks.
-                FindAsync(todoTaskId, token ?? CancellationToken.None);
+                FindAsync(todoTaskId);
 
             if (foundTask == null)
             {
@@ -101,7 +101,7 @@ namespace TodoListApp.WebApi.Services
             }
 
             var foundTask = await this.dbContext.TodoTasks.
-                FindAsync(todoTaskId, token ?? CancellationToken.None);
+                FindAsync(todoTaskId);
 
             if (foundTask == null)
             {

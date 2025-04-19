@@ -18,5 +18,7 @@ namespace TodoListApp.WebApi.Services.Interfaces
         Task<IEnumerable<TodoList>> GetAllOfUserByIdAsync(long userId, CancellationToken? token = default!);
 
         Task<PagingInfo<TodoList>> GetAllOfUserByIdPaginatedAsync(long userId, int page, int pageLength, CancellationToken? token = default!);
+
+        Task<long[]> GetEditorsOfTodoListByIdAsync(long todoListId, CancellationToken? token = default!);
     }
 }

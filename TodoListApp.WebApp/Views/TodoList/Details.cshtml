@@ -44,6 +44,12 @@
         <div class="d-flex flex-row justify-content-start gap-2">
             @if (this.User.IsUserAuthenticated() && (todoList.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin))
             {
+                <a class="btn btn-light" asp-action="Editors" asp-controller="TodoList" asp-route-id="@todoList.Id" asp-route-returnUrl="@returnUrl">
+                    <i class="fa fa-edit"></i> Editors
+                </a>
+            }
+            @if (this.User.IsUserAuthenticated() && (todoList.IsAllowedToEdit ?? false) || this.User.IsInRole(Roles.Admin))
+            {
                 <a class="btn btn-light" asp-action="Edit" asp-controller="TodoList" asp-route-id="@todoList.Id" asp-route-returnUrl="@returnUrl">
                     <i class="fa fa-edit"></i> Edit
                 </a>
