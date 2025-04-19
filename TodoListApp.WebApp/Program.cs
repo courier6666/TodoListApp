@@ -10,6 +10,8 @@ using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Extensions;
 using System.Net;
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using TodoListApp.WebApp.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,11 +36,16 @@ builder.Services.AddHttpClient("TodoListAppWebApi", (services, client) =>
     }
 });
 
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+
 builder.Services.AddDbContext<TodoListAppUserDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("TodoListAppUsers")));
 
-builder.Services.AddIdentity<AppUser, IdentityRole<long>>().AddEntityFrameworkStores<TodoListAppUserDbContext>();
+builder.Services.AddIdentity<AppUser, IdentityRole<long>>().
+    AddEntityFrameworkStores<TodoListAppUserDbContext>().
+    AddDefaultTokenProviders();
 
 builder.Services.AddScoped<JwtHandler>();
+builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<ITodoListWebApiService, TodoListWebApiService>();
 builder.Services.AddScoped<ITodoTaskWebApiService, TodoTaskWebApiService>();
 builder.Services.AddScoped<ITodoTaskStatusWebApiService, TodoTaskStatusWebApiService>();

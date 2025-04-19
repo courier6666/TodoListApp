@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using TodoListApp.WebApp.Identity;
@@ -16,16 +17,20 @@ public class AccountController : Controller
 
     private readonly SignInManager<AppUser> signInManager;
 
+    private readonly IEmailSender emailSender;
+
     public AccountController(
         IHttpContextAccessor httpContextAccessor,
         JwtHandler jwtHandler,
         UserManager<AppUser> userManager,
-        SignInManager<AppUser> signInManager)
+        SignInManager<AppUser> signInManager,
+        IEmailSender emailSender)
     {
         this.httpContextAccessor = httpContextAccessor;
         this.jwtHandler = jwtHandler;
         this.userManager = userManager;
         this.signInManager = signInManager;
+        this.emailSender = emailSender;
     }
 
     [Authorize]
@@ -120,5 +125,86 @@ public class AccountController : Controller
         this.HttpContext.Response.Cookies.Append("jwt", token);
 
         return this.RedirectToAction("Index", "Home");
+    }
+
+    [HttpGet]
+    public IActionResult ForgotPassword()
+    {
+        return this.View("ForgotPassword");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordModel forgotPasswordModel)
+    {
+        ArgumentNullException.ThrowIfNull(forgotPasswordModel);
+
+        if (!this.ModelState.IsValid)
+        {
+            return this.View("ForgotPassword", forgotPasswordModel);
+        }
+
+        var user = await this.userManager.FindByEmailAsync(forgotPasswordModel.Email);
+        if (user == null)
+        {
+            this.ModelState.AddModelError(string.Empty, $"User not found by email '{forgotPasswordModel.Email}'.");
+            return this.View("ForgotPassword", new ForgotPasswordModel());
+        }
+
+        var token = await this.userManager.GeneratePasswordResetTokenAsync(user);
+        var callback = this.Url.Action("ResetPassword", "Account", new { token, email = user.Email }, this.Request.Scheme);
+
+        await this.emailSender.SendEmailAsync(forgotPasswordModel.Email, "TodoListApp password reset", callback);
+
+        return this.RedirectToAction("ForgotPasswordConfirmation");
+    }
+
+    [HttpGet]
+    public IActionResult ForgotPasswordConfirmation()
+    {
+        return this.View("ForgotPasswordConfirmation");
+    }
+
+    [HttpGet]
+    public IActionResult ResetPassword(string token, string email)
+    {
+        var model = new ResetPasswordModel { Token = token, Email = email };
+        return this.View("ResetPassword", model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(ResetPasswordModel resetPasswordModel)
+    {
+        if (!this.ModelState.IsValid)
+        {
+            return this.View("ResetPassword", resetPasswordModel);
+        }
+
+        var user = await this.userManager.FindByEmailAsync(resetPasswordModel.Email);
+        if (user == null)
+        {
+            this.ModelState.AddModelError(string.Empty, $"User not found by email '{resetPasswordModel.Email}'.");
+            return this.View("ResetPassword", resetPasswordModel);
+        }
+
+        var resetPassResult = await this.userManager.ResetPasswordAsync(user, resetPasswordModel.Token, resetPasswordModel.Password);
+        if (!resetPassResult.Succeeded)
+        {
+            foreach (var error in resetPassResult.Errors)
+            {
+                _ = this.ModelState.TryAddModelError(error.Code, error.Description);
+            }
+
+            return this.View("ResetPassword", resetPasswordModel);
+        }
+
+        return this.RedirectToAction("ResetPasswordConfirmation");
+    }
+
+    [HttpGet]
+    public IActionResult ResetPasswordConfirmation()
+    {
+        return this.View("ResetPasswordConfirmation");
     }
 }
