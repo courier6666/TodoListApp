@@ -6,10 +6,12 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using TodoListApp.SharedFeatures;
+using TodoListApp.SharedFeatures.Models;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Models.Api;
 using TodoListApp.WebApp.Models.Factories;
+using TodoListApp.WebApp.Services.Extensions;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Services.MappingExtensions;
 
@@ -45,7 +47,24 @@ namespace TodoListApp.WebApp.Services
                 return Result.Success((int)response.StatusCode);
             }
 
-            return Result.Failure((int)response.StatusCode, response.ToString());
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                return Result.Failure((int)response.StatusCode, "You are not authorized to add comment!");
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                return await response.ProccessBadRequestAsync(token);
+            }
+
+            var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse>(cancellationToken: token ?? CancellationToken.None);
+
+            if (apiResponse is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize api response!");
+            }
+
+            return Result.Failure((int)response.StatusCode, apiResponse.ErrorMessage ?? string.Empty);
         }
 
         public async Task<Result> DeleteAsync(long id, CancellationToken? token = null)
@@ -57,7 +76,24 @@ namespace TodoListApp.WebApp.Services
                 return Result.Success((int)response.StatusCode);
             }
 
-            return Result.Failure((int)response.StatusCode, response.ToString());
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                return Result.Failure((int)response.StatusCode, "You are not authorized to delete comment!");
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                return await response.ProccessBadRequestAsync(token);
+            }
+
+            var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse>(cancellationToken: token ?? CancellationToken.None);
+
+            if (apiResponse is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize api response!");
+            }
+
+            return Result.Failure((int)response.StatusCode, apiResponse.ErrorMessage ?? string.Empty);
         }
 
         public async Task<Result<IEnumerable<TodoTaskComment>>> GetAllCommentsForTaskAsync(long todoTaskId, CancellationToken? token = null)
@@ -65,21 +101,26 @@ namespace TodoListApp.WebApp.Services
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{todoTaskId}/comments"), token ?? CancellationToken.None);
 
-            if (!response.IsSuccessStatusCode)
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
             {
-                return ResultFactory.Failure<IEnumerable<TodoTaskComment>>((int)response.StatusCode, response.ToString());
+                return await response.ProccessBadRequestAsync<IEnumerable<TodoTaskComment>>(token);
             }
 
-            var todoTaskComments = await response.Content.
-                ReadFromJsonAsync<IEnumerable<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
+            var apiResponse = await response.Content.
+                ReadFromJsonAsync<ApiResponse<IEnumerable<TodoTaskCommentWebApiModel>>>(cancellationToken: token ?? CancellationToken.None);
 
-            if (todoTaskComments is null)
+            if (apiResponse is null)
             {
-                throw new InvalidOperationException("Failed to deserialize a collection of todo task comments");
+                throw new InvalidOperationException("Failed to deserialize api response!");
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<IEnumerable<TodoTaskComment>>((int)response.StatusCode, apiResponse.ErrorMessage ?? "An error has occured!");
             }
 
             return ResultFactory.Success(
-                todoTaskComments.Select(c => c.MapToTodoTaskComment()),
+                apiResponse.Data!.Select(t => t.MapToTodoTaskComment()),
                 (int)response.StatusCode);
         }
 
@@ -98,21 +139,25 @@ namespace TodoListApp.WebApp.Services
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{todoTaskId}/comments?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
-            if (!response.IsSuccessStatusCode)
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
             {
-                return ResultFactory.Failure<PagingInfo<TodoTaskComment>>((int)response.StatusCode, response.ToString());
+                return await response.ProccessBadRequestAsync<PagingInfo<TodoTaskComment>>(token);
             }
 
-            var pagedTodoTaskComments = await response.Content.
-                ReadFromJsonAsync<PagingInfo<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
+            var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<PagingInfo<TodoTaskCommentWebApiModel>>>(cancellationToken: token ?? CancellationToken.None);
 
-            if (pagedTodoTaskComments is null)
+            if (apiResponse is null)
             {
-                throw new InvalidOperationException("Failed to deserialize a collection of todo task comments");
+                throw new InvalidOperationException("Failed to deserialize API response!");
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<PagingInfo<TodoTaskComment>>((int)response.StatusCode, apiResponse.ErrorMessage ?? "An error occurred.");
             }
 
             return ResultFactory.Success(
-                pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskComment()),
+                apiResponse.Data!.MapTo(t => t.MapToTodoTaskComment()),
                 (int)response.StatusCode);
         }
 
@@ -121,21 +166,26 @@ namespace TodoListApp.WebApp.Services
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}"), token ?? CancellationToken.None);
 
-            if (!response.IsSuccessStatusCode)
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
             {
-                return ResultFactory.Failure<IEnumerable<TodoTaskComment>>((int)response.StatusCode, response.ToString());
+                return await response.ProccessBadRequestAsync<IEnumerable<TodoTaskComment>>(token);
             }
 
-            var todoTaskComments = await response.Content.
-                ReadFromJsonAsync<IEnumerable<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
+            var apiResponse = await response.Content.
+                ReadFromJsonAsync<ApiResponse<IEnumerable<TodoTaskCommentWebApiModel>>>(cancellationToken: token ?? CancellationToken.None);
 
-            if (todoTaskComments is null)
+            if (apiResponse is null)
             {
-                throw new InvalidOperationException("Failed to deserialize a collection of todo task comments");
+                throw new InvalidOperationException("Failed to deserialize api response!");
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<IEnumerable<TodoTaskComment>>((int)response.StatusCode, apiResponse.ErrorMessage ?? "An error has occured!");
             }
 
             return ResultFactory.Success(
-                todoTaskComments.Select(c => c.MapToTodoTaskComment()),
+                apiResponse.Data!.Select(t => t.MapToTodoTaskComment()),
                 (int)response.StatusCode);
         }
 
@@ -154,21 +204,25 @@ namespace TodoListApp.WebApp.Services
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
 
-            if (!response.IsSuccessStatusCode)
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
             {
-                return ResultFactory.Failure<PagingInfo<TodoTaskComment>>((int)response.StatusCode, response.ToString());
+                return await response.ProccessBadRequestAsync<PagingInfo<TodoTaskComment>>(token);
             }
 
-            var pagedTodoTaskComments = await response.Content.
-                ReadFromJsonAsync<PagingInfo<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
+            var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<PagingInfo<TodoTaskCommentWebApiModel>>>(cancellationToken: token ?? CancellationToken.None);
 
-            if (pagedTodoTaskComments is null)
+            if (apiResponse is null)
             {
-                throw new InvalidOperationException("Failed to deserialize a collection of todo task comments");
+                throw new InvalidOperationException("Failed to deserialize API response!");
+            }
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return ResultFactory.Failure<PagingInfo<TodoTaskComment>>((int)response.StatusCode, apiResponse.ErrorMessage ?? "An error occurred.");
             }
 
             return ResultFactory.Success(
-                pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskComment()),
+                apiResponse.Data!.MapTo(t => t.MapToTodoTaskComment()),
                 (int)response.StatusCode);
         }
 
@@ -177,19 +231,26 @@ namespace TodoListApp.WebApp.Services
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{id}"), token ?? CancellationToken.None);
 
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                return await response.ProccessBadRequestAsync<TodoTaskComment>(token);
+            }
+
+            var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
+
+            if (apiResponse is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize API response!");
+            }
+
             if (!response.IsSuccessStatusCode)
             {
-                return ResultFactory.Failure<TodoTaskComment>((int)response.StatusCode, response.ToString());
+                return ResultFactory.Failure<TodoTaskComment>((int)response.StatusCode, apiResponse.ErrorMessage ?? "An error occurred.");
             }
 
-            var todoTaskCommentWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskCommentWebApiModel>(cancellationToken: token ?? CancellationToken.None);
-
-            if (todoTaskCommentWebApiModel is null)
-            {
-                throw new InvalidOperationException("Failed to deserialize a todo task tag!");
-            }
-
-            return ResultFactory.Success(todoTaskCommentWebApiModel.MapToTodoTaskComment(), (int)response.StatusCode);
+            return ResultFactory.Success(
+                apiResponse.Data!.MapToTodoTaskComment(),
+                (int)response.StatusCode);
         }
 
         public async Task<Result<TodoTaskComment>> GetByIdWithTodoTaskAndListAsync(long id, CancellationToken? token = null)
@@ -197,19 +258,26 @@ namespace TodoListApp.WebApp.Services
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{id}/with-task-and-todolist"), token ?? CancellationToken.None);
 
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                return await response.ProccessBadRequestAsync<TodoTaskComment>(token);
+            }
+
+            var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse<TodoTaskCommentWebApiModel>>(cancellationToken: token ?? CancellationToken.None);
+
+            if (apiResponse is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize API response!");
+            }
+
             if (!response.IsSuccessStatusCode)
             {
-                return ResultFactory.Failure<TodoTaskComment>((int)response.StatusCode, response.ToString());
+                return ResultFactory.Failure<TodoTaskComment>((int)response.StatusCode, apiResponse.ErrorMessage ?? "An error occurred.");
             }
 
-            var todoTaskCommentWebApiModel = await response.Content.ReadFromJsonAsync<TodoTaskCommentWebApiModel>(cancellationToken: token ?? CancellationToken.None);
-
-            if (todoTaskCommentWebApiModel is null)
-            {
-                throw new InvalidOperationException("Failed to deserialize a todo task tag!");
-            }
-
-            return ResultFactory.Success(todoTaskCommentWebApiModel.MapToTodoTaskCommentWithTaskAndList(), (int)response.StatusCode);
+            return ResultFactory.Success(
+                apiResponse.Data!.MapToTodoTaskCommentWithTaskAndList(),
+                (int)response.StatusCode);
         }
 
         public async Task<Result> UpdateAsync(TodoTaskComment model, CancellationToken? token = null)
@@ -229,7 +297,24 @@ namespace TodoListApp.WebApp.Services
                 return Result.Success((int)response.StatusCode);
             }
 
-            return Result.Failure((int)response.StatusCode, response.ToString());
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                return Result.Failure((int)response.StatusCode, "You are not authorized to update comment!");
+            }
+
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                return await response.ProccessBadRequestAsync(token);
+            }
+
+            var apiResponse = await response.Content.ReadFromJsonAsync<ApiResponse>(cancellationToken: token ?? CancellationToken.None);
+
+            if (apiResponse is null)
+            {
+                throw new InvalidOperationException("Failed to deserialize api response!");
+            }
+
+            return Result.Failure((int)response.StatusCode, apiResponse.ErrorMessage ?? string.Empty);
         }
     }
 }

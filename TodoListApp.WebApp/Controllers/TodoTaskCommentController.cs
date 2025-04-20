@@ -34,6 +34,7 @@ public class TodoTaskCommentController : Controller
 
         if (!foundTodoTask.IsSuccess)
         {
+            this.TempData["Error"] = foundTodoTask.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(foundTodoTask.StatusCode);
         }
 
@@ -48,12 +49,7 @@ public class TodoTaskCommentController : Controller
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = foundTodoTask.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -63,23 +59,18 @@ public class TodoTaskCommentController : Controller
     [HttpGet]
     [Route("TodoTaskComment/Edit/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> EditComment(long id, string returnUrl = "/")
+    public async Task<IActionResult> EditComment(long id, [FromQuery] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoTaskCommentWebApiService.GetByIdWithTodoTaskAndListAsync(id);
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -91,6 +82,7 @@ public class TodoTaskCommentController : Controller
             Policies.MustBeOwnerOfTodoTaskComment,
             Policies.MustBeEditorOfTodoTaskComment))
         {
+            this.TempData["Error"] = "You are not authorized to update this comment.";
             return this.Forbid();
         }
 
@@ -107,17 +99,13 @@ public class TodoTaskCommentController : Controller
         {
             return this.View("Edit", todoTaskCommentModel);
         }
+
         todoTaskCommentModel.Id = id;
         var result = await this.todoTaskCommentWebApiService.UpdateAsync(todoTaskCommentModel.MapToTodoTaskComment());
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -127,23 +115,18 @@ public class TodoTaskCommentController : Controller
     [HttpGet]
     [Route("TodoTaskComment/Delete/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> DeleteComment(long id, string returnUrl = "/")
+    public async Task<IActionResult> DeleteComment(long id, [FromQuery] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoTaskCommentWebApiService.GetByIdWithTodoTaskAndListAsync(id);
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -155,6 +138,7 @@ public class TodoTaskCommentController : Controller
             Policies.MustBeOwnerOfTodoTaskComment,
             Policies.MustBeEditorOfTodoTaskComment))
         {
+            this.TempData["Error"] = "You are not authorized to delete this comment.";
             return this.Forbid();
         }
 
@@ -165,21 +149,16 @@ public class TodoTaskCommentController : Controller
     [HttpPost]
     [Route("TodoTaskComment/Delete/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> DeleteCommentRequest(long id, string returnUrl = "/")
+    public async Task<IActionResult> DeleteCommentRequest(long id, [FromQuery] string? returnUrl = "/")
     {
         var result = await this.todoTaskCommentWebApiService.DeleteAsync(id);
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrl ?? "/");
     }
 }

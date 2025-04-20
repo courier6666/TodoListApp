@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.Identity;
 using TodoListApp.WebApp.Models;
 
@@ -15,29 +16,29 @@ public class AccountController : Controller
 
     private readonly UserManager<AppUser> userManager;
 
-    private readonly SignInManager<AppUser> signInManager;
-
     private readonly IEmailSender emailSender;
+
+    private readonly ILogger<AccountController> logger;
 
     public AccountController(
         IHttpContextAccessor httpContextAccessor,
         JwtHandler jwtHandler,
         UserManager<AppUser> userManager,
-        SignInManager<AppUser> signInManager,
-        IEmailSender emailSender)
+        IEmailSender emailSender,
+        ILogger<AccountController> logger)
     {
         this.httpContextAccessor = httpContextAccessor;
         this.jwtHandler = jwtHandler;
         this.userManager = userManager;
-        this.signInManager = signInManager;
         this.emailSender = emailSender;
+        this.logger = logger;
     }
 
     [Authorize]
     public new async Task<IActionResult> SignOut()
     {
         this.httpContextAccessor.HttpContext!.Response.Cookies.Delete("jwt");
-
+        this.logger.LogInformation("User by id {Id} logged out.", this.User.GetId() ?? 0);
         return await Task.FromResult(this.RedirectToAction("SignIn"));
     }
 
@@ -52,26 +53,30 @@ public class AccountController : Controller
     {
         if (!this.ModelState.IsValid)
         {
+            this.logger.LogWarning("Sign-in attempt failed due to invalid model state.");
             return this.View("Login", userSignInModel);
         }
 
         var foundUser = await this.userManager.FindByNameAsync(userSignInModel.UserName);
         if (foundUser == null)
         {
-            this.ModelState.AddModelError(string.Empty, $"User not found by wname '{userSignInModel.UserName}'.");
+            this.logger.LogWarning("Sign-in attempt failed. User not found: {UserName}.", userSignInModel.UserName);
+            this.ModelState.AddModelError(string.Empty, $"User not found by name '{userSignInModel.UserName}'.");
             return this.View("Login", new UserSignInModel());
         }
 
         var result = await this.userManager.CheckPasswordAsync(foundUser, userSignInModel.Password);
-
         if (!result)
         {
-            this.ModelState.AddModelError(string.Empty, $"Incorrect password!");
+            this.logger.LogWarning("Sign-in attempt failed. Incorrect password for user: {UserName}.", userSignInModel.UserName);
+            this.ModelState.AddModelError(string.Empty, "Incorrect password!");
             return this.View("Login", new UserSignInModel());
         }
 
         var token = await this.jwtHandler.CreateTokenAsync(foundUser);
         this.HttpContext.Response.Cookies.Append("jwt", token);
+
+        this.logger.LogInformation("User signed in successfully. User ID: {UserId}. Token generated: {Token}", foundUser.Id, token);
 
         return this.RedirectToAction("Index", "Home");
     }
@@ -87,6 +92,7 @@ public class AccountController : Controller
     {
         if (!this.ModelState.IsValid)
         {
+            this.logger.LogWarning("Sign-up attempt failed due to invalid model state.");
             return this.View("Register", userRegistrationModel);
         }
 
@@ -99,11 +105,13 @@ public class AccountController : Controller
         };
 
         var registrationResult = await this.userManager.CreateAsync(newUser, userRegistrationModel.ConfirmPassword);
-        var addedToRole = await this.userManager.AddToRoleAsync(newUser, "User");
-
-        if (!addedToRole.Succeeded)
+        if (!registrationResult.Succeeded)
         {
-            foreach (var error in addedToRole.Errors)
+            this.logger.LogError("User creation failed for email: {Email}. Errors: {Errors}",
+                userRegistrationModel.Email,
+                string.Join(", ", registrationResult.Errors.Select(e => e.Description)));
+
+            foreach (var error in registrationResult.Errors)
             {
                 this.ModelState.AddModelError(error.Code, error.Description);
             }
@@ -111,9 +119,14 @@ public class AccountController : Controller
             return this.View("Register", userRegistrationModel);
         }
 
-        if (!registrationResult.Succeeded)
+        var addedToRole = await this.userManager.AddToRoleAsync(newUser, "User");
+        if (!addedToRole.Succeeded)
         {
-            foreach (var error in registrationResult.Errors)
+            this.logger.LogError("Role assignment failed for user with email: {Email}. Errors: {Errors}",
+                userRegistrationModel.Email,
+                string.Join(", ", addedToRole.Errors.Select(e => e.Description)));
+
+            foreach (var error in addedToRole.Errors)
             {
                 this.ModelState.AddModelError(error.Code, error.Description);
             }
@@ -124,8 +137,11 @@ public class AccountController : Controller
         var token = await this.jwtHandler.CreateTokenAsync(newUser);
         this.HttpContext.Response.Cookies.Append("jwt", token);
 
+        this.logger.LogInformation("User signed up successfully. User ID: {UserId}, Email: {Email}.", newUser.Id, newUser.Email);
+
         return this.RedirectToAction("Index", "Home");
     }
+
 
     [HttpGet]
     public IActionResult ForgotPassword()
@@ -141,12 +157,14 @@ public class AccountController : Controller
 
         if (!this.ModelState.IsValid)
         {
+            this.logger.LogWarning("Forgot password attempt failed due to invalid model state.");
             return this.View("ForgotPassword", forgotPasswordModel);
         }
 
         var user = await this.userManager.FindByEmailAsync(forgotPasswordModel.Email);
         if (user == null)
         {
+            this.logger.LogWarning("Forgot password attempt failed. User not found by email: {Email}.", forgotPasswordModel.Email);
             this.ModelState.AddModelError(string.Empty, $"User not found by email '{forgotPasswordModel.Email}'.");
             return this.View("ForgotPassword", new ForgotPasswordModel());
         }
@@ -154,10 +172,15 @@ public class AccountController : Controller
         var token = await this.userManager.GeneratePasswordResetTokenAsync(user);
         var callback = this.Url.Action("ResetPassword", "Account", new { token, email = user.Email }, this.Request.Scheme);
 
+        this.logger.LogInformation("Password reset token generated for user with email: {Email}.", user.Email);
+
         await this.emailSender.SendEmailAsync(forgotPasswordModel.Email, "TodoListApp password reset", callback);
+
+        this.logger.LogInformation("Password reset email sent to: {Email}.", forgotPasswordModel.Email);
 
         return this.RedirectToAction("ForgotPasswordConfirmation");
     }
+
 
     [HttpGet]
     public IActionResult ForgotPasswordConfirmation()
@@ -178,12 +201,14 @@ public class AccountController : Controller
     {
         if (!this.ModelState.IsValid)
         {
+            this.logger.LogWarning("Reset password attempt failed due to invalid model state.");
             return this.View("ResetPassword", resetPasswordModel);
         }
 
         var user = await this.userManager.FindByEmailAsync(resetPasswordModel.Email);
         if (user == null)
         {
+            this.logger.LogWarning("Reset password attempt failed. User not found by email: {Email}.", resetPasswordModel.Email);
             this.ModelState.AddModelError(string.Empty, $"User not found by email '{resetPasswordModel.Email}'.");
             return this.View("ResetPassword", resetPasswordModel);
         }
@@ -191,6 +216,10 @@ public class AccountController : Controller
         var resetPassResult = await this.userManager.ResetPasswordAsync(user, resetPasswordModel.Token, resetPasswordModel.Password);
         if (!resetPassResult.Succeeded)
         {
+            this.logger.LogError("Reset password attempt failed for user with email: {Email}. Errors: {Errors}",
+                resetPasswordModel.Email,
+                string.Join(", ", resetPassResult.Errors.Select(e => e.Description)));
+
             foreach (var error in resetPassResult.Errors)
             {
                 _ = this.ModelState.TryAddModelError(error.Code, error.Description);
@@ -199,8 +228,11 @@ public class AccountController : Controller
             return this.View("ResetPassword", resetPasswordModel);
         }
 
+        this.logger.LogInformation("Password reset successfully for user with email: {Email}.", resetPasswordModel.Email);
+
         return this.RedirectToAction("ResetPasswordConfirmation");
     }
+
 
     [HttpGet]
     public IActionResult ResetPasswordConfirmation()

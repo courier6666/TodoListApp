@@ -4,6 +4,9 @@ using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures;
 using TodoListApp.WebApi.MappingExtensions;
+using TodoListApp.SharedFeatures.Models;
+using System.Threading.Tasks;
+using TodoListApp.SharedFeatures.Factories;
 
 namespace TodoListApp.WebApi.Controllers;
 [Route("api/todotasks")]
@@ -43,8 +46,18 @@ public class TodoTaskSearchbyTagController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -57,10 +70,12 @@ public class TodoTaskSearchbyTagController : ControllerBase
 
                 if (pagedTodoTask == null)
                 {
-                    return this.NotFound();
+                    return this.StatusCode(
+                        StatusCodes.Status404NotFound,
+                        ApiResponse.ErrorResponse($"Tags by id {tagId} not found!"));
                 }
 
-                return this.Ok(pagedTodoTask.MapTo(t => t.MapToTodoTaskModel()));
+                return this.Ok(ApiResponseFactory.SuccessResponse(pagedTodoTask.MapTo(t => t.MapToTodoTaskModel())));
             }
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
@@ -69,16 +84,29 @@ public class TodoTaskSearchbyTagController : ControllerBase
 
             if (todoTasks == null)
             {
-                return this.NotFound();
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Tags by id {tagId} not found!"));
             }
 
-            return this.Ok(todoTasks.Select(t => t.MapToTodoTaskModel()));
+            return this.Ok(ApiResponseFactory.SuccessResponse(todoTasks.Select(t => t.MapToTodoTaskModel())));
         }
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                "Provided invalid page details!"));
+            this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
     }
 
@@ -105,8 +133,18 @@ public class TodoTaskSearchbyTagController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -119,10 +157,12 @@ public class TodoTaskSearchbyTagController : ControllerBase
 
                 if (pagedTodoTask == null)
                 {
-                    return this.NotFound();
+                    return this.StatusCode(
+                        StatusCodes.Status404NotFound,
+                        ApiResponse.ErrorResponse($"Tags by name {tagName} not found!"));
                 }
 
-                return this.Ok(pagedTodoTask.MapTo(t => t.MapToTodoTaskModel()));
+                return this.Ok(ApiResponseFactory.SuccessResponse(pagedTodoTask.MapTo(t => t.MapToTodoTaskModel())));
             }
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
@@ -131,17 +171,30 @@ public class TodoTaskSearchbyTagController : ControllerBase
 
             if (todoTasks == null)
             {
-                return this.NotFound();
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Tags by name {tagName} not found!"));
             }
 
-            return this.Ok(todoTasks.Select(t => t.MapToTodoTaskModel()));
+            return this.Ok(ApiResponseFactory.SuccessResponse(todoTasks.Select(t => t.MapToTodoTaskModel())));
 
         }
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                "Provided invalid page details!"));
+            this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
     }
 }

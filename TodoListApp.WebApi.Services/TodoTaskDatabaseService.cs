@@ -128,7 +128,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             return ChangeTaskStatusResult.TaskNotFound;
         }
 
-        var foundStatus = await this.dbContext.TodoTasksStatuses.FindAsync(statusId, token ?? CancellationToken.None);
+        var foundStatus = await this.dbContext.TodoTasksStatuses.FindAsync(statusId);
 
         if (foundStatus == null)
         {
@@ -142,7 +142,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
     public async Task<ChangeTaskStatusResult> ChangeTaskStatusAsync(long taskId, string status, CancellationToken? token = null)
     {
-        var foundTodoTask = await this.dbContext.TodoTasks.FindAsync(taskId, token ?? CancellationToken.None);
+        var foundTodoTask = await this.dbContext.TodoTasks.FindAsync(taskId);
 
         if (foundTodoTask == null)
         {

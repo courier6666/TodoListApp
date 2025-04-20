@@ -81,6 +81,7 @@ public class TodoTaskController : Controller
 
         if (result.Failed && result.StatusCode == StatusCodes.Status500InternalServerError)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -110,17 +111,18 @@ public class TodoTaskController : Controller
     [HttpGet]
     [Route("TodoList/{id:long}/AddTodoTask")]
     [Authorize]
-    public async Task<IActionResult> AddTodoTask(long id, string returnUrl = "/")
+    public async Task<IActionResult> AddTodoTask(long id, [FromQuery] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
 
         if (!result.IsSuccess)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -132,17 +134,18 @@ public class TodoTaskController : Controller
             Policies.MustBeOwnerOfTodoList,
             Policies.MustBeEditorOfTodoList))
         {
+            this.TempData["Error"] = "You are not authorized to create a new task for this list.";
             return this.Forbid();
         }
 
         this.ViewData["returnUrlReferal"] = returnUrl;
 
-        return await Task.FromResult(this.View("AddTodoTask", new TodoTaskModel()
+        return this.View("AddTodoTask", new TodoTaskModel()
         {
             TodoListId = id,
             StatusId = (int)TaskStatusId.NotStarted,
             CreatedDate = DateTime.Now,
-        }));
+        });
     }
 
     [HttpPost]
@@ -158,6 +161,7 @@ public class TodoTaskController : Controller
 
         if (!foundTodoList.IsSuccess)
         {
+            this.TempData["Error"] = foundTodoList.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(foundTodoList.StatusCode);
         }
 
@@ -171,6 +175,7 @@ public class TodoTaskController : Controller
 
         if (result.Failed)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             if (result.StatusCode != StatusCodes.Status400BadRequest)
             {
                 return this.StatusCode(result.StatusCode);
@@ -186,23 +191,18 @@ public class TodoTaskController : Controller
     [HttpGet]
     [Route("TodoTask/Delete/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> Delete(long id, [FromQuery] string returnUrl = "/")
+    public async Task<IActionResult> Delete(long id, [FromQuery] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoTaskWebApiService.GetByIdAsync(id);
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -214,6 +214,7 @@ public class TodoTaskController : Controller
             Policies.MustBeOwnerOfTodoTask,
             Policies.MustBeEditorOfTodoTask))
         {
+            this.TempData["Error"] = "You are not authorized to delete this task.";
             return this.Forbid();
         }
 
@@ -224,23 +225,18 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("TodoTask/Delete/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> DeleteRequest(long id, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> DeleteRequest(long id, [FromForm] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoTaskWebApiService.DeleteAsync(id);
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -250,24 +246,19 @@ public class TodoTaskController : Controller
     [HttpGet]
     [Route("TodoTask/Edit/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> Edit(long id, [FromQuery] string returnUrl = "/")
+    public async Task<IActionResult> Edit(long id, [FromQuery] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            this.ViewData["returnUrlReferal"] = returnUrl;
-            return this.Redirect(returnUrl);
+            this.ViewData["returnUrlReferal"] = returnUrl ?? "/";
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoTaskWebApiService.GetByIdWithListAsync(id);
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -279,6 +270,7 @@ public class TodoTaskController : Controller
             Policies.MustBeOwnerOfTodoTask,
             Policies.MustBeEditorOfTodoTask))
         {
+            this.TempData["Error"] = "You are not authorized to edit this task.";
             return this.Forbid();
         }
 
@@ -304,12 +296,7 @@ public class TodoTaskController : Controller
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -322,6 +309,7 @@ public class TodoTaskController : Controller
     {
         if (!this.ModelState.IsValid)
         {
+            this.TempData["Error"] = "Task filter data is not valid!";
             return this.StatusCode(StatusCodes.Status400BadRequest);
         }
 
@@ -331,6 +319,7 @@ public class TodoTaskController : Controller
         {
             if (result.StatusCode != StatusCodes.Status400BadRequest)
             {
+                this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
                 return this.StatusCode(result.StatusCode);
             }
 
@@ -338,6 +327,7 @@ public class TodoTaskController : Controller
 
             if (result.Failed)
             {
+                this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
                 return this.StatusCode(result.StatusCode);
             }
 
@@ -386,23 +376,18 @@ public class TodoTaskController : Controller
 
     [HttpGet]
     [Route("TodoTask/Details/{id:long}")]
-    public async Task<IActionResult> Details(long id, [FromQuery] string returnUrl = "/", [FromQuery] int page = 1)
+    public async Task<IActionResult> Details(long id, [FromQuery] string? returnUrl = "/", [FromQuery] int page = 1)
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoTaskWebApiService.GetByIdWithListAsync(id);
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -410,12 +395,7 @@ public class TodoTaskController : Controller
 
         if (commentsResult.Failed)
         {
-            if (commentsResult.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(commentsResult.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", commentsResult.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = commentsResult.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(commentsResult.StatusCode);
         }
 
@@ -464,12 +444,7 @@ public class TodoTaskController : Controller
         var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(taskId, (long)TaskStatusId.InProgress);
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -489,12 +464,7 @@ public class TodoTaskController : Controller
         var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(taskId, (long)TaskStatusId.Completed);
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -514,29 +484,20 @@ public class TodoTaskController : Controller
         var resultFoundTask = await this.todoTaskWebApiService.GetByIdAsync(taskId);
         if (resultFoundTask.Failed)
         {
-            if (resultFoundTask.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(resultFoundTask.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", resultFoundTask.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = resultFoundTask.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(resultFoundTask.StatusCode);
         }
 
         if (resultFoundTask.Value!.StatusId != (long)TaskStatusId.Completed)
         {
+            this.TempData["Error"] = "Task is not completed!";
             return this.BadRequest();
         }
 
         var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(taskId, (long)TaskStatusId.InProgress);
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -546,22 +507,17 @@ public class TodoTaskController : Controller
     [HttpGet]
     [Route("TodoTask/{taskId:long}/Assignee")]
     [Authorize]
-    public async Task<IActionResult> Assign(long taskId, [FromQuery] string userName = "", string returnUrl = "/", [FromQuery] int page = 1)
+    public async Task<IActionResult> Assign(long taskId, [FromQuery] string userName = "", [FromQuery] string? returnUrl = "/", [FromQuery] int page = 1)
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var resultFoundTodoTask = await this.todoTaskWebApiService.GetByIdWithListAsync(taskId);
         if (resultFoundTodoTask.Failed)
         {
-            if (resultFoundTodoTask.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(resultFoundTodoTask.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", resultFoundTodoTask.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = resultFoundTodoTask.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(resultFoundTodoTask.StatusCode);
         }
 
@@ -573,6 +529,7 @@ public class TodoTaskController : Controller
             Policies.MustBeOwnerOfTodoTask,
             Policies.MustBeEditorOfTodoTask))
         {
+            this.TempData["Error"] = "You are not authorized to assign this task.";
             return this.Forbid();
         }
 
@@ -612,12 +569,7 @@ public class TodoTaskController : Controller
         var resultFoundTodoTask = await this.todoTaskWebApiService.GetByIdWithListAsync(taskId);
         if (resultFoundTodoTask.Failed)
         {
-            if (resultFoundTodoTask.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(resultFoundTodoTask.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", resultFoundTodoTask.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = resultFoundTodoTask.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(resultFoundTodoTask.StatusCode);
         }
 
@@ -629,6 +581,7 @@ public class TodoTaskController : Controller
             Policies.MustBeOwnerOfTodoTask,
             Policies.MustBeEditorOfTodoTask))
         {
+            this.TempData["Error"] = "You are not authorized to assign this task.";
             return this.Forbid();
         }
 

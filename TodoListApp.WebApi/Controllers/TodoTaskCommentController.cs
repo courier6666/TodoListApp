@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
+using TodoListApp.SharedFeatures.Factories;
+using TodoListApp.SharedFeatures.Models;
 using TodoListApp.WebApi.Authorization.Constants;
 using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.MappingExtensions;
@@ -38,8 +40,18 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -54,12 +66,16 @@ public class TodoTaskCommentController : ControllerBase
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return this.BadRequest($"Task not found by id '{todoTaskComment.TaskId}'!");
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Task not found by id '{todoTaskComment.TaskId}'!"));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo task comment!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while adding a new todo task comment!"));
         }
     }
 
@@ -74,8 +90,18 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -84,7 +110,7 @@ public class TodoTaskCommentController : ControllerBase
 
             if (foundTodoTaskComment == null)
             {
-                return this.NotFound($"Todo task comment not found by id '{id}'!");
+                return this.StatusCode(StatusCodes.Status404NotFound, ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
             }
 
             if (!await this.authorizationService.IsAuthorizedAnyForResource(
@@ -92,7 +118,9 @@ public class TodoTaskCommentController : ControllerBase
                 foundTodoTaskComment,
                 Policies.MustBeOwnerOfTodoTaskComment))
             {
-                return this.Forbid();
+                return this.StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ApiResponse.ErrorResponse($"Todo task comment by id {id} is not allowed to be deleted by user with id {this.User.GetId() ?? 0}!"));
             }
 
             bool result = this.todoTaskCommentDatabaseService.DeleteById(id);
@@ -104,12 +132,16 @@ public class TodoTaskCommentController : ControllerBase
                 return this.NoContent();
             }
 
-            return this.NotFound($"Todo task comment not found by id '{id}'!");
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while deleting a task comment!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while deleting a task comment!"));
         }
     }
 
@@ -124,8 +156,18 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -136,17 +178,44 @@ public class TodoTaskCommentController : ControllerBase
 
             if (foundTodoTaskComment == null)
             {
-                return this.NotFound($"Todo task comment not found by id '{id}'!");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
             }
 
             if (foundTodoTaskComment.TaskId != todoTaskComment.TaskId)
             {
-                return this.BadRequest("Todo task comment's task id must not be modified! Provide comment's original task id!");
+                this.ModelState.AddModelError("Task id mismatch.", "Todo task comment's task id must not be modified! Provide comment's original task id!");
+                var errorDetails = new
+                {
+                    Title = "Validation Failed",
+                    Status = StatusCodes.Status400BadRequest,
+                    Errors = this.ModelState
+                        .Where(ms => ms.Value!.Errors.Any())
+                        .ToDictionary(
+                            ms => ms.Key,
+                            ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+                };
+
+                return this.BadRequest(errorDetails);
             }
 
             if (foundTodoTaskComment.AuthorId != todoTaskComment.AuthorId)
             {
-                return this.BadRequest("Todo task comment's author must not be modified! Provide comment's original author id!");
+                this.ModelState.AddModelError("Author id mismatch.", "Todo task comment's author id must not be modified! Provide comment's original author id!");
+
+                var errorDetails = new
+                {
+                    Title = "Validation Failed",
+                    Status = StatusCodes.Status400BadRequest,
+                    Errors = this.ModelState
+                        .Where(ms => ms.Value!.Errors.Any())
+                        .ToDictionary(
+                            ms => ms.Key,
+                            ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+                };
+
+                return this.BadRequest(errorDetails);
             }
 
             if (!await this.authorizationService.IsAuthorizedAnyForResource(
@@ -154,7 +223,9 @@ public class TodoTaskCommentController : ControllerBase
                 foundTodoTaskComment,
                 Policies.MustBeOwnerOfTodoTaskComment))
             {
-                return this.Forbid();
+                return this.StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ApiResponse.ErrorResponse($"Todo task comment by id {id} is not allowed to be updated by user with id {this.User.GetId() ?? 0}!"));
             }
 
             TodoTaskComment todoTaskCommentToUpdate = todoTaskComment.MapToTodoTaskComment();
@@ -170,12 +241,16 @@ public class TodoTaskCommentController : ControllerBase
                 return this.NoContent();
             }
 
-            return this.NotFound($"Todo task comment not found by id '{id}'!");
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while updating a task comment!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while updating a task comment!"));
         }
     }
 
@@ -187,19 +262,31 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdAsync(id);
 
         if (foundTodoTaskComment == null)
         {
-            return this.NotFound($"Todo task comment by id '{id}' not found.");
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
         }
 
         this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-        return this.Ok(foundTodoTaskComment.MapToTodoTaskCommentModel());
+        return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskComment.MapToTodoTaskCommentModel()));
     }
 
     [HttpGet("{id:long}/with-task-and-todolist")]
@@ -210,19 +297,31 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdWithTodoTaskAndTodoListAsync(id);
 
         if (foundTodoTaskComment == null)
         {
-            return this.NotFound($"Todo task comment by id '{id}' not found.");
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
         }
 
         this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-        return this.Ok(foundTodoTaskComment.MapToTodoTaskCommentModel());
+        return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskComment.MapToTodoTaskCommentModel()));
     }
 
     [HttpGet]
@@ -247,8 +346,18 @@ public class TodoTaskCommentController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -259,20 +368,31 @@ public class TodoTaskCommentController : ControllerBase
 
                 var pagedTodoTaskComments = await this.todoTaskCommentDatabaseService.GetAtPageAsync(page.Value, pageLength.Value);
 
-                return this.Ok(pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskCommentModel()));
+                return this.Ok(ApiResponseFactory.SuccessResponse(pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskCommentModel())));
             }
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
             var todoTaskComments = await this.todoTaskCommentDatabaseService.GetAllAsync();
 
-            return this.Ok(todoTaskComments.Select(c => c.MapToTodoTaskCommentModel()));
+            return this.Ok(ApiResponseFactory.SuccessResponse(todoTaskComments.Select(c => c.MapToTodoTaskCommentModel())));
         }
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                "Provided invalid page details!"));
+            this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
     }
 
@@ -299,8 +419,18 @@ public class TodoTaskCommentController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -316,7 +446,7 @@ public class TodoTaskCommentController : ControllerBase
                     return this.NotFound($"Task not found by id '{taskId}'.");
                 }
 
-                return this.Ok(pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskCommentModel()));
+                return this.Ok(ApiResponseFactory.SuccessResponse(pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskCommentModel())));
             }
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
@@ -328,13 +458,24 @@ public class TodoTaskCommentController : ControllerBase
                 return this.NotFound($"Task not found by id '{taskId}'.");
             }
 
-            return this.Ok(todoTaskComments.Select(c => c.MapToTodoTaskCommentModel()));
+            return this.Ok(ApiResponseFactory.SuccessResponse(todoTaskComments.Select(c => c.MapToTodoTaskCommentModel())));
         }
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                "Provided invalid page details!"));
+            this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
     }
 }

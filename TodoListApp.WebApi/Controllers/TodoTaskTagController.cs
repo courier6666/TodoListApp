@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
+using TodoListApp.SharedFeatures.Factories;
+using TodoListApp.SharedFeatures.Models;
 using TodoListApp.WebApi.Authorization.Constants;
 using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.MappingExtensions;
@@ -43,10 +45,37 @@ public class TodoTaskTagController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Add(TodoTaskTagModel todoTaskTag)
     {
+        if (todoTaskTag == null)
+        {
+            this.ModelState.AddModelError("Todo task tag is null!", "Todo task tag is null!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
+        }
+
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -55,7 +84,19 @@ public class TodoTaskTagController : ControllerBase
             if (foundTag != null)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return this.BadRequest($"Tag already exists with such name - '{todoTaskTag.TagName}'.");
+                this.ModelState.AddModelError("Tag already exists.", $"Tag already exists with such name - '{todoTaskTag.TagName}'.");
+                var errorDetails = new
+                {
+                    Title = "Validation Failed",
+                    Status = StatusCodes.Status400BadRequest,
+                    Errors = this.ModelState
+                        .Where(ms => ms.Value!.Errors.Any())
+                        .ToDictionary(
+                            ms => ms.Key,
+                            ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+                };
+
+                return this.BadRequest(errorDetails);
             }
 
             await this.todoTaskTagDatabaseService.AddAsync(new TodoTaskTag()
@@ -73,7 +114,9 @@ public class TodoTaskTagController : ControllerBase
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo tag!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while adding a new todo tag!"));
         }
     }
 
@@ -89,8 +132,18 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -101,16 +154,19 @@ public class TodoTaskTagController : ControllerBase
             if (result)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return await Task.FromResult(this.NoContent());
+                return this.NoContent();
             }
 
-            return await Task.FromResult(this.NotFound());
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Tag by id {id} not found!"));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while deleting a todo task tag!"));
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while deleting a todo task tag!"));
         }
     }
 
@@ -124,10 +180,37 @@ public class TodoTaskTagController : ControllerBase
     [Authorize(Policy = Policies.MustBeAdmin)]
     public async Task<IActionResult> Update(int id, [FromBody] TodoTaskTagModel todoTaskTag)
     {
+        if (todoTaskTag == null)
+        {
+            this.ModelState.AddModelError("Todo task tag is null!", "Todo task tag is null!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
+        }
+
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -136,7 +219,19 @@ public class TodoTaskTagController : ControllerBase
             if (foundTag != null)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return this.BadRequest($"Tag already exists with such name - '{todoTaskTag.TagName}'.");
+                this.ModelState.AddModelError("Tag already exists.", $"Tag already exists with such name - '{todoTaskTag.TagName}'.");
+                var errorDetails = new
+                {
+                    Title = "Validation Failed",
+                    Status = StatusCodes.Status400BadRequest,
+                    Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+                };
+
+                return this.BadRequest(errorDetails);
             }
 
             bool result = this.todoTaskTagDatabaseService.Update(new TodoTaskTag()
@@ -150,16 +245,19 @@ public class TodoTaskTagController : ControllerBase
             if (result)
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-                return await Task.FromResult(this.NoContent());
+                return this.NoContent();
             }
 
-            return await Task.FromResult(this.NotFound());
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Tag by id {id} not found!"));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while updating a todo task tag!"));
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while updating a todo task tag!"));
         }
     }
 
@@ -171,19 +269,31 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         var foundTodoTaskTag = await this.todoTaskTagDatabaseService.GetByIdAsync(id);
 
         if (foundTodoTaskTag == null)
         {
-            return this.NotFound($"Todo task tag by id '{id}' not found.");
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Tag by id {id} not found!"));
         }
 
         this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-        return this.Ok(foundTodoTaskTag.MapToTodoTaskTagModel());
+        return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskTag.MapToTodoTaskTagModel()));
     }
 
     [HttpGet("byname/{tagName}")]
@@ -194,19 +304,31 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         var foundTodoTaskTag = await this.todoTaskTagDatabaseService.GetByTagNameAsync(tagName);
 
         if (foundTodoTaskTag == null)
         {
-            return this.NotFound($"Todo task tag by name '{tagName}' not found.");
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Todo task tag by name '{tagName}' not found."));
         }
 
         this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-        return this.Ok(foundTodoTaskTag.MapToTodoTaskTagModel());
+        return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskTag.MapToTodoTaskTagModel()));
     }
 
     [HttpGet]
@@ -231,8 +353,18 @@ public class TodoTaskTagController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -243,21 +375,32 @@ public class TodoTaskTagController : ControllerBase
 
                 var pagedTodoTaskTags = await this.todoTaskTagDatabaseService.GetAtPageAsync(page.Value, pageLength.Value);
 
-                return this.Ok(pagedTodoTaskTags.MapTo(t => t.MapToTodoTaskTagModel()));
+                return this.Ok(ApiResponseFactory.SuccessResponse(pagedTodoTaskTags.MapTo(t => t.MapToTodoTaskTagModel())));
             }
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
             var todoTaskTags = await this.todoTaskTagDatabaseService.GetAllAsync();
 
-            return this.Ok(todoTaskTags.Select(t => t.MapToTodoTaskTagModel()));
+            return this.Ok(ApiResponseFactory.SuccessResponse(todoTaskTags.Select(t => t.MapToTodoTaskTagModel())));
 
         }
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status400BadRequest,
-                "Provided invalid page details!"));
+            this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
     }
 
@@ -272,8 +415,18 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+                    };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -282,7 +435,9 @@ public class TodoTaskTagController : ControllerBase
 
             if (foundTodoTask == null)
             {
-                return this.NotFound($"Task by id '{taskId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Task by id {taskId} not found!"));
             }
 
             if (!await this.authorizationService.IsAuthorizedAnyForResource(
@@ -291,13 +446,15 @@ public class TodoTaskTagController : ControllerBase
                 Policies.MustBeEditorOfTodoTask,
                 Policies.MustBeOwnerOfTodoTask))
             {
-                return this.Forbid();
+                return this.StatusCode(StatusCodes.Status403Forbidden, ApiResponse.ErrorResponse($"User by id {this.User.GetId() ?? 0} is not allowed to update task tags by id {taskId}!"));
             }
 
             var result = await this.todoTaskTagDatabaseService.AddNewTagToTodoTaskAsync(todoTaskTag.MaptToTodoTaskTag(), taskId);
             if (result == ModifyTodoTaskTagsResult.TaskNotFound)
             {
-                return this.NotFound($"Task by id '{taskId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Task by id {taskId} not found!"));
             }
 
             await this.todoTaskTagDatabaseService.SaveAsync();
@@ -308,8 +465,8 @@ public class TodoTaskTagController : ControllerBase
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while adding a todo task tag to a task!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while adding a todo task tag to a task!"));
         }
     }
 
@@ -324,8 +481,18 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -334,7 +501,9 @@ public class TodoTaskTagController : ControllerBase
 
             if (foundTodoTask == null)
             {
-                return this.NotFound($"Task by id '{taskId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Task by id {taskId} not found!"));
             }
 
             if (!await this.authorizationService.IsAuthorizedAnyForResource(
@@ -343,18 +512,24 @@ public class TodoTaskTagController : ControllerBase
                 Policies.MustBeEditorOfTodoTask,
                 Policies.MustBeOwnerOfTodoTask))
             {
-                return this.Forbid();
+                return this.StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ApiResponse.ErrorResponse($"User by id {this.User.GetId() ?? 0} is not allowed to update task tags by id {taskId}!"));
             }
 
             var result = await this.todoTaskTagDatabaseService.AddExistingTagToTodoTaskAsync(tagId, taskId);
             if (result == ModifyTodoTaskTagsResult.TaskNotFound)
             {
-                return this.NotFound($"Task by id '{taskId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Task by id {taskId} not found!"));
             }
 
             if (result == ModifyTodoTaskTagsResult.TagNotFound)
             {
-                return this.NotFound($"Tag by id '{tagId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Tag by id {tagId} not found!"));
             }
 
             await this.todoTaskTagDatabaseService.SaveAsync();
@@ -365,8 +540,8 @@ public class TodoTaskTagController : ControllerBase
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while adding a todo task tag to a task!"));
+            return this.StatusCode(StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while adding a todo task tag to a task!"));
         }
     }
 
@@ -381,8 +556,7 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            return this.BadRequest(this.ModelState.Values);
         }
 
         try
@@ -391,7 +565,9 @@ public class TodoTaskTagController : ControllerBase
 
             if (foundTodoTask == null)
             {
-                return this.NotFound($"Task by id '{taskId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Task by id {taskId} not found!"));
             }
 
             if (!await this.authorizationService.IsAuthorizedAnyForResource(
@@ -400,18 +576,24 @@ public class TodoTaskTagController : ControllerBase
                 Policies.MustBeEditorOfTodoTask,
                 Policies.MustBeOwnerOfTodoTask))
             {
-                return this.Forbid();
+                return this.StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ApiResponse.ErrorResponse($"User by id {this.User.GetId() ?? 0} is not allowed to update task tags by id {taskId}!"));
             }
 
             var result = await this.todoTaskTagDatabaseService.RemoveTagFromTodoTaskAsync(tagId, taskId);
             if (result == ModifyTodoTaskTagsResult.TaskNotFound)
             {
-                return this.NotFound($"Task by id '{taskId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Task by id {taskId} not found!"));
             }
 
             if (result == ModifyTodoTaskTagsResult.TagNotFound)
             {
-                return this.NotFound($"Tag by id '{tagId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Tag by id {tagId} not found!"));
             }
 
             await this.todoTaskTagDatabaseService.SaveAsync();
@@ -422,8 +604,9 @@ public class TodoTaskTagController : ControllerBase
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while adding a todo task tag to a task!"));
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while removing a todo task tag to a task!"));
         }
     }
 
@@ -435,8 +618,18 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -445,18 +638,21 @@ public class TodoTaskTagController : ControllerBase
 
             if (foundTodoTaskTags == null)
             {
-                return this.NotFound($"Todo task tag id '{taskId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Task by id {taskId} not found!"));
             }
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-            return this.Ok(foundTodoTaskTags.Select(t => t.MapToTodoTaskTagModel()));
+            return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskTags.Select(t => t.MapToTodoTaskTagModel())));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while adding a todo task tag to a task!"));
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while getting assigned tags a todo task!"));
         }
     }
 
@@ -468,8 +664,18 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors)
-                .Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -478,18 +684,21 @@ public class TodoTaskTagController : ControllerBase
 
             if (foundTodoTaskTags == null)
             {
-                return this.NotFound($"Todo task tag id '{taskId}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Task by id {taskId} not found!"));
             }
 
             this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
 
-            return this.Ok(foundTodoTaskTags.Select(t => t.MapToTodoTaskTagModel()));
+            return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskTags.Select(t => t.MapToTodoTaskTagModel())));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message);
-            return await Task.FromResult(this.StatusCode(StatusCodes.Status500InternalServerError,
-                "An error occured while adding a todo task tag to a task!"));
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while getting unassigned tags a todo task!"));
         }
     }
 }

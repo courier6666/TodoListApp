@@ -48,6 +48,7 @@ public class TodoListController : Controller
 
         if (result.Failed)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -80,6 +81,7 @@ public class TodoListController : Controller
 
         if (result.Failed)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -87,6 +89,7 @@ public class TodoListController : Controller
 
         if (user == null)
         {
+            this.TempData["Error"] = "User not found!";
             return this.NotFound();
         }
 
@@ -102,7 +105,7 @@ public class TodoListController : Controller
                 HasPreviousPage = result.Value.HasPreviousPage,
                 TotalPages = result.Value.Pages,
             },
-            User = user
+            User = user,
         });
     }
 
@@ -117,7 +120,7 @@ public class TodoListController : Controller
     [HttpPost]
     [Route("Create")]
     [Authorize]
-    public async Task<IActionResult> Create([FromForm] TodoListModel todoListModel, string returnUrl = "/")
+    public async Task<IActionResult> Create([FromForm] TodoListModel todoListModel, [FromQuery] string? returnUrl = "/")
     {
         this.ViewData["returnUrlReferal"] = returnUrl;
 
@@ -130,12 +133,7 @@ public class TodoListController : Controller
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.View("Create", todoListModel);
         }
 
@@ -145,17 +143,18 @@ public class TodoListController : Controller
     [HttpGet]
     [Authorize]
     [Route("Edit/{id:long}")]
-    public async Task<IActionResult> Edit(long id, string returnUrl = "/")
+    public async Task<IActionResult> Edit(long id, [FromQuery] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
 
         if (result.Failed)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -167,6 +166,7 @@ public class TodoListController : Controller
             Policies.MustBeOwnerOfTodoList,
             Policies.MustBeEditorOfTodoList))
         {
+            this.TempData["Error"] = "You are not authorized to view this page!";
             return this.Forbid();
         }
 
@@ -195,12 +195,8 @@ public class TodoListController : Controller
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
+            return this.StatusCode(result.StatusCode);
         }
 
         return this.Redirect(returnUrl);
@@ -220,6 +216,7 @@ public class TodoListController : Controller
 
         if (result.Failed)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -230,6 +227,7 @@ public class TodoListController : Controller
             todoList,
             Policies.MustBeOwnerOfTodoList))
         {
+            this.TempData["Error"] = "You are not authorized to view this page!";
             return this.Forbid();
         }
 
@@ -251,12 +249,8 @@ public class TodoListController : Controller
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
+            return this.StatusCode(result.StatusCode);
         }
 
         return this.Redirect(returnUrl);
@@ -264,17 +258,18 @@ public class TodoListController : Controller
 
     [HttpGet]
     [Route("Details/{id:long}")]
-    public async Task<IActionResult> Details(long id, string returnUrl = "/", [FromQuery] int page = 1)
+    public async Task<IActionResult> Details(long id, [FromQuery] string? returnUrl = "/", [FromQuery] int page = 1)
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
 
         if (result.Failed)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -284,12 +279,7 @@ public class TodoListController : Controller
 
         if (tasksResult.Failed)
         {
-            if (tasksResult.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(tasksResult.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", tasksResult.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(tasksResult.StatusCode);
         }
 
@@ -320,17 +310,18 @@ public class TodoListController : Controller
     [HttpGet]
     [Route("TodoList/{id:long}/Editors")]
     [Authorize]
-    public async Task<IActionResult> Editors(long id, string? userName = "", string returnUrl = "/", int pageEditors = 1, int pageUsers = 1)
+    public async Task<IActionResult> Editors(long id, string? userName = "", [FromQuery] string? returnUrl = "/", int pageEditors = 1, int pageUsers = 1)
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
 
         if (result.Failed)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(result.StatusCode);
         }
 
@@ -342,6 +333,7 @@ public class TodoListController : Controller
             Policies.MustBeOwnerOfTodoList,
             Policies.MustBeEditorOfTodoList))
         {
+            this.TempData["Error"] = "You are not authorized to view this page!";
             return this.Forbid();
         }
 
@@ -349,6 +341,7 @@ public class TodoListController : Controller
 
         if (editorsResult.Failed)
         {
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
             return this.StatusCode(editorsResult.StatusCode);
         }
 
@@ -357,7 +350,7 @@ public class TodoListController : Controller
         var editors = await this.userManager.GetUsersByUserNameAndByUserIdsPagedAsync(
             this.pageSize,
             pageEditors,
-            userName,
+            userName ?? string.Empty,
             editorsIds);
 
         var excludedEditorsTodoListOwnerAndAdmins = editorsIds.ToList();
@@ -402,55 +395,52 @@ public class TodoListController : Controller
     [HttpPost]
     [Route("TodoList/{id:long}/Editors/Add/{userId:long}")]
     [Authorize]
-    public async Task<IActionResult> AddEditor(long id, long userId, string returnUrl = "/")
+    public async Task<IActionResult> AddEditor(long id, long userId, [FromQuery] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoListWebApiService.AddEditorToTodoListAsync(id, userId);
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
+            return this.StatusCode(result.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrl ?? "/");
     }
 
     [HttpPost]
     [Route("TodoList/{id:long}/Editors/Remove/{userId:long}")]
     [Authorize]
-    public async Task<IActionResult> RemoveEditor(long id, long userId, string returnUrl = "/")
+    public async Task<IActionResult> RemoveEditor(long id, long userId, [FromQuery] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         if (userId == (this.User.GetId() ?? 0))
         {
-            return this.Redirect(returnUrl);
+            this.TempData["Error"] = "User cannot remove himself from editors!";
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var result = await this.todoListWebApiService.RemoveEditorFromTodoListAsync(id, userId);
 
         if (result.Failed)
         {
-            if (result.StatusCode != StatusCodes.Status400BadRequest)
-            {
-                return this.StatusCode(result.StatusCode);
-            }
-
-            this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+            this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
         }
 
-        return this.Redirect(returnUrl);
+        if (result.StatusCode != StatusCodes.Status400BadRequest)
+        {
+            return this.StatusCode(result.StatusCode);
+        }
+
+        return this.Redirect(returnUrl ?? "/");
     }
 }

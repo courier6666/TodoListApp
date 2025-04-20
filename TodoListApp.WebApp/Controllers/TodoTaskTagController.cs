@@ -8,6 +8,7 @@ using TodoListApp.WebApp.ViewModel;
 using Microsoft.AspNetCore.Authorization;
 using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.Authorization.Constants;
+using TodoListApp.WebApp.Models;
 
 namespace TodoListApp.WebApp.Controllers
 {
@@ -39,6 +40,7 @@ namespace TodoListApp.WebApp.Controllers
 
             if (!assignedTagsResult.IsSuccess)
             {
+                this.TempData["Error"] = assignedTagsResult.ErrorDescription ?? "An error has occurred.";
                 return this.StatusCode(assignedTagsResult.StatusCode);
             }
 
@@ -46,6 +48,7 @@ namespace TodoListApp.WebApp.Controllers
 
             if (!unassignedTagsResult.IsSuccess)
             {
+                this.TempData["Error"] = unassignedTagsResult.ErrorDescription ?? "An error has occurred.";
                 return this.StatusCode(unassignedTagsResult.StatusCode);
             }
 
@@ -71,12 +74,7 @@ namespace TodoListApp.WebApp.Controllers
 
             if (result.Failed)
             {
-                if (result.StatusCode != StatusCodes.Status400BadRequest)
-                {
-                    return this.StatusCode(result.StatusCode);
-                }
-
-                this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+                this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
                 return this.StatusCode(result.StatusCode);
             }
 
@@ -96,12 +94,7 @@ namespace TodoListApp.WebApp.Controllers
 
             if (result.Failed)
             {
-                if (result.StatusCode != StatusCodes.Status400BadRequest)
-                {
-                    return this.StatusCode(result.StatusCode);
-                }
-
-                this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+                this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
                 return this.StatusCode(result.StatusCode);
             }
 
@@ -122,12 +115,7 @@ namespace TodoListApp.WebApp.Controllers
 
             if (result.Failed)
             {
-                if (result.StatusCode != StatusCodes.Status400BadRequest)
-                {
-                    return this.StatusCode(result.StatusCode);
-                }
-
-                this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+                this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
                 return this.StatusCode(result.StatusCode);
             }
 
@@ -139,6 +127,7 @@ namespace TodoListApp.WebApp.Controllers
                 Policies.MustBeOwnerOfTodoTask,
                 Policies.MustBeEditorOfTodoTask))
             {
+                this.TempData["Error"] = "You are not authorized to create a new tag for this task.";
                 return this.Forbid();
             }
 
@@ -160,12 +149,7 @@ namespace TodoListApp.WebApp.Controllers
 
             if (result.Failed)
             {
-                if (result.StatusCode != StatusCodes.Status400BadRequest)
-                {
-                    return this.StatusCode(result.StatusCode);
-                }
-
-                this.ModelState.AddModelError("Bad request.", result.ErrorDescription ?? string.Empty);
+                this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
                 return this.StatusCode(result.StatusCode);
             }
 
@@ -185,6 +169,7 @@ namespace TodoListApp.WebApp.Controllers
 
             if (pagedTags.Failed)
             {
+                this.TempData["Error"] = pagedTags.ErrorDescription ?? "An error has occurred.";
                 return this.StatusCode(pagedTags.StatusCode);
             }
 

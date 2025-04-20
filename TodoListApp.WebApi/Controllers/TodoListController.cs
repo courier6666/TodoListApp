@@ -10,6 +10,8 @@ using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.Authorization.Constants;
 using TodoListApp.WebApi.Services.Interfaces.Exceptions;
 using Microsoft.AspNetCore.Components.Forms;
+using TodoListApp.SharedFeatures.Models;
+using TodoListApp.SharedFeatures.Factories;
 
 namespace TodoListApp.WebApi.Controllers;
 [Route("api/todolists")]
@@ -41,16 +43,39 @@ public class TodoListController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [Authorize]
-    public async Task<IActionResult> Add(TodoListModel todoList)
+    public async Task<ActionResult<ApiResponse>> Add(TodoListModel todoList)
     {
         if (todoList == null)
         {
-            return this.BadRequest("Provided todo list model is null!");
+            this.ModelState.AddModelError("Todo list is null.", "Todo list is null!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+        .Where(ms => ms.Value!.Errors.Any())
+        .ToDictionary(
+            ms => ms.Key,
+            ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -67,7 +92,7 @@ public class TodoListController : ControllerBase
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding a new todo list!");
+            return this.StatusCode(StatusCodes.Status500InternalServerError, ApiResponse.ErrorResponse("An error occured while adding a new todo list!"));
         }
     }
 
@@ -78,11 +103,22 @@ public class TodoListController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [Authorize]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<ActionResult<ApiResponse>> Delete(int id)
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -91,7 +127,7 @@ public class TodoListController : ControllerBase
 
             if (foundTodoList == null)
             {
-                return this.NotFound(id);
+                return this.StatusCode(StatusCodes.Status404NotFound, ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
             }
 
             if (!await this.authorizationService.
@@ -100,7 +136,7 @@ public class TodoListController : ControllerBase
                 foundTodoList,
                 Policies.MustBeOwnerOfTodoList))
             {
-                return this.Forbid();
+                return this.StatusCode(StatusCodes.Status403Forbidden, ApiResponse.ErrorResponse($"Todo list by id {id} is not allowed to be deleted by user with id {this.User.GetId() ?? 0}!"));
             }
 
             bool result = this.todoListService.DeleteById(id);
@@ -112,12 +148,12 @@ public class TodoListController : ControllerBase
                 return this.NoContent();
             }
 
-            return this.NotFound();
+            return this.StatusCode(StatusCodes.Status404NotFound, ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex.Message, ex);
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while deleting a todo list!");
+            return this.StatusCode(StatusCodes.Status500InternalServerError, ApiResponse.ErrorResponse("An error occured while deleting a new todo list!"));
         }
     }
 
@@ -132,7 +168,18 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -141,7 +188,7 @@ public class TodoListController : ControllerBase
 
             if (foundTodoList == null)
             {
-                return this.NotFound($"Todo list not found by id '{id}'.");
+                return this.StatusCode(StatusCodes.Status404NotFound, ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
             }
 
             var todoList = todolist.MapToTodoList();
@@ -149,7 +196,7 @@ public class TodoListController : ControllerBase
 
             if (todoList.AuthorId != foundTodoList.AuthorId && !(await this.authorizationService.AuthorizeAsync(this.HttpContext.User, Policies.MustBeAdmin)).Succeeded)
             {
-                return this.Forbid();
+                return this.StatusCode(StatusCodes.Status403Forbidden, ApiResponse.ErrorResponse($"Authgor of todo list by id {id} is not allowed to be updated by non-admin!"));
             }
 
             if (!await this.authorizationService.
@@ -159,7 +206,9 @@ public class TodoListController : ControllerBase
                 Policies.MustBeOwnerOfTodoList,
                 Policies.MustBeEditorOfTodoList))
             {
-                return this.Forbid();
+                return this.StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ApiResponse.ErrorResponse($"Todo list by id {id} is not allowed to be updated by user with id {this.User.GetId() ?? 0}!"));
             }
 
             bool result = this.todoListService.Update(todoList);
@@ -172,12 +221,14 @@ public class TodoListController : ControllerBase
                 return this.NoContent();
             }
 
-            return this.NotFound($"Todo list not found by id '{id}'.");
+            return this.StatusCode(StatusCodes.Status404NotFound, ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex, "An error occured while updating a todo list!");
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while updating a todo list!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while updating a new todo list!"));
         }
     }
 
@@ -203,7 +254,18 @@ public class TodoListController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -214,7 +276,7 @@ public class TodoListController : ControllerBase
 
                 var pagedTodoLists = await this.todoListService.GetAtPageAsync(page.Value, pageLength.Value);
 
-                return this.Ok(pagedTodoLists.MapTo(t => t.MapToTodoListModel()));
+                return this.Ok(ApiResponseFactory.SuccessResponse(pagedTodoLists.MapTo(t => t.MapToTodoListModel())));
             }
             else
             {
@@ -222,13 +284,25 @@ public class TodoListController : ControllerBase
 
                 var todoLists = await this.todoListService.GetAllAsync();
 
-                return this.Ok(todoLists.Select(t => t.MapToTodoListModel()));
+                return this.Ok(ApiResponseFactory.SuccessResponse(todoLists.Select(t => t.MapToTodoListModel())));
             }
         }
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message);
-            return this.StatusCode(StatusCodes.Status400BadRequest, "Provided invalid page details!");
+            this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
     }
 
@@ -254,7 +328,18 @@ public class TodoListController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -265,7 +350,7 @@ public class TodoListController : ControllerBase
 
                 var pagedTodoLists = await this.todoListService.GetAllOfUserByIdPaginatedAsync(userId, page.Value, pageLength.Value);
 
-                return this.Ok(pagedTodoLists.MapTo(t => t.MapToTodoListModel()));
+                return this.Ok(ApiResponseFactory.SuccessResponse(pagedTodoLists.MapTo(t => t.MapToTodoListModel())));
             }
             else
             {
@@ -273,13 +358,25 @@ public class TodoListController : ControllerBase
 
                 var todoLists = await this.todoListService.GetAllOfUserByIdAsync(userId);
 
-                return this.Ok(todoLists.Select(t => t.MapToTodoListModel()));
+                return this.Ok(ApiResponseFactory.SuccessResponse(todoLists.Select(t => t.MapToTodoListModel())));
             }
         }
         catch (ArgumentException ex)
         {
             this.logger.LogError(ex.Message);
-            return this.StatusCode(StatusCodes.Status400BadRequest, "Provided invalid page details!");
+            this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
     }
 
@@ -291,18 +388,29 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         var foundTodoList = await this.todoListService.GetByIdAsync(id);
 
         if (foundTodoList == null)
         {
-            return this.NotFound($"Todo list by id '{id}' not found.");
+            return this.StatusCode(StatusCodes.Status404NotFound, ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
         }
 
         this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-        return this.Ok(foundTodoList.MapToTodoListModel());
+        return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoList.MapToTodoListModel()));
     }
 
     [HttpGet("{id:long}/with-tasks")]
@@ -313,18 +421,31 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         var foundTodoList = await this.todoListService.GetByIdIncludingTasksAsync(id);
 
         if (foundTodoList == null)
         {
-            return this.NotFound($"Todo list by id '{id}' not found.");
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
         }
 
         this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-        return this.Ok(foundTodoList.MapToTodoListModel());
+        return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoList.MapToTodoListModel()));
     }
 
     [HttpPost("{id:long}/editors/{editorId:long}")]
@@ -338,7 +459,18 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -347,7 +479,9 @@ public class TodoListController : ControllerBase
 
             if (foundTodoList == null)
             {
-                return this.NotFound($"Todo list by id '{id}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
             }
 
             if (!await this.authorizationService.
@@ -356,7 +490,9 @@ public class TodoListController : ControllerBase
                 foundTodoList,
                 Policies.MustBeOwnerOfTodoList))
             {
-                return this.Forbid();
+                return this.StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ApiResponse.ErrorResponse($"User with id {this.User.GetId() ?? 0} is not allowed to add editors to todo list by id {id}!"));
             }
 
             await this.todoListService.AddEditorToTodoListAsync(id, editorId);
@@ -366,12 +502,16 @@ public class TodoListController : ControllerBase
         }
         catch (EntityNotFoundException ex)
         {
-            return this.NotFound(ex.Message);
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse(ex.Message));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex, "An error occured while adding editor to todo list!");
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while adding editor to todo list!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while adding editor to todo list!"));
         }
     }
 
@@ -386,7 +526,18 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
@@ -395,7 +546,9 @@ public class TodoListController : ControllerBase
 
             if (foundTodoList == null)
             {
-                return this.NotFound($"Todo list by id '{id}' not found.");
+                return this.StatusCode(
+                    StatusCodes.Status404NotFound,
+                    ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
             }
 
             if (!await this.authorizationService.
@@ -404,7 +557,9 @@ public class TodoListController : ControllerBase
                 foundTodoList,
                 Policies.MustBeOwnerOfTodoList))
             {
-                return this.Forbid();
+                return this.StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ApiResponse.ErrorResponse($"User with id {this.User.GetId() ?? 0} is not allowed to remove editors from todo list by id {id}!"));
             }
 
             await this.todoListService.RemoveEditorFromTodoListAsync(id, editorId);
@@ -414,12 +569,16 @@ public class TodoListController : ControllerBase
         }
         catch (EntityNotFoundException ex)
         {
-            return this.NotFound(ex.Message);
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse(ex.Message));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex, "An error occured while removing editor from todo list!");
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while removing editor from todo list!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while removing editor from todo list!"));
         }
     }
 
@@ -433,22 +592,37 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
         {
             var result = await this.todoListService.IsAllowedToEditListByUserAsync(id, userId);
-            return this.Ok(result);
+            return this.Ok(ApiResponseFactory.SuccessResponse(result));
         }
         catch (EntityNotFoundException ex)
         {
-            return this.NotFound(ex.Message);
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse(ex.Message));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex, "An error occured while checking editor access for user!");
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while checking editor access for user!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while checking editor access for user!"));
         }
     }
 
@@ -462,22 +636,37 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
         {
             var result = await this.todoListService.AreAllowedToEditListByUsersAsync(id, userIds);
-            return this.Ok(result);
+            return this.Ok(ApiResponseFactory.SuccessResponse(result));
         }
         catch (EntityNotFoundException ex)
         {
-            return this.NotFound(ex.Message);
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse(ex.Message));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex, "An error occured while checking editor access for user!");
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while checking editor access for user!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while checking editor access for user!"));
         }
     }
 
@@ -491,22 +680,37 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            return this.BadRequest(this.ModelState.Values.SelectMany(model => model.Errors).Select(e => e.ErrorMessage));
+            var errorDetails = new
+            {
+                Title = "Validation Failed",
+                Status = StatusCodes.Status400BadRequest,
+                Errors = this.ModelState
+                    .Where(ms => ms.Value!.Errors.Any())
+                    .ToDictionary(
+                        ms => ms.Key,
+                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+            };
+
+            return this.BadRequest(errorDetails);
         }
 
         try
         {
             var result = await this.todoListService.GetEditorsOfTodoListByIdAsync(id);
-            return this.Ok(result);
+            return this.Ok(ApiResponseFactory.SuccessResponse(result));
         }
         catch (EntityNotFoundException ex)
         {
-            return this.NotFound(ex.Message);
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse(ex.Message));
         }
         catch (DbUpdateException ex)
         {
             this.logger.LogError(ex, "An error occured while getting editors of todo list!");
-            return this.StatusCode(StatusCodes.Status500InternalServerError, "An error occured while checking editor access for user!");
+            return this.StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse.ErrorResponse("An error occured while getting editors of todo list!"));
         }
     }
 }

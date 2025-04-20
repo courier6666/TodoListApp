@@ -2,6 +2,7 @@
 
 @{
     bool isAuthenticated = context?.HttpContext?.User.IsUserAuthenticated() ?? false;
+    var error = this.TempData["Error"] as string ?? string.Empty;
 }
 
 <!DOCTYPE html>
@@ -14,7 +15,14 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/font-awesome/css/all.css" />
 </head>
-<body class="bg-dark text-light">
+<body class="bg-dark text-light position-relative">
+    @if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div id="errorPopup" class="position-fixed start-50 translate-middle-x bg-white text-black p-2 rounded shadow" style="z-index: 1050; top: 20px;">
+            <p class="mb-0 text-danger">@error</p>
+            <button type="button" class="btn-close float-end" aria-label="Close" onclick='document.getElementById("errorPopup").style.display = "none";'></button>
+        </div>
+    }
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary shadow-sm">
             <div class="container-fluid">
