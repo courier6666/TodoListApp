@@ -48,32 +48,14 @@ public class TodoListController : ControllerBase
         if (todoList == null)
         {
             this.ModelState.AddModelError("Todo list is null.", "Todo list is null!");
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-        .Where(ms => ms.Value!.Errors.Any())
-        .ToDictionary(
-            ms => ms.Key,
-            ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
 
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -107,16 +89,7 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -168,16 +141,7 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -254,16 +218,7 @@ public class TodoListController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -291,16 +246,7 @@ public class TodoListController : ControllerBase
         {
             this.logger.LogError(ex.Message);
             this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -328,16 +274,7 @@ public class TodoListController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -365,16 +302,7 @@ public class TodoListController : ControllerBase
         {
             this.logger.LogError(ex.Message);
             this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -388,16 +316,7 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -421,16 +340,7 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -459,16 +369,7 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -526,16 +427,7 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -592,16 +484,7 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -636,16 +519,7 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -680,16 +554,7 @@ public class TodoListController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -712,5 +577,19 @@ public class TodoListController : ControllerBase
                 StatusCodes.Status500InternalServerError,
                 ApiResponse.ErrorResponse("An error occured while getting editors of todo list!"));
         }
+    }
+
+    private object CreateValidationErrorResponse()
+    {
+        return new
+        {
+            Title = "Validation Failed",
+            Status = StatusCodes.Status400BadRequest,
+            Errors = this.ModelState
+                .Where(ms => ms.Value!.Errors.Any())
+                .ToDictionary(
+                    ms => ms.Key,
+                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
+        };
     }
 }

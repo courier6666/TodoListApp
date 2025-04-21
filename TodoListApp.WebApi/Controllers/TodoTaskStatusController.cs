@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.SharedFeatures.Factories;
 using TodoListApp.SharedFeatures.Models;
+using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
 
@@ -26,16 +27,7 @@ public class TodoTaskStatusController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }

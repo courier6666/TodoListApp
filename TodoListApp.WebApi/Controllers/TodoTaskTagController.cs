@@ -48,32 +48,14 @@ public class TodoTaskTagController : ControllerBase
         if (todoTaskTag == null)
         {
             this.ModelState.AddModelError("Todo task tag is null!", "Todo task tag is null!");
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
 
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -85,16 +67,7 @@ public class TodoTaskTagController : ControllerBase
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
                 this.ModelState.AddModelError("Tag already exists.", $"Tag already exists with such name - '{todoTaskTag.TagName}'.");
-                var errorDetails = new
-                {
-                    Title = "Validation Failed",
-                    Status = StatusCodes.Status400BadRequest,
-                    Errors = this.ModelState
-                        .Where(ms => ms.Value!.Errors.Any())
-                        .ToDictionary(
-                            ms => ms.Key,
-                            ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-                };
+                var errorDetails = this.CreateValidationErrorResponse();
 
                 return this.BadRequest(errorDetails);
             }
@@ -132,16 +105,7 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -183,32 +147,14 @@ public class TodoTaskTagController : ControllerBase
         if (todoTaskTag == null)
         {
             this.ModelState.AddModelError("Todo task tag is null!", "Todo task tag is null!");
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
 
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -220,16 +166,7 @@ public class TodoTaskTagController : ControllerBase
             {
                 this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
                 this.ModelState.AddModelError("Tag already exists.", $"Tag already exists with such name - '{todoTaskTag.TagName}'.");
-                var errorDetails = new
-                {
-                    Title = "Validation Failed",
-                    Status = StatusCodes.Status400BadRequest,
-                    Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-                };
+                var errorDetails = this.CreateValidationErrorResponse();
 
                 return this.BadRequest(errorDetails);
             }
@@ -269,16 +206,7 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -304,16 +232,7 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -353,16 +272,7 @@ public class TodoTaskTagController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -389,16 +299,7 @@ public class TodoTaskTagController : ControllerBase
         {
             this.logger.LogError(ex.Message);
             this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -415,16 +316,7 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-                    };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -481,16 +373,7 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -618,16 +501,7 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -664,16 +538,7 @@ public class TodoTaskTagController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                .Where(ms => ms.Value!.Errors.Any())
-                .ToDictionary(
-                    ms => ms.Key,
-                    ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }

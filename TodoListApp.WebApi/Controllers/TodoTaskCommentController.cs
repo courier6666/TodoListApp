@@ -40,16 +40,7 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -90,16 +81,7 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -156,16 +138,7 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -186,16 +159,7 @@ public class TodoTaskCommentController : ControllerBase
             if (foundTodoTaskComment.TaskId != todoTaskComment.TaskId)
             {
                 this.ModelState.AddModelError("Task id mismatch.", "Todo task comment's task id must not be modified! Provide comment's original task id!");
-                var errorDetails = new
-                {
-                    Title = "Validation Failed",
-                    Status = StatusCodes.Status400BadRequest,
-                    Errors = this.ModelState
-                        .Where(ms => ms.Value!.Errors.Any())
-                        .ToDictionary(
-                            ms => ms.Key,
-                            ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-                };
+                var errorDetails = this.CreateValidationErrorResponse();
 
                 return this.BadRequest(errorDetails);
             }
@@ -262,16 +226,7 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -297,16 +252,7 @@ public class TodoTaskCommentController : ControllerBase
     {
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -346,16 +292,7 @@ public class TodoTaskCommentController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -381,16 +318,7 @@ public class TodoTaskCommentController : ControllerBase
         {
             this.logger.LogError(ex.Message);
             this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -419,16 +347,7 @@ public class TodoTaskCommentController : ControllerBase
 
         if (!this.ModelState.IsValid)
         {
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
@@ -464,16 +383,7 @@ public class TodoTaskCommentController : ControllerBase
         {
             this.logger.LogError(ex.Message);
             this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
-            var errorDetails = new
-            {
-                Title = "Validation Failed",
-                Status = StatusCodes.Status400BadRequest,
-                Errors = this.ModelState
-                    .Where(ms => ms.Value!.Errors.Any())
-                    .ToDictionary(
-                        ms => ms.Key,
-                        ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-            };
+            var errorDetails = this.CreateValidationErrorResponse();
 
             return this.BadRequest(errorDetails);
         }
