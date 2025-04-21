@@ -392,7 +392,7 @@ public class TodoListController : Controller
     [HttpPost]
     [Route("TodoList/{id:long}/Editors/Add/{userId:long}")]
     [Authorize]
-    public async Task<IActionResult> AddEditor(long id, long userId, [FromForm] string? returnUrl = "/")
+    public async Task<IActionResult> AddEditor(long id, long userId, [FromForm] string? returnUrl)
     {
         if (!this.ModelState.IsValid)
         {

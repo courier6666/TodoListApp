@@ -109,11 +109,13 @@ public class TodoTaskController : Controller
     [HttpGet]
     [Route("TodoList/{id:long}/AddTodoTask")]
     [Authorize]
-    public async Task<IActionResult> AddTodoTask(long id, [FromQuery] string? returnUrl = "/")
+    public async Task<IActionResult> AddTodoTask(long id, [FromQuery] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
@@ -136,7 +138,7 @@ public class TodoTaskController : Controller
             return this.Forbid();
         }
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
 
         return this.View("AddTodoTask", new TodoTaskModel()
         {
@@ -149,9 +151,11 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("TodoList/{id:long}/AddTodoTask")]
     [Authorize]
-    public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] ICollection<TodoTaskTagModel>? tagsAdded = null, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] ICollection<TodoTaskTagModel>? tagsAdded = null, [FromForm] Uri? returnUrl = null)
     {
         ArgumentNullException.ThrowIfNull(todoTaskModel);
+
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
 
         todoTaskModel.Tags = tagsAdded;
 
@@ -163,7 +167,7 @@ public class TodoTaskController : Controller
             return this.StatusCode(foundTodoList.StatusCode);
         }
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         if (!this.ModelState.IsValid)
         {
             return this.View("AddTodoTask", todoTaskModel);
@@ -183,17 +187,19 @@ public class TodoTaskController : Controller
             return this.View("AddTodoTask", todoTaskModel);
         }
 
-        return this.RedirectToAction("Details", "TodoList", new { id, returnUrl });
+        return this.RedirectToAction("Details", "TodoList", new { id, returnUrlRes });
     }
 
     [HttpGet]
     [Route("TodoTask/Delete/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> Delete(long id, [FromQuery] string? returnUrl = "/")
+    public async Task<IActionResult> Delete(long id, [FromQuery] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoTaskWebApiService.GetByIdWithListAsync(id);
@@ -216,18 +222,20 @@ public class TodoTaskController : Controller
             return this.Forbid();
         }
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         return this.View("Delete", todoTask.MapTodoTaskModelOnly());
     }
 
     [HttpPost]
     [Route("TodoTask/Delete/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> DeleteRequest(long id, [FromForm] string? returnUrl = "/")
+    public async Task<IActionResult> DeleteRequest(long id, [FromForm] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoTaskWebApiService.DeleteAsync(id);
@@ -238,18 +246,20 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrlRes);
     }
 
     [HttpGet]
     [Route("TodoTask/Edit/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> Edit(long id, [FromQuery] string? returnUrl = "/")
+    public async Task<IActionResult> Edit(long id, [FromQuery] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            this.ViewData["returnUrlReferal"] = returnUrl ?? "/";
-            return this.Redirect(returnUrl ?? "/");
+            this.ViewData["returnUrlReferal"] = returnUrlRes ?? "/";
+            return this.Redirect(returnUrlRes ?? "/");
         }
 
         var result = await this.todoTaskWebApiService.GetByIdWithListAsync(id);
@@ -272,7 +282,7 @@ public class TodoTaskController : Controller
             return this.Forbid();
         }
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         return this.View("Edit", todoTask.MapTodoTaskModelOnly());
     }
 
@@ -280,11 +290,13 @@ public class TodoTaskController : Controller
     [Route("TodoTask/Edit/{id:long}")]
     [ValidateAntiForgeryToken]
     [Authorize]
-    public async Task<IActionResult> Edit(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> Edit(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] Uri? returnUrl = null)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            this.ViewData["returnUrlReferal"] = returnUrl;
+            this.ViewData["returnUrlReferal"] = returnUrlRes;
             return this.View("Edit", todoTaskModel);
         }
 
@@ -299,7 +311,7 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrlRes);
     }
 
     [HttpGet]
@@ -375,11 +387,13 @@ public class TodoTaskController : Controller
 
     [HttpGet]
     [Route("TodoTask/Details/{id:long}")]
-    public async Task<IActionResult> Details(long id, [FromQuery] string? returnUrl = "/", [FromQuery] int page = 1)
+    public async Task<IActionResult> Details(long id, [FromQuery] Uri? returnUrl = null, [FromQuery] int page = 1)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoTaskWebApiService.GetByIdWithListAsync(id);
@@ -404,7 +418,7 @@ public class TodoTaskController : Controller
 
         string assigneeName = await this.userManager.GetFullNameOfUserByIdAsync(todoTask.AssigneeId ?? 0);
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         this.ViewData["commentsUsersFullNames"] =
             await this.userManager.GetFullNamesOfUsersByIds(comments.Items.Select(c => c.AuthorId));
 
@@ -433,11 +447,13 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Start")]
     [Authorize]
-    public async Task<IActionResult> StartAssignedTask(long taskId, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> StartAssignedTask(long taskId, [FromForm] Uri? returnUrl = null)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(taskId, (long)TaskStatusId.InProgress);
@@ -447,17 +463,19 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrlRes);
     }
 
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Complete")]
     [Authorize]
-    public async Task<IActionResult> CompleteAssignedTask(long taskId, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> CompleteAssignedTask(long taskId, [FromForm] Uri? returnUrl = null)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoTaskWebApiService.ChangeAssignedTaskStatusWithStatusIdAsync(taskId, (long)TaskStatusId.Completed);
@@ -467,17 +485,19 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrlRes);
     }
 
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Resume")]
     [Authorize]
-    public async Task<IActionResult> ResumeAssignedTask(long taskId, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> ResumeAssignedTask(long taskId, [FromForm] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrlRes);
         }
 
         var resultFoundTask = await this.todoTaskWebApiService.GetByIdAsync(taskId);
@@ -500,17 +520,19 @@ public class TodoTaskController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrlRes);
     }
 
     [HttpGet]
     [Route("TodoTask/{taskId:long}/Assignee")]
     [Authorize]
-    public async Task<IActionResult> Assign(long taskId, [FromQuery] string? userName = "", [FromQuery] string? returnUrl = "/", [FromQuery] int page = 1)
+    public async Task<IActionResult> Assign(long taskId, [FromQuery] string? userName = "", [FromQuery] Uri? returnUrl = null, [FromQuery] int page = 1)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var resultFoundTodoTask = await this.todoTaskWebApiService.GetByIdWithListAsync(taskId);
@@ -536,7 +558,7 @@ public class TodoTaskController : Controller
 
         var users = await this.userManager.GetUsersByUserNamePagedAsync(this.pageSize, page, userName ?? string.Empty);
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         return this.View("Assignee", new TodoTaskAssigneeViewModel()
         {
             Assignee = foundUser,
@@ -558,11 +580,13 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("TodoTask/{taskId:long}/Assignee")]
     [Authorize]
-    public async Task<IActionResult> SetAssignee(long taskId, [FromForm] long? assigneeId = null, [FromForm] string? returnUrl = "/")
+    public async Task<IActionResult> SetAssignee(long taskId, [FromForm] long? assigneeId = null, [FromForm] Uri? returnUrl = null)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var resultFoundTodoTask = await this.todoTaskWebApiService.GetByIdWithListAsync(taskId);
@@ -600,6 +624,6 @@ public class TodoTaskController : Controller
             return this.StatusCode(updateResult.StatusCode);
         }
 
-        return this.Redirect(returnUrl ?? "/");
+        return this.Redirect(returnUrlRes);
     }
 }

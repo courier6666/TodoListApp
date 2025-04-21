@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging.Configuration;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.Helpers;

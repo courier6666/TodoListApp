@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 using TodoListApp.WebApp.Data;
 using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.Identity;
-using TodoListApp.WebApp.Middleware;
 using TodoListApp.WebApp.Options;
 using TodoListApp.WebApp.Services;
 using TodoListApp.WebApp.Services.Interfaces;

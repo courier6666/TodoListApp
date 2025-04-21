@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Internal;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Paging;
