@@ -196,7 +196,7 @@ public class TodoTaskController : Controller
             return this.Redirect(returnUrl ?? "/");
         }
 
-        var result = await this.todoTaskWebApiService.GetByIdAsync(id);
+        var result = await this.todoTaskWebApiService.GetByIdWithListAsync(id);
 
         if (result.Failed)
         {
