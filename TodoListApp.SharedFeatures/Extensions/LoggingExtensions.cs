@@ -1,6 +1,7 @@
 using System.Globalization;
+using Microsoft.Extensions.Logging;
 
-namespace TodoListApp.WebApi.Extensions;
+namespace TodoListApp.SharedFeatures.Extensions;
 
 public static class LoggingExtensions
 {
@@ -15,6 +16,12 @@ public static class LoggingExtensions
             LogLevel.Warning,
             new EventId(2, nameof(ValidationFailed)),
             "Validation failed: {Errors}");
+
+    private static readonly Action<ILogger, string, Exception?> Warning =
+        LoggerMessage.Define<string>(
+            LogLevel.Warning,
+            new EventId(2, nameof(Warning)),
+            "Warning: {Message}");
 
     private static readonly Action<ILogger, string, Exception?> ErrorOccurred =
         LoggerMessage.Define<string>(
@@ -33,11 +40,6 @@ public static class LoggingExtensions
         GeneralInfo(logger, message, null);
     }
 
-    public static void LogGeneralInfo(this ILogger logger, string message, params object?[] objects)
-    {
-        GeneralInfo(logger, string.Format(CultureInfo.InvariantCulture, message, objects), null);
-    }
-
     public static void LogRequestHandledSuccessfully(this ILogger logger, string route)
     {
         RequestHandledSuccessfully(logger, route, null);
@@ -51,5 +53,15 @@ public static class LoggingExtensions
     public static void LogErrorOccurred(this ILogger logger, string message, Exception ex)
     {
         ErrorOccurred(logger, message, ex);
+    }
+
+    public static void LogErrorOccurred(this ILogger logger, string message)
+    {
+        ErrorOccurred(logger, message, null);
+    }
+
+    public static void LogWarningDelegate(this ILogger logger, string message)
+    {
+        Warning(logger, message, null);
     }
 }

@@ -1,10 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 using TodoListApp.SharedFeatures;
 using TodoListApp.SharedFeatures.Models;
 using TodoListApp.SharedFeatures.Paging;
@@ -27,6 +23,8 @@ namespace TodoListApp.WebApp.Services
 
         public TodoTaskCommentWebApiService(IHttpClientFactory clientFactory)
         {
+            ArgumentNullException.ThrowIfNull(clientFactory);
+
             this.httpClient = clientFactory.CreateClient("TodoListAppWebApi");
         }
 

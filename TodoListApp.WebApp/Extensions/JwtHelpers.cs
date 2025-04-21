@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using TodoListApp.WebApp.Identity;
@@ -8,7 +7,7 @@ namespace TodoListApp.WebApp.Extensions;
 
 public static class JwtHelpers
 {
-    public static List<Claim> GetClaims(this AppUser user, UserManager<AppUser> userManager)
+    public static ICollection<Claim> GetClaims(this AppUser user, UserManager<AppUser> userManager)
     {
         ArgumentNullException.ThrowIfNull(user);
         ArgumentNullException.ThrowIfNull(userManager);

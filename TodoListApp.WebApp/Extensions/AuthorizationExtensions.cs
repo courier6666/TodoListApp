@@ -19,37 +19,37 @@ public static class AuthorizationExtensions
                 _ = policy.AddRequirements(new MustBeAdminRequirement());
             });
 
-            // must be owner of todo list
+            // must be owner of list
             options.AddPolicy(Policies.MustBeOwnerOfTodoList, policy =>
             {
                 _ = policy.AddRequirements(new MustBeOwnerOfTodoListRequirement());
             });
 
-            // must be owner of todo task
+            // must be owner of task
             options.AddPolicy(Policies.MustBeOwnerOfTodoTask, policy =>
             {
                 _ = policy.AddRequirements(new MustBeOwnerOfTodoTaskRequirement());
             });
 
-            // must be owner of todo task comment
+            // must be owner of task comment
             options.AddPolicy(Policies.MustBeOwnerOfTodoTaskComment, policy =>
             {
                 _ = policy.AddRequirements(new MustBeOwnerOfTodoTaskCommentRequirement());
             });
 
-            // must be editor of todo list
+            // must be editor of list
             options.AddPolicy(Policies.MustBeEditorOfTodoList, policy =>
             {
                 _ = policy.AddRequirements(new MustBeEditorOfTodoListRequirement());
             });
 
-            // must be editor of todo task
+            // must be editor of task
             options.AddPolicy(Policies.MustBeEditorOfTodoTask, policy =>
             {
                 _ = policy.AddRequirements(new MustBeEditorOfTodoTaskRequirement());
             });
 
-            // must be editor of todo task comment
+            // must be editor of task comment
             options.AddPolicy(Policies.MustBeEditorOfTodoTaskComment, policy =>
             {
                 _ = policy.AddRequirements(new MustBeEditorOfTodoTaskCommentRequirement());

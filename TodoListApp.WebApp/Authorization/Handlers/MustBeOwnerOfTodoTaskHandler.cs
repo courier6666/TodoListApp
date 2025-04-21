@@ -2,13 +2,12 @@ using Microsoft.AspNetCore.Authorization;
 using TodoListApp.WebApp.Authorization.Requirements;
 using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.Models;
-using TodoListApp.WebApp.Services.Interfaces;
 
 namespace TodoListApp.WebApp.Authorization.Handlers;
 
 public class MustBeOwnerOfTodoTaskHandler : AuthorizationHandler<MustBeOwnerOfTodoTaskRequirement, TodoTask>
 {
-    protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeOwnerOfTodoTaskRequirement requirement, TodoTask resource)
+    protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeOwnerOfTodoTaskRequirement requirement, TodoTask resource)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(resource);
@@ -17,12 +16,12 @@ public class MustBeOwnerOfTodoTaskHandler : AuthorizationHandler<MustBeOwnerOfTo
 
         if (userId == null)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         if (resource.TodoList == null)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         if (resource.TodoList.AuthorId == userId)
@@ -33,5 +32,7 @@ public class MustBeOwnerOfTodoTaskHandler : AuthorizationHandler<MustBeOwnerOfTo
         {
             context.Fail(new AuthorizationFailureReason(this, $"User by id '{userId}' is not the owner of todo task by id '{resource.Id}'."));
         }
+
+        return Task.CompletedTask;
     }
 }

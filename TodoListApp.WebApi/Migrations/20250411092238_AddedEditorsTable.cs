@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -10,17 +10,19 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.CreateTable(
                 name: "TodoListEditors",
                 columns: table => new
                 {
                     TodoListId = table.Column<long>(type: "bigint", nullable: false),
-                    UserId = table.Column<long>(type: "bigint", nullable: false)
+                    UserId = table.Column<long>(type: "bigint", nullable: false),
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_TodoListEditors", x => new { x.TodoListId, x.UserId });
-                    table.ForeignKey(
+                    _ = table.PrimaryKey("PK_TodoListEditors", x => new { x.TodoListId, x.UserId });
+                    _ = table.ForeignKey(
                         name: "FK_TodoListEditors_TodoLists_TodoListId",
                         column: x => x.TodoListId,
                         principalTable: "TodoLists",
@@ -32,7 +34,9 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.DropTable(
                 name: "TodoListEditors");
         }
     }

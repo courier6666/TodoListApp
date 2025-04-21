@@ -10,17 +10,17 @@ public class TodoListDbContext : DbContext
     {
     }
 
-    public DbSet<TodoListEntity> TodoLists { get; set; }
+    public DbSet<TodoListEntity> TodoLists { get; set; } = default!;
 
-    public DbSet<TodoTaskEntity> TodoTasks { get; set; }
+    public DbSet<TodoTaskEntity> TodoTasks { get; set; } = default!;
 
-    public DbSet<TodoTaskStatusEntity> TodoTasksStatuses { get; set; }
+    public DbSet<TodoTaskStatusEntity> TodoTasksStatuses { get; set; } = default!;
 
-    public DbSet<TodoTaskTagEntity> TodoTaskTags { get; set; }
+    public DbSet<TodoTaskTagEntity> TodoTaskTags { get; set; } = default!;
 
-    public DbSet<TodoTaskCommentEntity> TodoTaskComments { get; set; }
+    public DbSet<TodoTaskCommentEntity> TodoTaskComments { get; set; } = default!;
 
-    public DbSet<TodoListEditorEntity> TodoListEditors { get; set; }
+    public DbSet<TodoListEditorEntity> TodoListEditors { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

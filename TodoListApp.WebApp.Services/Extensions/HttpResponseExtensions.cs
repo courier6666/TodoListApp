@@ -1,9 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Models.Api;
 using TodoListApp.WebApp.Models.Factories;
@@ -13,6 +8,8 @@ public static class HttpResponseExtensions
 {
     public static async Task<Result<T>> ProccessBadRequestAsync<T>(this HttpResponseMessage response, CancellationToken? token = null)
     {
+        ArgumentNullException.ThrowIfNull(response);
+
         var badRequestResponse = await response.Content.ReadFromJsonAsync<BadRequestModel>(cancellationToken: token ?? CancellationToken.None);
 
         if (badRequestResponse is null)
@@ -32,6 +29,8 @@ public static class HttpResponseExtensions
 
     public static async Task<Result> ProccessBadRequestAsync(this HttpResponseMessage response, CancellationToken? token = null)
     {
+        ArgumentNullException.ThrowIfNull(response);
+
         var badRequestResponse = await response.Content.ReadFromJsonAsync<BadRequestModel>(cancellationToken: token ?? CancellationToken.None);
 
         if (badRequestResponse is null)

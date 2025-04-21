@@ -538,6 +538,5 @@ namespace TodoListApp.WebApp.Services
                 apiResponse.Data!,
                 (int)response.StatusCode);
         }
-
     }
 }

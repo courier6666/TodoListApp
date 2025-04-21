@@ -18,6 +18,7 @@ public class TodoListAppUserDbContext : IdentityDbContext<AppUser, IdentityRole<
 
         ArgumentNullException.ThrowIfNull(builder);
 
-        _ = builder.ApplyConfigurationsFromAssembly(Assembly.GetAssembly(typeof(TodoListAppUserDbContext))!);
+        _ = builder.ApplyConfigurationsFromAssembly(Assembly.GetAssembly(typeof(TodoListAppUserDbContext))
+            !);
     }
 }

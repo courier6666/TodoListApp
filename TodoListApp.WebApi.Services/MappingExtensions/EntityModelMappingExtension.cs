@@ -7,6 +7,8 @@ public static class EntityModelMappingExtension
 {
     public static TodoList MapToTodoListOnly(this TodoListEntity entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         return new TodoList()
         {
             Id = entity.Id,
@@ -18,6 +20,8 @@ public static class EntityModelMappingExtension
 
     public static TodoList MapToTodoList(this TodoListEntity entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         return new TodoList()
         {
             Id = entity.Id,
@@ -30,6 +34,8 @@ public static class EntityModelMappingExtension
 
     public static TodoListEntity MapToTodoListEntity(this TodoList todoList)
     {
+        ArgumentNullException.ThrowIfNull(todoList);
+
         return new TodoListEntity()
         {
             Id = todoList.Id,
@@ -41,6 +47,9 @@ public static class EntityModelMappingExtension
 
     public static void MapToExistingTodoListEntity(this TodoList todoList, TodoListEntity entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+        ArgumentNullException.ThrowIfNull(todoList);
+
         entity.Title = todoList.Title;
         entity.Description = todoList.Description;
         entity.AuthorId = todoList.AuthorId;
@@ -48,6 +57,8 @@ public static class EntityModelMappingExtension
 
     public static TodoTask MapToTodoTask(this TodoTaskEntity entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         return new TodoTask()
         {
             Id = entity.Id,
@@ -71,6 +82,8 @@ public static class EntityModelMappingExtension
 
     public static TodoTask MapToTodoTaskNoCommentsWithList(this TodoTaskEntity entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         return new TodoTask()
         {
             Id = entity.Id,
@@ -94,6 +107,8 @@ public static class EntityModelMappingExtension
 
     public static TodoTask MapToTodoTaskWithList(this TodoTaskEntity entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         return new TodoTask()
         {
             Id = entity.Id,
@@ -118,6 +133,9 @@ public static class EntityModelMappingExtension
 
     public static void MapToExistingTodoTaskEntity(this TodoTask todoTask, TodoTaskEntity entity, bool ignoreStatusProperty = true)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+        ArgumentNullException.ThrowIfNull(todoTask);
+
         entity.Id = todoTask.Id;
         entity.AssigneeId = todoTask.AssigneeId;
         entity.CreatedDate = todoTask.CreatedDate;
@@ -136,6 +154,8 @@ public static class EntityModelMappingExtension
 
     public static TodoTaskEntity MapToTodoTaskEntity(this TodoTask todoTask)
     {
+        ArgumentNullException.ThrowIfNull(todoTask);
+
         return new TodoTaskEntity()
         {
             Id = todoTask.Id,
@@ -156,6 +176,8 @@ public static class EntityModelMappingExtension
 
     public static TodoTaskEntity MapToTodoTaskEntityNoTags(this TodoTask todoTask)
     {
+        ArgumentNullException.ThrowIfNull(todoTask);
+
         return new TodoTaskEntity()
         {
             Id = todoTask.Id,
@@ -171,6 +193,8 @@ public static class EntityModelMappingExtension
 
     public static TodoTaskTag MapToTodoTaskTag(this TodoTaskTagEntity tag)
     {
+        ArgumentNullException.ThrowIfNull(tag);
+
         return new TodoTaskTag()
         {
             Id = tag.Id,
@@ -181,6 +205,8 @@ public static class EntityModelMappingExtension
 
     public static TodoTaskTagEntity MapToTodoTaskTag(this TodoTaskTag tag)
     {
+        ArgumentNullException.ThrowIfNull(tag);
+
         return new TodoTaskTagEntity()
         {
             Id = tag.Id,
@@ -190,6 +216,8 @@ public static class EntityModelMappingExtension
 
     public static TodoTaskComment MapToTodoTaskComment(this TodoTaskCommentEntity comment)
     {
+        ArgumentNullException.ThrowIfNull(comment);
+
         return new TodoTaskComment()
         {
             Id = comment.Id,
@@ -203,18 +231,22 @@ public static class EntityModelMappingExtension
 
     public static TodoTaskComment MapToTodoTaskCommentOnly(this TodoTaskCommentEntity comment)
     {
+        ArgumentNullException.ThrowIfNull(comment);
+
         return new TodoTaskComment()
         {
             Id = comment.Id,
             Content = comment.Content,
             CreatedAt = comment.CreatedAt,
             TaskId = comment.TaskId,
-            AuthorId = comment.AuthorId
+            AuthorId = comment.AuthorId,
         };
     }
 
     public static TodoTaskCommentEntity MapToTodoTaskCommentEntity(this TodoTaskComment comment)
     {
+        ArgumentNullException.ThrowIfNull(comment);
+
         var newCommentEntity = new TodoTaskCommentEntity()
         {
             Id = comment.Id,

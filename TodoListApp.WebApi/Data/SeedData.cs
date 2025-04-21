@@ -3,14 +3,12 @@ using TodoListApp.DatabaseAccess.Entities;
 
 namespace TodoListApp.WebApi.Data;
 
-public static class SeedData
+internal static class SeedData
 {
     public static void EnsureDbPopulated(this IApplicationBuilder app)
     {
         using var scope = app.ApplicationServices.CreateScope();
         using var context = scope.ServiceProvider.GetRequiredService<TodoListDbContext>();
-
-        return;
 
         context.TodoLists.AddRange(
             new TodoListEntity
@@ -78,9 +76,8 @@ public static class SeedData
                     new TodoTaskEntity { Title = "Set up social media ads", Description = "Launch paid campaigns on social platforms", TaskDueDate = DateTime.Now.AddDays(25), StatusId = 1 },
                     new TodoTaskEntity { Title = "Optimize SEO strategy", Description = "Improve website ranking on search engines", TaskDueDate = DateTime.Now.AddDays(30), StatusId = 1 },
                 },
-            }
-        );
+            });
 
-        context.SaveChanges();
+        _ = context.SaveChanges();
     }
 }

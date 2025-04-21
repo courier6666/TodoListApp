@@ -4,10 +4,10 @@ using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures.QueryFilters;
-using TodoListApp.WebApi.Services.Models;
-using TodoListApp.WebApi.Services.Models.Enums;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
+using TodoListApp.WebApi.Services.Models;
+using TodoListApp.WebApi.Services.Models.Enums;
 
 namespace TodoListApp.WebApi.Services;
 public class TodoTaskDatabaseService : ITodoTaskDatabaseService
@@ -103,7 +103,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         }
 
         // formating status name
-        status = status.Trim();
+        status = status?.Trim() ?? string.Empty;
 
         var foundStatus = await this.dbContext.TodoTasksStatuses.
             FirstOrDefaultAsync(s => s.StatusName == status, token ?? CancellationToken.None);
@@ -150,7 +150,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         }
 
         // formating status name
-        status = status.Trim();
+        status = status?.Trim() ?? string.Empty;
 
         var foundStatus = await this.dbContext.TodoTasksStatuses.
             FirstOrDefaultAsync(s => s.StatusName == status, token ?? CancellationToken.None);
@@ -617,6 +617,4 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         return query;
     }
-
-
 }

@@ -15,6 +15,8 @@ public class TodoTaskStatusWebApiService : ITodoTaskStatusWebApiService
 
     public TodoTaskStatusWebApiService(IHttpClientFactory clientFactory)
     {
+        ArgumentNullException.ThrowIfNull(clientFactory);
+
         this.httpClient = clientFactory.CreateClient("TodoListAppWebApi");
     }
 

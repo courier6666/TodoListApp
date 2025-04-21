@@ -1,9 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http.Json;
-using System.Text;
-using System.Threading.Tasks;
 using TodoListApp.SharedFeatures;
 using TodoListApp.SharedFeatures.Models;
 using TodoListApp.SharedFeatures.Paging;
@@ -23,6 +18,8 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
 
     public TodoTaskSearchByTagWebApiService(IHttpClientFactory clientFactory)
     {
+        ArgumentNullException.ThrowIfNull(clientFactory);
+
         this.httpClient = clientFactory.CreateClient("TodoListAppWebApi");
     }
 

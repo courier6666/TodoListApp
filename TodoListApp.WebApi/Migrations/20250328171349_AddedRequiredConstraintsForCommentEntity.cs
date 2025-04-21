@@ -1,4 +1,3 @@
-﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -11,7 +10,9 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<DateTime>(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.AddColumn<DateTime>(
                 name: "CreatedAt",
                 table: "TodoTaskCommentEntity",
                 type: "datetime2",
@@ -22,7 +23,9 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.DropColumn(
                 name: "CreatedAt",
                 table: "TodoTaskCommentEntity");
         }

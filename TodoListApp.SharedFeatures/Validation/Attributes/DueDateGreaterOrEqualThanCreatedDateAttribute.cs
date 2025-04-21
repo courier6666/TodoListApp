@@ -6,19 +6,19 @@ namespace TodoListApp.SharedFeatures.Validation.Attributes;
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
 public sealed class DueDateGreaterOrEqualThanCreatedDateAttribute : ValidationAttribute
 {
-    private readonly string createDatePropertyName;
-
-    private readonly string dueDatePropertyName;
-
     public DueDateGreaterOrEqualThanCreatedDateAttribute(string createdDatePropertyName, string dueDatePropertyName)
     {
         ArgumentNullException.ThrowIfNull(createdDatePropertyName);
         ArgumentNullException.ThrowIfNull(dueDatePropertyName);
 
-        this.createDatePropertyName = createdDatePropertyName;
-        this.dueDatePropertyName = dueDatePropertyName;
+        this.CreatedDatePropertyName = createdDatePropertyName;
+        this.DueDatePropertyName = dueDatePropertyName;
         this.ErrorMessage = "Due date must be bigger than created date.";
     }
+
+    public string CreatedDatePropertyName { get; }
+
+    public string DueDatePropertyName { get; }
 
     public override bool IsValid(object? value)
     {
@@ -29,9 +29,9 @@ public sealed class DueDateGreaterOrEqualThanCreatedDateAttribute : ValidationAt
 
         Type type = value.GetType();
 
-        PropertyInfo createDateProperty = type.GetProperty(this.createDatePropertyName) ?? throw new ArgumentException($"Provided value does not contain property '{this.createDatePropertyName}'.");
+        PropertyInfo createDateProperty = type.GetProperty(this.CreatedDatePropertyName) ?? throw new ArgumentException($"Provided value does not contain property '{this.CreatedDatePropertyName}'.");
 
-        PropertyInfo dueDateProperty = type.GetProperty(this.dueDatePropertyName) ?? throw new ArgumentException($"Provided value does not contain property '{this.dueDatePropertyName}'.");
+        PropertyInfo dueDateProperty = type.GetProperty(this.DueDatePropertyName) ?? throw new ArgumentException($"Provided value does not contain property '{this.DueDatePropertyName}'.");
 
         DateTime? createdDate = createDateProperty.GetValue(value) as DateTime?;
         DateTime? dueDate = dueDateProperty.GetValue(value) as DateTime?;

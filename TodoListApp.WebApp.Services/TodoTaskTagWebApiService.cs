@@ -22,6 +22,8 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
 
     public TodoTaskTagWebApiService(IHttpClientFactory clientFactory)
     {
+        ArgumentNullException.ThrowIfNull(clientFactory);
+
         this.httpClient = clientFactory.CreateClient("TodoListAppWebApi");
     }
 

@@ -1,9 +1,4 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TodoListApp.SharedFeatures.Validation.Attributes
 {
@@ -16,6 +11,8 @@ namespace TodoListApp.SharedFeatures.Validation.Attributes
         {
             this.symbols = new HashSet<char>(symbols);
         }
+
+        public IReadOnlyCollection<char> Symbols => this.symbols;
 
         public override bool IsValid(object? value)
         {

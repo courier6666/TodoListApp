@@ -13,6 +13,8 @@ public class JwtTokenCookieRetrievalMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
+
         var accessToken = context.Request.Cookies["jwt"];
 
         if (!string.IsNullOrEmpty(accessToken))

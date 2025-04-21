@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
+using TodoListApp.SharedFeatures.Extensions;
 using TodoListApp.SharedFeatures.Factories;
 using TodoListApp.SharedFeatures.Models;
 using TodoListApp.WebApi.Authorization.Constants;
@@ -632,14 +633,6 @@ public class TodoListController : ControllerBase
         {
             this.logger.LogGeneralInfo($"Attempting to retrieve editors for TodoList with ID {id}.");
             var result = await this.todoListService.GetEditorsOfTodoListByIdAsync(id);
-
-            if (result == null || result.Length == 0)
-            {
-                this.logger.LogValidationFailed($"No editors found for TodoList with ID {id}.");
-                return this.StatusCode(
-                    StatusCodes.Status404NotFound,
-                    ApiResponse.ErrorResponse($"No editors found for TodoList with ID {id}."));
-            }
 
             this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
             return this.Ok(ApiResponseFactory.SuccessResponse(result));

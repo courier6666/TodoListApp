@@ -28,7 +28,7 @@ public class JwtHandler
         var signingCredentials = this.GetSigningCredentials();
         var claims = user.GetClaims(this.userManager);
 
-        var tokenOptions = this.GenerateTokenOptions(signingCredentials, claims);
+        var tokenOptions = this.GenerateTokenOptions(signingCredentials, claims.ToList());
 
         return await Task.FromResult(new JwtSecurityTokenHandler().WriteToken(tokenOptions));
     }

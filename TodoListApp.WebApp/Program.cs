@@ -1,17 +1,16 @@
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.WebApp.Data;
+using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.Identity;
 using TodoListApp.WebApp.Middleware;
+using TodoListApp.WebApp.Options;
 using TodoListApp.WebApp.Services;
 using TodoListApp.WebApp.Services.Interfaces;
-using TodoListApp.WebApp.Extensions;
-using System.Net;
-using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Identity.UI.Services;
-using TodoListApp.WebApp.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +37,14 @@ builder.Services.AddHttpClient("TodoListAppWebApi", (services, client) =>
 
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 
-builder.Services.AddDbContext<TodoListAppUserDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("TodoListAppUsers")));
+var connectiongString = builder.Configuration.GetConnectionString("TodoListAppUsers");
+
+if (connectiongString == null)
+{
+    throw new InvalidOperationException("Failed to load connectionc string!");
+}
+
+builder.Services.AddDbContext<TodoListAppUserDbContext>(options => options.UseSqlServer(connectiongString));
 
 builder.Services.AddIdentity<AppUser, IdentityRole<long>>().
     AddEntityFrameworkStores<TodoListAppUserDbContext>().
@@ -60,19 +66,13 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    _ = app.UseExceptionHandler("/Home/Error");
-
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     _ = app.UseHsts();
 }
-else
-{
-    _ = app.UseExceptionHandler("/Error/500");
-}
+
+_ = app.UseExceptionHandler("/Error/500");
 
 app.UseStatusCodePagesWithRedirects("/Error/{0}");
-
-app.UseMiddleware<GlobalExceptionLoggingMiddleware>();
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

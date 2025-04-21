@@ -4,10 +4,10 @@ using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.Authorization.Constants;
 using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.MappingExtension;
-using TodoListApp.WebApp.Models;
 using TodoListApp.WebApp.Services.Interfaces;
 
 namespace TodoListApp.WebApp.Controllers;
+
 public class TodoTaskCommentController : Controller
 {
     private readonly ITodoTaskCommentWebApiService todoTaskCommentWebApiService;
@@ -26,7 +26,7 @@ public class TodoTaskCommentController : Controller
     [HttpPost]
     [Route("TodoTask/{taskId:long}/AddComment")]
     [Authorize]
-    public async Task<IActionResult> AddComment(long taskId, [FromForm] TodoTaskCommentModel todoTaskCommentModel, string returnUrl = "/")
+    public async Task<IActionResult> AddComment(long taskId, [FromForm] TodoTaskCommentModel todoTaskCommentModel, [FromForm] string returnUrl = "/")
     {
         ArgumentNullException.ThrowIfNull(todoTaskCommentModel);
 
@@ -93,7 +93,7 @@ public class TodoTaskCommentController : Controller
     [HttpPost]
     [Route("TodoTaskComment/Edit/{id:long}")]
     [Authorize]
-    public async Task<IActionResult> EditComment(long id, [FromForm] TodoTaskCommentModel todoTaskCommentModel, string returnUrl = "/")
+    public async Task<IActionResult> EditComment(long id, [FromForm] TodoTaskCommentModel todoTaskCommentModel, [FromForm] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
@@ -148,9 +148,16 @@ public class TodoTaskCommentController : Controller
 
     [HttpPost]
     [Route("TodoTaskComment/Delete/{id:long}")]
+    [ValidateAntiForgeryToken]
     [Authorize]
-    public async Task<IActionResult> DeleteCommentRequest(long id, [FromQuery] string? returnUrl = "/")
+    public async Task<IActionResult> DeleteCommentRequest(long id, [FromForm] string? returnUrl = "/")
     {
+        if (!this.ModelState.IsValid)
+        {
+            this.TempData["Error"] = "An error has occurred. Id or return url is not valid!";
+            return this.BadRequest();
+        }
+
         var result = await this.todoTaskCommentWebApiService.DeleteAsync(id);
 
         if (result.Failed)

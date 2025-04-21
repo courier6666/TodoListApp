@@ -1,17 +1,16 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging.Configuration;
 using TodoListApp.DatabaseAccess;
-using TodoListApp.WebApi.Data;
-using TodoListApp.WebApi.Services;
-using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.Helpers;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using TodoListApp.WebApi.Middleware;
+using TodoListApp.WebApi.Services;
+using TodoListApp.WebApi.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
-const string corsPolicy = "_allowedOrigins";
 
 // Add services to the container.
 builder.Services.AddControllers().AddJsonOptions(options =>
@@ -76,6 +75,7 @@ if (app.Environment.IsDevelopment())
 {
     _ = app.UseSwagger();
     _ = app.UseSwaggerUI();
+    _ = app.UseDeveloperExceptionPage();
 }
 
 app.UseMiddleware<GlobalExceptionLoggingMiddleware>();
@@ -88,7 +88,5 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
-app.EnsureDbPopulated();
 
 await app.RunAsync();

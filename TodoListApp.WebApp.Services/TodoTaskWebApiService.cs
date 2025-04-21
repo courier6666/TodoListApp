@@ -506,7 +506,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTitleAsync(string title, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
-            await this.httpClient.GetAsync($"{this.httpClient.BaseAddress}{BaseResourceUrl}{(string.IsNullOrWhiteSpace(title) ? "?title=" + title : string.Empty)}", token ?? CancellationToken.None);
+            await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}{(string.IsNullOrWhiteSpace(title) ? "?title=" + title : string.Empty)}"), token ?? CancellationToken.None);
 
         if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
         {

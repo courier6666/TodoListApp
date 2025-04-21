@@ -1,6 +1,6 @@
-using TodoListApp.WebApi.Services.Interfaces;
 using System.Security.Claims;
 using TodoListApp.WebApi.Authorization.Constants;
+using TodoListApp.WebApi.Services.Interfaces;
 
 namespace TodoListApp.WebApi.Helpers;
 

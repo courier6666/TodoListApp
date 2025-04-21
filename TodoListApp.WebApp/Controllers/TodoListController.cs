@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using System.Xml.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +14,6 @@ using TodoListApp.WebApp.ViewModel;
 
 namespace TodoListApp.WebApp.Controllers;
 
-[Route("[controller]")]
 public class TodoListController : Controller
 {
     private readonly int pageSize = 10;
@@ -395,7 +392,7 @@ public class TodoListController : Controller
     [HttpPost]
     [Route("TodoList/{id:long}/Editors/Add/{userId:long}")]
     [Authorize]
-    public async Task<IActionResult> AddEditor(long id, long userId, [FromQuery] string? returnUrl = "/")
+    public async Task<IActionResult> AddEditor(long id, long userId, [FromForm] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
@@ -416,7 +413,7 @@ public class TodoListController : Controller
     [HttpPost]
     [Route("TodoList/{id:long}/Editors/Remove/{userId:long}")]
     [Authorize]
-    public async Task<IActionResult> RemoveEditor(long id, long userId, [FromQuery] string? returnUrl = "/")
+    public async Task<IActionResult> RemoveEditor(long id, long userId, [FromForm] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {

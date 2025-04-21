@@ -53,6 +53,9 @@ public class PageLinksTagHelper : TagHelper
 
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(output);
+
         if (this.ViewContext != null && this.PageModel != null)
         {
             TagBuilder result = new TagBuilder("div");

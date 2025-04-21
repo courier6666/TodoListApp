@@ -1,8 +1,6 @@
-using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures.Enums;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures.QueryFilters;
@@ -61,14 +59,14 @@ public class TodoTaskController : Controller
 
         string resultLabel = string.Empty;
 
-        if (prompt != null && prompt.StartsWith("#", StringComparison.InvariantCulture) && !prompt.Any(c => char.IsWhiteSpace(c)))
+        if (prompt != null && prompt.StartsWith('#') && !prompt.Any(c => char.IsWhiteSpace(c)))
         {
             result = await this.todoTaskSearchByTagWebApiService.GetAllTodoTasksByTagNamePaginatedAsync(prompt[1..], page, this.pageSize);
             resultLabel = $"Tasks found by tag {prompt}.";
         }
         else
         {
-            result = await this.todoTaskWebApiService.GetAllTodoTasksByTitlePaginatedAsync(prompt, page, this.pageSize);
+            result = await this.todoTaskWebApiService.GetAllTodoTasksByTitlePaginatedAsync(prompt ?? string.Empty, page, this.pageSize);
             if (!string.IsNullOrWhiteSpace(prompt))
             {
                 resultLabel = $"Tasks found by title {prompt}.";
@@ -151,7 +149,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("TodoList/{id:long}/AddTodoTask")]
     [Authorize]
-    public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] ICollection<TodoTaskTagModel>? tagsAdded = null, string returnUrl = "/")
+    public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] ICollection<TodoTaskTagModel>? tagsAdded = null, [FromForm] string returnUrl = "/")
     {
         ArgumentNullException.ThrowIfNull(todoTaskModel);
 
@@ -280,6 +278,7 @@ public class TodoTaskController : Controller
 
     [HttpPost]
     [Route("TodoTask/Edit/{id:long}")]
+    [ValidateAntiForgeryToken]
     [Authorize]
     public async Task<IActionResult> Edit(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] string returnUrl = "/")
     {
@@ -434,7 +433,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Start")]
     [Authorize]
-    public async Task<IActionResult> StartAssignedTask(long taskId, string returnUrl = "/")
+    public async Task<IActionResult> StartAssignedTask(long taskId, [FromForm] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
@@ -454,7 +453,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Complete")]
     [Authorize]
-    public async Task<IActionResult> CompleteAssignedTask(long taskId, string returnUrl = "/")
+    public async Task<IActionResult> CompleteAssignedTask(long taskId, [FromForm] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
@@ -474,7 +473,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("TodoTask/Assigned/{taskId:long}/Resume")]
     [Authorize]
-    public async Task<IActionResult> ResumeAssignedTask(long taskId, string returnUrl = "/")
+    public async Task<IActionResult> ResumeAssignedTask(long taskId, [FromForm] string returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {

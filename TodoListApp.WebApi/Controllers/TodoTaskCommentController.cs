@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
+using TodoListApp.SharedFeatures.Extensions;
 using TodoListApp.SharedFeatures.Factories;
 using TodoListApp.SharedFeatures.Models;
 using TodoListApp.WebApi.Authorization.Constants;

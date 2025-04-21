@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace TodoListApp.WebApp.Data;
 
-public class SeedRoles
+public static class SeedRoles
 {
     public static async Task SeedRolesAsync(IApplicationBuilder app)
     {

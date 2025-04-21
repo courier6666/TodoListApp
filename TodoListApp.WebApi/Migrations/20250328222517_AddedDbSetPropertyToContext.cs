@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -10,29 +10,31 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.DropForeignKey(
                 name: "FK_TodoTaskCommentEntity_TodoTasks_TaskId",
                 table: "TodoTaskCommentEntity");
 
-            migrationBuilder.DropPrimaryKey(
+            _ = migrationBuilder.DropPrimaryKey(
                 name: "PK_TodoTaskCommentEntity",
                 table: "TodoTaskCommentEntity");
 
-            migrationBuilder.RenameTable(
+            _ = migrationBuilder.RenameTable(
                 name: "TodoTaskCommentEntity",
                 newName: "TodoTaskComments");
 
-            migrationBuilder.RenameIndex(
+            _ = migrationBuilder.RenameIndex(
                 name: "IX_TodoTaskCommentEntity_TaskId",
                 table: "TodoTaskComments",
                 newName: "IX_TodoTaskComments_TaskId");
 
-            migrationBuilder.AddPrimaryKey(
+            _ = migrationBuilder.AddPrimaryKey(
                 name: "PK_TodoTaskComments",
                 table: "TodoTaskComments",
                 column: "Id");
 
-            migrationBuilder.AddForeignKey(
+            _ = migrationBuilder.AddForeignKey(
                 name: "FK_TodoTaskComments_TodoTasks_TaskId",
                 table: "TodoTaskComments",
                 column: "TaskId",
@@ -44,29 +46,31 @@ namespace TodoListApp.WebApi.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
+            ArgumentNullException.ThrowIfNull(migrationBuilder);
+
+            _ = migrationBuilder.DropForeignKey(
                 name: "FK_TodoTaskComments_TodoTasks_TaskId",
                 table: "TodoTaskComments");
 
-            migrationBuilder.DropPrimaryKey(
+            _ = migrationBuilder.DropPrimaryKey(
                 name: "PK_TodoTaskComments",
                 table: "TodoTaskComments");
 
-            migrationBuilder.RenameTable(
+            _ = migrationBuilder.RenameTable(
                 name: "TodoTaskComments",
                 newName: "TodoTaskCommentEntity");
 
-            migrationBuilder.RenameIndex(
+            _ = migrationBuilder.RenameIndex(
                 name: "IX_TodoTaskComments_TaskId",
                 table: "TodoTaskCommentEntity",
                 newName: "IX_TodoTaskCommentEntity_TaskId");
 
-            migrationBuilder.AddPrimaryKey(
+            _ = migrationBuilder.AddPrimaryKey(
                 name: "PK_TodoTaskCommentEntity",
                 table: "TodoTaskCommentEntity",
                 column: "Id");
 
-            migrationBuilder.AddForeignKey(
+            _ = migrationBuilder.AddForeignKey(
                 name: "FK_TodoTaskCommentEntity_TodoTasks_TaskId",
                 table: "TodoTaskCommentEntity",
                 column: "TaskId",

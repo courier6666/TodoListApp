@@ -1,3 +1,5 @@
+using TodoListApp.SharedFeatures.Extensions;
+
 namespace TodoListApp.WebApp.Middleware;
 
 public class GlobalExceptionLoggingMiddleware
@@ -20,7 +22,7 @@ public class GlobalExceptionLoggingMiddleware
         }
         catch (Exception ex)
         {
-            this.logger.LogError($"An error has occured during application execution!", ex);
+            this.logger.LogErrorOccurred($"An error has occured during application execution!", ex);
             throw;
         }
     }

@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
 using TodoListApp.DatabaseAccess.Entities;
-using TodoListApp.WebApi.Services.Models;
 using TodoListApp.WebApi.Services.Interfaces;
+using TodoListApp.WebApi.Services.Models;
 
 namespace TodoListApp.WebApi.Services;
 public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
@@ -18,17 +18,21 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
 
     public void Add(TodoTaskStatus entity)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         var newStatus = new TodoTaskStatusEntity()
         {
             Id = entity.Id,
             StatusName = entity.Status,
         };
 
-        this.dbContext.Add(newStatus);
+        _ = this.dbContext.Add(newStatus);
     }
 
     public async Task AddAsync(TodoTaskStatus entity, CancellationToken? token = null)
     {
+        ArgumentNullException.ThrowIfNull(entity);
+
         var newStatus = new TodoTaskStatusEntity()
         {
             Id = entity.Id,

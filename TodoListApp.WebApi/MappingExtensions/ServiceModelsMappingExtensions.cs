@@ -1,4 +1,3 @@
-using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Models;
 
@@ -42,7 +41,6 @@ public static class ServiceModelsMappingExtensions
             Comments = todoTask.Comments?.Select(c => c.MapToTodoTaskCommentModel()).ToList() ?? null!,
         };
     }
-
 
     public static TodoTaskTagModel MapToTodoTaskTagModel(this TodoTaskTag todoTaskTag)
     {

@@ -1,14 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.SharedFeatures;
+using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApp.Authorization.Constants;
+using TodoListApp.WebApp.Extensions;
 using TodoListApp.WebApp.MappingExtension;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.ViewModel;
-using Microsoft.AspNetCore.Authorization;
-using TodoListApp.WebApp.Extensions;
-using TodoListApp.WebApp.Authorization.Constants;
-using TodoListApp.WebApp.Models;
 
 namespace TodoListApp.WebApp.Controllers
 {
@@ -29,7 +28,7 @@ namespace TodoListApp.WebApp.Controllers
 
         [HttpGet]
         [Route("TodoTask/{taskId:long}/Tags")]
-        public async Task<IActionResult> TaskTags(long taskId, string returnUrl = "/")
+        public async Task<IActionResult> TaskTags(long taskId, [FromQuery] string returnUrl = "/")
         {
             if (!this.ModelState.IsValid)
             {
@@ -104,7 +103,7 @@ namespace TodoListApp.WebApp.Controllers
         [HttpGet]
         [Route("TodoTask/{taskId:long}/Tags/Create")]
         [Authorize]
-        public async Task<IActionResult> AddNewTagToTask(long taskId, string returnUrl = "/")
+        public async Task<IActionResult> AddNewTagToTask(long taskId, [FromQuery] string returnUrl = "/")
         {
             if (!this.ModelState.IsValid)
             {

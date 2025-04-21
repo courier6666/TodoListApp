@@ -1,14 +1,12 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Runtime.Serialization;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TodoListApp.SharedFeatures.Enums
 {
     public enum TaskStatusId
     {
+        [EnumMember(Value = "None")]
+        None = 0,
+
         [EnumMember(Value = "NotStarted")]
         NotStarted = 1,
 

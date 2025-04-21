@@ -1,8 +1,8 @@
-using System.Net.Mail;
 using System.Net;
+using System.Net.Mail;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using TodoListApp.WebApp.Options;
 using Microsoft.Extensions.Options;
+using TodoListApp.WebApp.Options;
 
 namespace TodoListApp.WebApp.Services;
 
