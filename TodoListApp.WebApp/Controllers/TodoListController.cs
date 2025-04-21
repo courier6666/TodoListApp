@@ -431,11 +431,10 @@ public class TodoListController : Controller
         if (result.Failed)
         {
             this.TempData["Error"] = result.ErrorDescription ?? "An error has occurred.";
-        }
-
-        if (result.StatusCode != StatusCodes.Status400BadRequest)
-        {
-            return this.StatusCode(result.StatusCode);
+            if (result.StatusCode != StatusCodes.Status400BadRequest)
+            {
+                return this.StatusCode(result.StatusCode);
+            }
         }
 
         return this.Redirect(returnUrl ?? "/");
