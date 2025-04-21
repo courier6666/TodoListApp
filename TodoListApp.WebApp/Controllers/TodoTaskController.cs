@@ -15,6 +15,7 @@ using TodoListApp.WebApp.ViewModel;
 
 namespace TodoListApp.WebApp.Controllers;
 
+[Route("TodoTask")]
 public class TodoTaskController : Controller
 {
     private readonly int pageSize = 10;
@@ -107,7 +108,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpGet]
-    [Route("TodoList/{id:long}/AddTodoTask")]
+    [Route("/TodoList/{id:long}/AddTodoTask")]
     [Authorize]
     public async Task<IActionResult> AddTodoTask(long id, [FromQuery] Uri? returnUrl)
     {
@@ -149,7 +150,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpPost]
-    [Route("TodoList/{id:long}/AddTodoTask")]
+    [Route("/TodoList/{id:long}/AddTodoTask")]
     [Authorize]
     public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] ICollection<TodoTaskTagModel>? tagsAdded = null, [FromForm] Uri? returnUrl = null)
     {
@@ -191,7 +192,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpGet]
-    [Route("TodoTask/Delete/{id:long}")]
+    [Route("Delete/{id:long}")]
     [Authorize]
     public async Task<IActionResult> Delete(long id, [FromQuery] Uri? returnUrl)
     {
@@ -227,7 +228,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpPost]
-    [Route("TodoTask/Delete/{id:long}")]
+    [Route("Delete/{id:long}")]
     [Authorize]
     public async Task<IActionResult> DeleteRequest(long id, [FromForm] Uri? returnUrl)
     {
@@ -250,7 +251,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpGet]
-    [Route("TodoTask/Edit/{id:long}")]
+    [Route("Edit/{id:long}")]
     [Authorize]
     public async Task<IActionResult> Edit(long id, [FromQuery] Uri? returnUrl)
     {
@@ -287,7 +288,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpPost]
-    [Route("TodoTask/Edit/{id:long}")]
+    [Route("Edit/{id:long}")]
     [ValidateAntiForgeryToken]
     [Authorize]
     public async Task<IActionResult> Edit(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] Uri? returnUrl = null)
@@ -315,7 +316,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpGet]
-    [Route("TodoTask/Assigned")]
+    [Route("Assigned")]
     public async Task<IActionResult> Assigned(int page = 1, [FromQuery] TodoTaskFilter? todoTaskFilter = null)
     {
         if (!this.ModelState.IsValid)
@@ -386,7 +387,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpGet]
-    [Route("TodoTask/Details/{id:long}")]
+    [Route("Details/{id:long}")]
     public async Task<IActionResult> Details(long id, [FromQuery] Uri? returnUrl = null, [FromQuery] int page = 1)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -445,7 +446,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpPost]
-    [Route("TodoTask/Assigned/{taskId:long}/Start")]
+    [Route("Assigned/{taskId:long}/Start")]
     [Authorize]
     public async Task<IActionResult> StartAssignedTask(long taskId, [FromForm] Uri? returnUrl = null)
     {
@@ -467,7 +468,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpPost]
-    [Route("TodoTask/Assigned/{taskId:long}/Complete")]
+    [Route("Assigned/{taskId:long}/Complete")]
     [Authorize]
     public async Task<IActionResult> CompleteAssignedTask(long taskId, [FromForm] Uri? returnUrl = null)
     {
@@ -489,7 +490,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpPost]
-    [Route("TodoTask/Assigned/{taskId:long}/Resume")]
+    [Route("Assigned/{taskId:long}/Resume")]
     [Authorize]
     public async Task<IActionResult> ResumeAssignedTask(long taskId, [FromForm] Uri? returnUrl)
     {
@@ -524,7 +525,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpGet]
-    [Route("TodoTask/{taskId:long}/Assignee")]
+    [Route("{taskId:long}/Assignee")]
     [Authorize]
     public async Task<IActionResult> Assign(long taskId, [FromQuery] string? userName = "", [FromQuery] Uri? returnUrl = null, [FromQuery] int page = 1)
     {
@@ -578,7 +579,7 @@ public class TodoTaskController : Controller
     }
 
     [HttpPost]
-    [Route("TodoTask/{taskId:long}/Assignee")]
+    [Route("{taskId:long}/Assignee")]
     [Authorize]
     public async Task<IActionResult> SetAssignee(long taskId, [FromForm] long? assigneeId = null, [FromForm] Uri? returnUrl = null)
     {

@@ -16,7 +16,7 @@
             @if ((todoListModel.Id ?? 0) != 0)
             {
                 <div class="mb-3">
-                    <label asp-for="@todoListModel.Id" class="form-label" for="Id"></label>
+                    <label asp-for="@todoListModel.Id" class="form-label" for="Id" id="Id"></label>
                     <input asp-for="@todoListModel.Id" class="form-control bg-dark text-white" readonly id="Id" name="Id" />
                 </div>
             }

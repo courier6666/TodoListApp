@@ -2,10 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace TodoListApp.WebApp.Views;
 
+[Route("Error")]
 public class ErrorController : Controller
 {
     [HttpGet]
-    [Route("Error/{statusCode:int}")]
+    [Route("{statusCode:int}")]
     public IActionResult HandleError(int statusCode)
     {
         if (!this.ModelState.IsValid)

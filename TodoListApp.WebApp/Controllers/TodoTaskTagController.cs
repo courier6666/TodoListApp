@@ -11,6 +11,7 @@ using TodoListApp.WebApp.ViewModel;
 
 namespace TodoListApp.WebApp.Controllers
 {
+    [Route("TodoTaskTag")]
     public class TodoTaskTagController : Controller
     {
         private readonly ITodoTaskTagWebApiService todoTaskTagWebApiService;
@@ -27,7 +28,7 @@ namespace TodoListApp.WebApp.Controllers
         }
 
         [HttpGet]
-        [Route("TodoTask/{taskId:long}/Tags")]
+        [Route("/TodoTask/{taskId:long}/Tags")]
         public async Task<IActionResult> TaskTags(long taskId, [FromQuery] Uri? returnUrl)
         {
             var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -62,9 +63,9 @@ namespace TodoListApp.WebApp.Controllers
             });
         }
 
-        [HttpPost]
+        [HttpPost("/TodoTask/AddExistingTag")]
         [Authorize]
-        public async Task<IActionResult> AddExistingTagToTask(long taskId, long tagId, [FromForm] Uri? returnUrl)
+        public async Task<IActionResult> AddExistingTagToTask([FromForm] long taskId, [FromForm] long tagId, [FromForm] Uri? returnUrl)
         {
             var returnUrlRes = returnUrl.GetReturnUrlFromUri();
 
@@ -84,9 +85,9 @@ namespace TodoListApp.WebApp.Controllers
             return this.Redirect(returnUrlRes);
         }
 
-        [HttpPost]
+        [HttpPost("/TodoTask/RemoveTag")]
         [Authorize]
-        public async Task<IActionResult> RemoveTagFromTask(long taskId, long tagId, [FromForm] Uri? returnUrl)
+        public async Task<IActionResult> RemoveTagFromTask([FromForm] long taskId, [FromForm] long tagId, [FromForm] Uri? returnUrl)
         {
             var returnUrlRes = returnUrl.GetReturnUrlFromUri();
 
@@ -107,7 +108,7 @@ namespace TodoListApp.WebApp.Controllers
         }
 
         [HttpGet]
-        [Route("TodoTask/{taskId:long}/Tags/Create")]
+        [Route("/TodoTask/{taskId:long}/Tags/Create")]
         [Authorize]
         public async Task<IActionResult> AddNewTagToTask(long taskId, [FromQuery] Uri? returnUrl)
         {
@@ -142,7 +143,7 @@ namespace TodoListApp.WebApp.Controllers
             return this.View("CreateNewTag", (new TodoTaskTagModel(), taskId));
         }
 
-        [HttpPost]
+        [HttpPost("/TodoTask/AddNewTag")]
         [Authorize]
         public async Task<IActionResult> AddNewTagToTaskRequest([FromForm] long taskId, [FromForm] TodoTaskTagModel tagModel, [FromForm] Uri? returnUrl)
         {
@@ -166,7 +167,7 @@ namespace TodoListApp.WebApp.Controllers
         }
 
         [HttpGet]
-        [Route("TodoTaskTags")]
+        [Route("/TodoTaskTags")]
         public async Task<ActionResult<PagingInfo<TodoTaskTagModel>>> Get([FromQuery] int page, [FromQuery] int pageLength)
         {
             if (!this.ModelState.IsValid)

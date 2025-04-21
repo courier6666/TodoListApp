@@ -14,6 +14,7 @@ using TodoListApp.WebApp.ViewModel;
 
 namespace TodoListApp.WebApp.Controllers;
 
+[Route("TodoList")]
 public class TodoListController : Controller
 {
     private readonly int pageSize = 10;
@@ -65,7 +66,7 @@ public class TodoListController : Controller
     }
 
     [HttpGet]
-    [Route("/TodoList/{userId:long}")]
+    [Route("OfUser/{userId:long}")]
     [Authorize]
     public async Task<IActionResult> UserTodoLists(long userId, [FromQuery] int page = 1)
     {
@@ -325,7 +326,7 @@ public class TodoListController : Controller
     }
 
     [HttpGet]
-    [Route("TodoList/{id:long}/Editors")]
+    [Route("{id:long}/Editors")]
     [Authorize]
     public async Task<IActionResult> Editors(long id, string? userName = "", [FromQuery] Uri? returnUrl = null, int pageEditors = 1, int pageUsers = 1)
     {
@@ -412,7 +413,7 @@ public class TodoListController : Controller
     }
 
     [HttpPost]
-    [Route("TodoList/{id:long}/Editors/Add/{userId:long}")]
+    [Route("{id:long}/Editors/Add/{userId:long}")]
     [Authorize]
     public async Task<IActionResult> AddEditor(long id, long userId, [FromForm] Uri? returnUrl)
     {
@@ -438,7 +439,7 @@ public class TodoListController : Controller
     }
 
     [HttpPost]
-    [Route("TodoList/{id:long}/Editors/Remove/{userId:long}")]
+    [Route("{id:long}/Editors/Remove/{userId:long}")]
     [Authorize]
     public async Task<IActionResult> RemoveEditor(long id, long userId, [FromForm] Uri? returnUrl)
     {
