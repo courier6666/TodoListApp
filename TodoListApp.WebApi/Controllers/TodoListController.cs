@@ -19,19 +19,16 @@ public class TodoListController : ControllerBase
 {
     private readonly ITodoListDatabaseService todoListService;
 
-    private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
-
     private readonly IAuthorizationService authorizationService;
 
     private readonly ILogger<TodoListController> logger;
 
-    public TodoListController(ITodoListDatabaseService todoListService,
-        ITodoTaskDatabaseService todoTaskDatabaseService,
+    public TodoListController(
+        ITodoListDatabaseService todoListService,
         IAuthorizationService authorizationService,
         ILogger<TodoListController> logger)
     {
         this.todoListService = todoListService;
-        this.todoTaskDatabaseService = todoTaskDatabaseService;
         this.authorizationService = authorizationService;
         this.logger = logger;
     }

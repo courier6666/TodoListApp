@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.SharedFeatures;
@@ -39,32 +38,43 @@ public class TodoTaskCommentController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Add(TodoTaskCommentModel todoTaskComment)
     {
+        this.logger.LogGeneralInfo("Entering Add method.");
+
+        if (todoTaskComment == null)
+        {
+            this.logger.LogValidationFailed("Todo task comment is null.");
+            this.ModelState.AddModelError("Todo task comment.", "Todo task comment is null!");
+            return this.BadRequest(this.CreateValidationErrorResponse());
+        }
+
         if (!this.ModelState.IsValid)
         {
             var errorDetails = this.CreateValidationErrorResponse();
-
+            this.logger.LogValidationFailed(string.Join(", ", this.GetModelStateErrors()));
             return this.BadRequest(errorDetails);
         }
 
         try
         {
+            this.logger.LogGeneralInfo($"Adding a new todo list for user ID {todoTaskComment.AuthorId}.");
+
             await this.todoTaskCommentDatabaseService.AddAsync(todoTaskComment.MapToTodoTaskComment());
             await this.todoTaskCommentDatabaseService.SaveAsync();
 
-            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+            this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
 
             return this.NoContent();
         }
         catch (ArgumentException ex)
         {
-            this.logger.LogError(ex.Message, ex);
+            this.logger.LogErrorOccurred($"Task not found by id '{todoTaskComment.TaskId}'.", ex);
             return this.StatusCode(
                 StatusCodes.Status404NotFound,
                 ApiResponse.ErrorResponse($"Task not found by id '{todoTaskComment.TaskId}'!"));
         }
         catch (DbUpdateException ex)
         {
-            this.logger.LogError(ex.Message, ex);
+            this.logger.LogErrorOccurred("An error occurred while adding a new todo task comment.", ex);
             return this.StatusCode(
                 StatusCodes.Status500InternalServerError,
                 ApiResponse.ErrorResponse("An error occured while adding a new todo task comment!"));
@@ -80,19 +90,22 @@ public class TodoTaskCommentController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Delete(int id)
     {
+        this.logger.LogGeneralInfo($"Entering Delete method for TodoTaskComment ID {id}.");
         if (!this.ModelState.IsValid)
         {
             var errorDetails = this.CreateValidationErrorResponse();
-
+            this.logger.LogValidationFailed(string.Join(", ", this.GetModelStateErrors()));
             return this.BadRequest(errorDetails);
         }
 
         try
         {
+            this.logger.LogGeneralInfo($"Attempting to retrieve TodoTaskComment with ID {id}.");
             var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdWithTodoTaskAndTodoListAsync(id);
 
             if (foundTodoTaskComment == null)
             {
+                this.logger.LogValidationFailed($"Todo task comment not found by ID {id}.");
                 return this.StatusCode(StatusCodes.Status404NotFound, ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
             }
 
@@ -101,30 +114,33 @@ public class TodoTaskCommentController : ControllerBase
                 foundTodoTaskComment,
                 Policies.MustBeOwnerOfTodoTaskComment))
             {
+                this.logger.LogValidationFailed($"User is not authorized to delete TodoTaskComment with ID {id}.");
                 return this.StatusCode(
                     StatusCodes.Status403Forbidden,
                     ApiResponse.ErrorResponse($"Todo task comment by id {id} is not allowed to be deleted by user with id {this.User.GetId() ?? 0}!"));
             }
 
+            this.logger.LogGeneralInfo($"Attempting to delete TodoTaskComment with ID {id}.");
             bool result = this.todoTaskCommentDatabaseService.DeleteById(id);
             await this.todoTaskCommentDatabaseService.SaveAsync();
 
             if (result)
             {
-                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+                this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
                 return this.NoContent();
             }
 
+            this.logger.LogValidationFailed($"Todo task comment not found during deletion with ID {id}.");
             return this.StatusCode(
                 StatusCodes.Status404NotFound,
                 ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
         }
         catch (DbUpdateException ex)
         {
-            this.logger.LogError(ex.Message, ex);
+            this.logger.LogErrorOccurred($"An error occurred while deleting TodoTaskComment with ID {id}.", ex);
             return this.StatusCode(
                 StatusCodes.Status500InternalServerError,
-                ApiResponse.ErrorResponse("An error occured while deleting a task comment!"));
+                ApiResponse.ErrorResponse("An error occurred while deleting a task comment!"));
         }
     }
 
@@ -137,10 +153,11 @@ public class TodoTaskCommentController : ControllerBase
     [Authorize]
     public async Task<IActionResult> Update(int id, [FromBody] TodoTaskCommentModel todoTaskComment)
     {
+        this.logger.LogGeneralInfo($"Entering Update method for TodoTaskComment ID {id}.");
         if (!this.ModelState.IsValid)
         {
             var errorDetails = this.CreateValidationErrorResponse();
-
+            this.logger.LogValidationFailed(string.Join(", ", this.GetModelStateErrors()));
             return this.BadRequest(errorDetails);
         }
 
@@ -148,10 +165,12 @@ public class TodoTaskCommentController : ControllerBase
         {
             ArgumentNullException.ThrowIfNull(todoTaskComment);
 
+            this.logger.LogGeneralInfo($"Attempting to retrieve TodoTaskComment with ID {id}.");
             var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdWithTodoTaskAndTodoListAsync(id);
 
             if (foundTodoTaskComment == null)
             {
+                this.logger.LogValidationFailed($"Todo task comment not found by ID {id}.");
                 return this.StatusCode(
                     StatusCodes.Status404NotFound,
                     ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
@@ -159,27 +178,17 @@ public class TodoTaskCommentController : ControllerBase
 
             if (foundTodoTaskComment.TaskId != todoTaskComment.TaskId)
             {
+                this.logger.LogValidationFailed("Task ID mismatch.");
                 this.ModelState.AddModelError("Task id mismatch.", "Todo task comment's task id must not be modified! Provide comment's original task id!");
                 var errorDetails = this.CreateValidationErrorResponse();
-
                 return this.BadRequest(errorDetails);
             }
 
             if (foundTodoTaskComment.AuthorId != todoTaskComment.AuthorId)
             {
+                this.logger.LogValidationFailed("Author ID mismatch.");
                 this.ModelState.AddModelError("Author id mismatch.", "Todo task comment's author id must not be modified! Provide comment's original author id!");
-
-                var errorDetails = new
-                {
-                    Title = "Validation Failed",
-                    Status = StatusCodes.Status400BadRequest,
-                    Errors = this.ModelState
-                        .Where(ms => ms.Value!.Errors.Any())
-                        .ToDictionary(
-                            ms => ms.Key,
-                            ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
-                };
-
+                var errorDetails = this.CreateValidationErrorResponse();
                 return this.BadRequest(errorDetails);
             }
 
@@ -188,34 +197,36 @@ public class TodoTaskCommentController : ControllerBase
                 foundTodoTaskComment,
                 Policies.MustBeOwnerOfTodoTaskComment))
             {
+                this.logger.LogValidationFailed($"User is not authorized to update TodoTaskComment with ID {id}.");
                 return this.StatusCode(
                     StatusCodes.Status403Forbidden,
                     ApiResponse.ErrorResponse($"Todo task comment by id {id} is not allowed to be updated by user with id {this.User.GetId() ?? 0}!"));
             }
 
+            this.logger.LogGeneralInfo($"Attempting to update TodoTaskComment with ID {id}.");
             TodoTaskComment todoTaskCommentToUpdate = todoTaskComment.MapToTodoTaskComment();
             todoTaskCommentToUpdate.Id = id;
 
             bool result = this.todoTaskCommentDatabaseService.Update(todoTaskCommentToUpdate);
-
             await this.todoTaskCommentDatabaseService.SaveAsync();
 
             if (result)
             {
-                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+                this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
                 return this.NoContent();
             }
 
+            this.logger.LogValidationFailed($"Todo task comment not found during update with ID {id}.");
             return this.StatusCode(
                 StatusCodes.Status404NotFound,
                 ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
         }
         catch (DbUpdateException ex)
         {
-            this.logger.LogError(ex.Message);
+            this.logger.LogErrorOccurred($"An error occurred while updating TodoTaskComment with ID {id}.", ex);
             return this.StatusCode(
                 StatusCodes.Status500InternalServerError,
-                ApiResponse.ErrorResponse("An error occured while updating a task comment!"));
+                ApiResponse.ErrorResponse("An error occurred while updating a task comment!"));
         }
     }
 
@@ -225,23 +236,28 @@ public class TodoTaskCommentController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<TodoTaskCommentModel>> GetById(int id)
     {
+        this.logger.LogGeneralInfo($"Entering GetById method for TodoTaskComment ID {id}.");
+
         if (!this.ModelState.IsValid)
         {
+            var errors = string.Join(", ", this.GetModelStateErrors());
+            this.logger.LogValidationFailed(errors);
             var errorDetails = this.CreateValidationErrorResponse();
-
             return this.BadRequest(errorDetails);
         }
 
+        this.logger.LogGeneralInfo($"Attempting to retrieve TodoTaskComment with ID {id}.");
         var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdAsync(id);
 
         if (foundTodoTaskComment == null)
         {
+            this.logger.LogValidationFailed($"Todo task comment not found by ID {id}.");
             return this.StatusCode(
                 StatusCodes.Status404NotFound,
                 ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
         }
 
-        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+        this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskComment.MapToTodoTaskCommentModel()));
     }
 
@@ -251,23 +267,28 @@ public class TodoTaskCommentController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<TodoTaskCommentModel>> GetByIdWithTodoTaskAndTodoList(int id)
     {
+        this.logger.LogGeneralInfo($"Entering GetByIdWithTodoTaskAndTodoList method for TodoTaskComment ID {id}.");
+
         if (!this.ModelState.IsValid)
         {
+            var errors = string.Join(", ", this.GetModelStateErrors());
+            this.logger.LogValidationFailed(errors);
             var errorDetails = this.CreateValidationErrorResponse();
-
             return this.BadRequest(errorDetails);
         }
 
+        this.logger.LogGeneralInfo($"Attempting to retrieve TodoTaskComment with ID {id} including its task and todo list.");
         var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdWithTodoTaskAndTodoListAsync(id);
 
         if (foundTodoTaskComment == null)
         {
+            this.logger.LogValidationFailed($"Todo task comment not found by ID {id}.");
             return this.StatusCode(
                 StatusCodes.Status404NotFound,
                 ApiResponse.ErrorResponse($"Todo task comment not found by id '{id}'!"));
         }
 
-        this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
+        this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskComment.MapToTodoTaskCommentModel()));
     }
 
@@ -276,25 +297,31 @@ public class TodoTaskCommentController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMultiple([FromQuery] int? page, [FromQuery] int? pageLength)
     {
+        this.logger.LogGeneralInfo("Entering GetMultiple method.");
+
         if (page == null ^ pageLength == null)
         {
+            this.logger.LogValidationFailed("Page details are incomplete. Either both page and pageLength must be provided or neither.");
             this.ModelState.AddModelError("Not full page details.", "Page details must be full or empty!");
         }
 
         if (page <= 0)
         {
+            this.logger.LogValidationFailed("Page number is less than or equal to zero.");
             this.ModelState.AddModelError("Page number incorrect.", "Page number is less than or equal zero!");
         }
 
         if (pageLength <= 0)
         {
+            this.logger.LogValidationFailed("Page length is less than or equal to zero.");
             this.ModelState.AddModelError("Page length incorrect.", "Page length is less than or equal zero!");
         }
 
         if (!this.ModelState.IsValid)
         {
+            var errors = string.Join(", ", this.GetModelStateErrors());
+            this.logger.LogValidationFailed(errors);
             var errorDetails = this.CreateValidationErrorResponse();
-
             return this.BadRequest(errorDetails);
         }
 
@@ -302,22 +329,22 @@ public class TodoTaskCommentController : ControllerBase
         {
             if (page != null && pageLength != null)
             {
-                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-
+                this.logger.LogGeneralInfo($"Fetching paginated TodoTaskComments for page {page} with page length {pageLength}.");
                 var pagedTodoTaskComments = await this.todoTaskCommentDatabaseService.GetAtPageAsync(page.Value, pageLength.Value);
 
+                this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
                 return this.Ok(ApiResponseFactory.SuccessResponse(pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskCommentModel())));
             }
 
-            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-
+            this.logger.LogGeneralInfo("Fetching all TodoTaskComments.");
             var todoTaskComments = await this.todoTaskCommentDatabaseService.GetAllAsync();
 
+            this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
             return this.Ok(ApiResponseFactory.SuccessResponse(todoTaskComments.Select(c => c.MapToTodoTaskCommentModel())));
         }
         catch (ArgumentException ex)
         {
-            this.logger.LogError(ex.Message);
+            this.logger.LogErrorOccurred("An error occurred while fetching TodoTaskComments due to invalid page details.", ex);
             this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
             var errorDetails = this.CreateValidationErrorResponse();
 
@@ -331,25 +358,31 @@ public class TodoTaskCommentController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetMultipleCommentsOfTask(long taskId, [FromQuery] int? page, [FromQuery] int? pageLength)
     {
+        this.logger.LogGeneralInfo($"Entering GetMultipleCommentsOfTask method for Task ID {taskId}.");
+
         if (page == null ^ pageLength == null)
         {
+            this.logger.LogValidationFailed("Page details are incomplete. Either both page and pageLength must be provided or neither.");
             this.ModelState.AddModelError("Not full page details.", "Page details must be full or empty!");
         }
 
         if (page <= 0)
         {
+            this.logger.LogValidationFailed("Page number is less than or equal to zero.");
             this.ModelState.AddModelError("Page number incorrect.", "Page number is less than or equal zero!");
         }
 
         if (pageLength <= 0)
         {
+            this.logger.LogValidationFailed("Page length is less than or equal to zero.");
             this.ModelState.AddModelError("Page length incorrect.", "Page length is less than or equal zero!");
         }
 
         if (!this.ModelState.IsValid)
         {
+            var errors = string.Join(", ", this.GetModelStateErrors());
+            this.logger.LogValidationFailed(errors);
             var errorDetails = this.CreateValidationErrorResponse();
-
             return this.BadRequest(errorDetails);
         }
 
@@ -357,32 +390,34 @@ public class TodoTaskCommentController : ControllerBase
         {
             if (page != null && pageLength != null)
             {
-                this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-
+                this.logger.LogGeneralInfo($"Fetching paginated comments for Task ID {taskId}, page {page}, and page length {pageLength}.");
                 var pagedTodoTaskComments = await this.todoTaskCommentDatabaseService.GetAllCommentsForTaskPaginatedAsync(taskId, page.Value, pageLength.Value);
 
                 if (pagedTodoTaskComments == null)
                 {
+                    this.logger.LogValidationFailed($"Task not found by ID {taskId}.");
                     return this.NotFound($"Task not found by id '{taskId}'.");
                 }
 
+                this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
                 return this.Ok(ApiResponseFactory.SuccessResponse(pagedTodoTaskComments.MapTo(c => c.MapToTodoTaskCommentModel())));
             }
 
-            this.logger.LogInformation("Request handled successfully at '{Route}'.", this.Request.Path.Value);
-
+            this.logger.LogGeneralInfo($"Fetching all comments for Task ID {taskId}.");
             var todoTaskComments = await this.todoTaskCommentDatabaseService.GetAllCommentsForTaskAsync(taskId);
 
             if (todoTaskComments == null)
             {
+                this.logger.LogValidationFailed($"Task not found by ID {taskId}.");
                 return this.NotFound($"Task not found by id '{taskId}'.");
             }
 
+            this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
             return this.Ok(ApiResponseFactory.SuccessResponse(todoTaskComments.Select(c => c.MapToTodoTaskCommentModel())));
         }
         catch (ArgumentException ex)
         {
-            this.logger.LogError(ex.Message);
+            this.logger.LogErrorOccurred($"An error occurred while fetching comments for Task ID {taskId} due to invalid page details.", ex);
             this.ModelState.AddModelError("Invalid page details.", "Provided invalid page details!");
             var errorDetails = this.CreateValidationErrorResponse();
 

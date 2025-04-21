@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.SharedFeatures.Factories;
-using TodoListApp.SharedFeatures.Models;
 using TodoListApp.WebApi.Extensions;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Services.Interfaces;
@@ -25,13 +24,17 @@ public class TodoTaskStatusController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<TodoTaskStatusModel>>> GetAll()
     {
+        this.logger.LogGeneralInfo($"Entering GetAll method for task statuses.");
+
         if (!this.ModelState.IsValid)
         {
             var errorDetails = this.CreateValidationErrorResponse();
-
+            var errors = string.Join(", ", this.GetModelStateErrors());
+            this.logger.LogValidationFailed(errors);
             return this.BadRequest(errorDetails);
         }
 
+        this.logger.LogGeneralInfo($"Attempting to retrieve task statuses.");
         var taskStatuses =
             (await this.todoTaskStatusDatabaseService.GetAllAsync()).Select(s => new TodoTaskStatusModel()
             {
@@ -39,6 +42,7 @@ public class TodoTaskStatusController : ControllerBase
                 Status = s.Status,
             });
 
+        this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
         return this.Ok(ApiResponseFactory.SuccessResponse(taskStatuses));
     }
 }
