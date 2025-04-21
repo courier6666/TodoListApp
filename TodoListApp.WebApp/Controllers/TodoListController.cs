@@ -108,18 +108,27 @@ public class TodoListController : Controller
 
     [Route("Create")]
     [Authorize]
-    public async Task<IActionResult> Create(string returnUrl = "/")
+    public async Task<IActionResult> Create(Uri? returnUrl)
     {
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
+        if (!this.ModelState.IsValid)
+        {
+            return this.Redirect(returnUrlRes);
+        }
+
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         return await Task.FromResult(this.View("Create", new TodoListModel()));
     }
 
     [HttpPost]
     [Route("Create")]
     [Authorize]
-    public async Task<IActionResult> Create([FromForm] TodoListModel todoListModel, [FromQuery] string? returnUrl = "/")
+    public async Task<IActionResult> Create([FromForm] TodoListModel todoListModel, [FromQuery] Uri? returnUrl)
     {
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
 
         if (!this.ModelState.IsValid)
         {
@@ -140,11 +149,13 @@ public class TodoListController : Controller
     [HttpGet]
     [Authorize]
     [Route("Edit/{id:long}")]
-    public async Task<IActionResult> Edit(long id, [FromQuery] string? returnUrl = "/")
+    public async Task<IActionResult> Edit(long id, [FromQuery] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
@@ -167,15 +178,17 @@ public class TodoListController : Controller
             return this.Forbid();
         }
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         return await Task.FromResult(this.View("Edit", todoList.MapToTodoListModel()));
     }
 
     [HttpPost]
     [Authorize]
     [Route("Edit/{id:long}")]
-    public async Task<IActionResult> Edit([FromForm] TodoListModel todoListModel, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> Edit([FromForm] TodoListModel todoListModel, [FromForm] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         ArgumentNullException.ThrowIfNull(todoListModel);
 
         if (todoListModel.Id == null)
@@ -185,6 +198,7 @@ public class TodoListController : Controller
 
         if (!this.ModelState.IsValid)
         {
+            this.ViewData["returnUrlReferal"] = returnUrlRes;
             return this.View("Edit", todoListModel);
         }
 
@@ -196,17 +210,19 @@ public class TodoListController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrlRes);
     }
 
     [HttpGet]
     [Authorize]
     [Route("Delete/{id:long}")]
-    public async Task<IActionResult> Delete(long id, string returnUrl = "/")
+    public async Task<IActionResult> Delete(long id, [FromQuery] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
@@ -228,18 +244,20 @@ public class TodoListController : Controller
             return this.Forbid();
         }
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         return await Task.FromResult(this.View("Delete", todoList.MapToTodoListModel()));
     }
 
     [HttpPost]
     [Authorize]
     [Route("Delete/{id:long}")]
-    public async Task<IActionResult> DeleteRequest(long id, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> DeleteRequest(long id, [FromForm] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoListWebApiService.DeleteAsync(id);
@@ -250,16 +268,18 @@ public class TodoListController : Controller
             return this.StatusCode(result.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrlRes);
     }
 
     [HttpGet]
     [Route("Details/{id:long}")]
-    public async Task<IActionResult> Details(long id, [FromQuery] string? returnUrl = "/", [FromQuery] int page = 1)
+    public async Task<IActionResult> Details(long id, [FromQuery] Uri? returnUrl = null, [FromQuery] int page = 1)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
@@ -283,7 +303,7 @@ public class TodoListController : Controller
         var todoTaskPaginated = tasksResult.Value!;
         todoList.Tasks = todoTaskPaginated.Items;
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         this.ViewData["taskAssigneesFullNames"] = await this.userManager.GetFullNamesOfUsersByIds(
             todoTaskPaginated.Items.
             Select(t => t.AssigneeId ?? 0).
@@ -307,11 +327,13 @@ public class TodoListController : Controller
     [HttpGet]
     [Route("TodoList/{id:long}/Editors")]
     [Authorize]
-    public async Task<IActionResult> Editors(long id, string? userName = "", [FromQuery] string? returnUrl = "/", int pageEditors = 1, int pageUsers = 1)
+    public async Task<IActionResult> Editors(long id, string? userName = "", [FromQuery] Uri? returnUrl = null, int pageEditors = 1, int pageUsers = 1)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoListWebApiService.GetByIdAsync(id);
@@ -358,14 +380,14 @@ public class TodoListController : Controller
         var users = await this.userManager.GetUsersByUserNameAndExcludeUsersByUserIdsPagedAsync(
             this.pageSize,
             pageUsers,
-            userName,
+            userName ?? string.Empty,
             excludedEditorsTodoListOwnerAndAdmins.ToArray() ?? Array.Empty<long>());
 
-        this.ViewData["returnUrlReferal"] = returnUrl;
+        this.ViewData["returnUrlReferal"] = returnUrlRes;
         return this.View("Editors", new TodoListEditorsViewModel()
         {
             TodoListId = id,
-            UserName = userName,
+            UserName = userName ?? string.Empty,
             Editors = editors.Items,
             EditorsPagingInfo = new PagingInfoModel()
             {
@@ -392,11 +414,13 @@ public class TodoListController : Controller
     [HttpPost]
     [Route("TodoList/{id:long}/Editors/Add/{userId:long}")]
     [Authorize]
-    public async Task<IActionResult> AddEditor(long id, long userId, [FromForm] string? returnUrl)
+    public async Task<IActionResult> AddEditor(long id, long userId, [FromForm] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoListWebApiService.AddEditorToTodoListAsync(id, userId);
@@ -410,23 +434,25 @@ public class TodoListController : Controller
             }
         }
 
-        return this.Redirect(returnUrl ?? "/");
+        return this.Redirect(returnUrlRes);
     }
 
     [HttpPost]
     [Route("TodoList/{id:long}/Editors/Remove/{userId:long}")]
     [Authorize]
-    public async Task<IActionResult> RemoveEditor(long id, long userId, [FromForm] string? returnUrl = "/")
+    public async Task<IActionResult> RemoveEditor(long id, long userId, [FromForm] Uri? returnUrl)
     {
+        var returnUrlRes = returnUrl.GetReturnUrlFromUri();
+
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         if (userId == (this.User.GetId() ?? 0))
         {
             this.TempData["Error"] = "User cannot remove himself from editors!";
-            return this.Redirect(returnUrl ?? "/");
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoListWebApiService.RemoveEditorFromTodoListAsync(id, userId);
@@ -440,6 +466,6 @@ public class TodoListController : Controller
             }
         }
 
-        return this.Redirect(returnUrl ?? "/");
+        return this.Redirect(returnUrlRes);
     }
 }

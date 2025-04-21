@@ -258,8 +258,8 @@ public class TodoTaskController : Controller
 
         if (!this.ModelState.IsValid)
         {
-            this.ViewData["returnUrlReferal"] = returnUrlRes ?? "/";
-            return this.Redirect(returnUrlRes ?? "/");
+            this.ViewData["returnUrlReferal"] = returnUrlRes;
+            return this.Redirect(returnUrlRes);
         }
 
         var result = await this.todoTaskWebApiService.GetByIdWithListAsync(id);
