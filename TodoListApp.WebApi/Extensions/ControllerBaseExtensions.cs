@@ -19,4 +19,11 @@ public static class ControllerBaseExtensions
                     ms => ms.Value!.Errors.Select(e => e.ErrorMessage).ToArray()),
         };
     }
+
+    public static IEnumerable<string> GetModelStateErrors(this ControllerBase controllerBase)
+    {
+        return controllerBase.ModelState
+            .Where(ms => ms.Value!.Errors.Any())
+            .SelectMany(ms => ms.Value!.Errors.Select(e => e.ErrorMessage));
+    }
 }
