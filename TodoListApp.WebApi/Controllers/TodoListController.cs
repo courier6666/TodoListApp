@@ -354,7 +354,9 @@ public class TodoListController : ControllerBase
         if (foundTodoList == null)
         {
             this.logger.LogValidationFailed($"Todo list with ID {id} not found.");
-            return this.StatusCode(StatusCodes.Status404NotFound, ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
+            return this.StatusCode(
+                StatusCodes.Status404NotFound,
+                ApiResponse.ErrorResponse($"Todo list by id {id} not found!"));
         }
 
         this.logger.LogRequestHandledSuccessfully(this.Request.Path.Value!);
