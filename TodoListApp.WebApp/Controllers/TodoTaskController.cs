@@ -506,7 +506,7 @@ public class TodoTaskController : Controller
     [HttpGet]
     [Route("TodoTask/{taskId:long}/Assignee")]
     [Authorize]
-    public async Task<IActionResult> Assign(long taskId, [FromQuery] string userName = "", [FromQuery] string? returnUrl = "/", [FromQuery] int page = 1)
+    public async Task<IActionResult> Assign(long taskId, [FromQuery] string? userName = "", [FromQuery] string? returnUrl = "/", [FromQuery] int page = 1)
     {
         if (!this.ModelState.IsValid)
         {
@@ -534,7 +534,7 @@ public class TodoTaskController : Controller
 
         AppUserModel? foundUser = await this.userManager.GetUserById(foundTodoTask.AssigneeId ?? 0);
 
-        var users = await this.userManager.GetUsersByUserNamePagedAsync(this.pageSize, page, userName);
+        var users = await this.userManager.GetUsersByUserNamePagedAsync(this.pageSize, page, userName ?? string.Empty);
 
         this.ViewData["returnUrlReferal"] = returnUrl;
         return this.View("Assignee", new TodoTaskAssigneeViewModel()
@@ -550,7 +550,7 @@ public class TodoTaskController : Controller
                 TotalPages = users.Pages,
             },
             Users = users.Items,
-            UserName = userName,
+            UserName = userName ?? string.Empty,
             TaskId = taskId,
         });
     }
@@ -558,11 +558,11 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("TodoTask/{taskId:long}/Assignee")]
     [Authorize]
-    public async Task<IActionResult> SetAssignee(long taskId, [FromForm] long? assigneeId = null, [FromForm] string returnUrl = "/")
+    public async Task<IActionResult> SetAssignee(long taskId, [FromForm] long? assigneeId = null, [FromForm] string? returnUrl = "/")
     {
         if (!this.ModelState.IsValid)
         {
-            return this.Redirect(returnUrl);
+            return this.Redirect(returnUrl ?? "/");
         }
 
         var resultFoundTodoTask = await this.todoTaskWebApiService.GetByIdWithListAsync(taskId);
@@ -600,6 +600,6 @@ public class TodoTaskController : Controller
             return this.StatusCode(updateResult.StatusCode);
         }
 
-        return this.Redirect(returnUrl);
+        return this.Redirect(returnUrl ?? "/");
     }
 }
