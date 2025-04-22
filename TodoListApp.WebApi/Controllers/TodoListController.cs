@@ -14,6 +14,9 @@ using TodoListApp.WebApi.Services.Interfaces.Exceptions;
 
 namespace TodoListApp.WebApi.Controllers;
 
+/// <summary>
+/// Controller for managing to-do lists.
+/// </summary>
 [Route("api/todolists")]
 [ApiController]
 public class TodoListController : ControllerBase
@@ -24,6 +27,12 @@ public class TodoListController : ControllerBase
 
     private readonly ILogger<TodoListController> logger;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoListController"/> class.
+    /// </summary>
+    /// <param name="todoListService">Service to manage to-do list data.</param>
+    /// <param name="authorizationService">Service to handle authorization logic.</param>
+    /// <param name="logger">Logger instance to log events.</param>
     public TodoListController(
         ITodoListDatabaseService todoListService,
         IAuthorizationService authorizationService,
@@ -34,6 +43,19 @@ public class TodoListController : ControllerBase
         this.logger = logger;
     }
 
+    /// <summary>
+    /// Adds a new to-do list for the authenticated user.
+    /// </summary>
+    /// <param name="todoList">The to-do list model containing details of the list to be added.</param>
+    /// <returns>
+    /// - 204 NoContent if the to-do list is successfully added.<br/>
+    /// - 400 BadRequest if the input is null or the model state is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 500 InternalServerError if a database error occurs during the operation.<br/>
+    /// </returns>
+    /// <remarks>
+    /// Requires authorization. This endpoint logs detailed information and error messages for tracing and debugging purposes.
+    /// </remarks>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -75,6 +97,18 @@ public class TodoListController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Deletes a specific to-do list by its identifier.
+    /// </summary>
+    /// <param name="id">The unique identifier of the to-do list to be deleted.</param>
+    /// <returns>
+    /// - 204 No Content if the deletion is successful.<br/>
+    /// - 400 Bad Request if the input is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to delete the to-do list.<br/>
+    /// - 404 Not Found if the to-do list doesn't exist.<br/>
+    /// - 500 Internal Server Error if the operation fails unexpectedly.
+    /// </returns>
     [HttpDelete("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -135,12 +169,26 @@ public class TodoListController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Updates an existing to-do list with the provided data.
+    /// </summary>
+    /// <param name="id">The unique identifier of the to-do list to update.</param>
+    /// <param name="todolist">The updated to-do list model.</param>
+    /// <returns>
+    /// - 204 No Content if the update is successful.<br/>
+    /// - 400 Bad Request if the input data is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to update the to-do list.<br/>
+    /// - 404 Not Found if the to-do list doesn't exist.<br/>
+    /// - 500 Internal Server Error if the update fails due to a server-side issue.
+    /// </returns>
     [HttpPut("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [Authorize]
     public async Task<IActionResult> Update(int id, [FromBody] TodoListModel todolist)
     {
@@ -209,6 +257,15 @@ public class TodoListController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves multiple to-do lists, either paginated or all, depending on the query parameters.
+    /// </summary>
+    /// <param name="page">The page number to retrieve (optional).</param>
+    /// <param name="pageLength">The number of items per page (optional).</param>
+    /// <returns>
+    /// - 200 OK with a list of to-do lists if retrieval is successful.<br/>
+    /// - 400 Bad Request if the pagination parameters are invalid.
+    /// </returns>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -271,6 +328,16 @@ public class TodoListController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves multiple to-do lists for a specific user, with optional pagination.
+    /// </summary>
+    /// <param name="userId">The unique identifier of the user whose to-do lists should be retrieved.</param>
+    /// <param name="page">Optional. The page number for pagination.</param>
+    /// <param name="pageLength">Optional. The number of items per page for pagination.</param>
+    /// <returns>
+    /// - 200 OK with a list of to-do lists for the specified user.<br/>
+    /// - 400 Bad Request if pagination parameters are incomplete or invalid.
+    /// </returns>
     [HttpGet("of-user/{userId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -333,6 +400,15 @@ public class TodoListController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves a to-do list by its unique identifier.
+    /// </summary>
+    /// <param name="id">The unique identifier of the to-do list to retrieve.</param>
+    /// <returns>
+    /// - 200 OK with the requested to-do list.<br/>
+    /// - 400 Bad Request if the request is invalid.<br/>
+    /// - 404 Not Found if the to-do list does not exist.
+    /// </returns>
     [HttpGet("{id:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -364,6 +440,15 @@ public class TodoListController : ControllerBase
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoList.MapToTodoListModel()));
     }
 
+    /// <summary>
+    /// Retrieves a to-do list along with its associated tasks.
+    /// </summary>
+    /// <param name="id">The unique identifier of the to-do list to retrieve.</param>
+    /// <returns>
+    /// - 200 OK with the to-do list and its tasks.<br/>
+    /// - 400 Bad Request if the request is invalid.<br/>
+    /// - 404 Not Found if the to-do list does not exist.
+    /// </returns>
     [HttpGet("{id:long}/with-tasks")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -393,12 +478,26 @@ public class TodoListController : ControllerBase
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoList.MapToTodoListModel()));
     }
 
+    /// <summary>
+    /// Adds an editor to an existing to-do list.
+    /// </summary>
+    /// <param name="id">The unique identifier of the to-do list.</param>
+    /// <param name="editorId">The unique identifier of the user to be added as an editor.</param>
+    /// <returns>
+    /// - 204 No Content if the editor is added successfully.<br/>
+    /// - 400 Bad Request if the request is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to modify the to-do list.<br/>
+    /// - 404 Not Found if the to-do list or editor does not exist.<br/>
+    /// - 500 Internal Server Error if an error occurs while processing the request.
+    /// </returns>
     [HttpPost("{id:long}/editors/{editorId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [Authorize]
     public async Task<IActionResult> AddEditorToTodoListAsync(long id, long editorId)
     {
@@ -460,12 +559,26 @@ public class TodoListController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Removes an editor from the specified TodoList.
+    /// </summary>
+    /// <param name="id">The ID of the TodoList from which the editor will be removed.</param>
+    /// <param name="editorId">The ID of the editor to remove from the TodoList.</param>
+    /// <returns>
+    /// - 204 No Content if the editor was successfully removed.<br/>
+    /// - 400 Bad Request if the input data is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to modify the TodoList.<br/>
+    /// - 404 Not Found if the TodoList or editor does not exist.<br/>
+    /// - 500 Internal Server Error if an error occurs during the operation.
+    /// </returns>
     [HttpDelete("{id:long}/editors/{editorId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [Authorize]
     public async Task<IActionResult> RemoveEditorFromTodoListAsync(long id, long editorId)
     {
@@ -527,11 +640,24 @@ public class TodoListController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Checks whether a specific user has editing rights for a given TodoList.
+    /// </summary>
+    /// <param name="id">The ID of the TodoList to check.</param>
+    /// <param name="userId">The ID of the user whose permissions are being verified.</param>
+    /// <returns>
+    /// - 200 OK with the result indicating whether the user has editing rights.<br/>
+    /// - 400 Bad Request if the request data is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 404 Not Found if the TodoList does not exist.<br/>
+    /// - 500 Internal Server Error if an error occurs during the check.
+    /// </returns>
     [HttpGet("{id:long}/editors/is-editor")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [Authorize]
     public async Task<IActionResult> IsAllowedToEditListByUser(long id, [FromQuery] long userId)
     {
@@ -569,11 +695,24 @@ public class TodoListController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Checks whether multiple users have editing rights for a given TodoList.
+    /// </summary>
+    /// <param name="id">The ID of the TodoList to check.</param>
+    /// <param name="userIds">An array of user IDs whose editing permissions will be checked.</param>
+    /// <returns>
+    /// - 200 OK with the result indicating which users have editing rights.<br/>
+    /// - 400 Bad Request if the request data is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 404 Not Found if the TodoList does not exist.<br/>
+    /// - 500 Internal Server Error if an error occurs during the check.
+    /// </returns>
     [HttpGet("{id:long}/editors/are-editors")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [Authorize]
     public async Task<IActionResult> AreAllowedToEditListByUsers(long id, [FromQuery] long[] userIds)
     {
@@ -611,11 +750,23 @@ public class TodoListController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves a list of editors assigned to a specific TodoList.
+    /// </summary>
+    /// <param name="id">The ID of the TodoList to retrieve editors for.</param>
+    /// <returns>
+    /// - 200 OK with a list of editors associated with the TodoList.<br/>
+    /// - 400 Bad Request if the input is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 404 Not Found if the TodoList does not exist.<br/>
+    /// - 500 Internal Server Error if an error occurs while retrieving the data.
+    /// </returns>
     [HttpGet("{id:long}/editors")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [Authorize]
     public async Task<IActionResult> GetEditorsOfTodoListById(long id)
     {

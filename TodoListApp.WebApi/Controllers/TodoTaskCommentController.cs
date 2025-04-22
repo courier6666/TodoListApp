@@ -14,6 +14,9 @@ using TodoListApp.WebApi.Services.Models;
 
 namespace TodoListApp.WebApi.Controllers;
 
+/// <summary>
+/// Controller for managing TodoTaskComments.
+/// </summary>
 [Route("api/todotaskcomments")]
 [ApiController]
 public class TodoTaskCommentController : ControllerBase
@@ -24,6 +27,12 @@ public class TodoTaskCommentController : ControllerBase
 
     private readonly IAuthorizationService authorizationService;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoTaskCommentController"/> class.
+    /// </summary>
+    /// <param name="logger">The logger.</param>
+    /// <param name="todoTaskCommentDatabaseService">The service for accessing the TodoTaskComments in the database.</param>
+    /// <param name="authorizationService">The service for authorization checks.</param>
     public TodoTaskCommentController(ILogger<TodoTaskCommentController> logger, ITodoTaskCommentDatabaseService todoTaskCommentDatabaseService, IAuthorizationService authorizationService)
     {
         this.logger = logger;
@@ -31,6 +40,20 @@ public class TodoTaskCommentController : ControllerBase
         this.authorizationService = authorizationService;
     }
 
+    /// <summary>
+    /// Adds a new comment to a specific TodoTask.
+    /// </summary>
+    /// <param name="todoTaskComment">The TodoTaskComment model containing information about the comment to be added.</param>
+    /// <returns>
+    /// Returns 204 NoContent if the comment is successfully added.
+    /// Returns 400 BadRequest if the input is null or the model state is invalid.
+    /// Returns 401 Unauthorized if the user is not authenticated.
+    /// Returns 404 NotFound if the related TodoTask does not exist.
+    /// Returns 500 InternalServerError if a database error occurs.
+    /// </returns>
+    /// <remarks>
+    /// Requires authorization. This endpoint logs information and errors related to the comment creation process.
+    /// </remarks>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

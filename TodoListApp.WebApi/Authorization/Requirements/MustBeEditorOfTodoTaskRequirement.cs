@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Authorization;
 
-namespace TodoListApp.WebApi.Authorization.Requirements;
-
-public class MustBeEditorOfTodoTaskRequirement : IAuthorizationRequirement
+namespace TodoListApp.WebApi.Authorization.Requirements
 {
+    /// <summary>
+    /// Represents a requirement that the current user must be an editor of the specified to-do task.
+    /// </summary>
+    public class MustBeEditorOfTodoTaskRequirement : IAuthorizationRequirement
+    {
+    }
 }
