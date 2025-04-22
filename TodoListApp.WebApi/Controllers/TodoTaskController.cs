@@ -16,18 +16,28 @@ using TodoListApp.WebApi.Services.Models.Enums;
 
 namespace TodoListApp.WebApi.Controllers;
 
+/// <summary>
+/// Controller responsible for handling operations related to TodoTasks.
+/// </summary>
+/// <remarks>
+/// This controller includes endpoints to manage TodoTask entities, such as retrieving, creating, and updating tasks.
+/// </remarks>
 [Route("api/todotasks")]
 [ApiController]
 public class TodoTaskController : ControllerBase
 {
     private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
-
     private readonly ITodoListDatabaseService todoListDatabaseService;
-
     private readonly IAuthorizationService authorizationService;
-
     private readonly ILogger<TodoTaskController> logger;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoTaskController"/> class.
+    /// </summary>
+    /// <param name="todoTaskDatabaseService">The service used to interact with TodoTasks in the database.</param>
+    /// <param name="todoListDatabaseService">The service used to interact with TodoLists in the database.</param>
+    /// <param name="authorizationService">The service used to authorize user actions.</param>
+    /// <param name="logger">The logger used for logging information and errors.</param>
     public TodoTaskController(ITodoTaskDatabaseService todoTaskDatabaseService, ITodoListDatabaseService todoListDatabaseService, IAuthorizationService authorizationService, ILogger<TodoTaskController> logger)
     {
         this.logger = logger;
@@ -36,6 +46,21 @@ public class TodoTaskController : ControllerBase
         this.authorizationService = authorizationService;
     }
 
+    /// <summary>
+    /// Adds a new TodoTask to the specified TodoList.
+    /// </summary>
+    /// <param name="todoTask">The TodoTask to add.</param>
+    /// <returns>
+    /// - 204 NoContent if the TodoTask is successfully added.<br/>
+    /// - 400 BadRequest if the TodoTask is null or invalid.<br/>
+    /// - 401 Unauthorized if the user is not authorized.<br/>
+    /// - 403 Forbidden if the user is not allowed to add tasks to the specified TodoList.<br/>
+    /// - 500 InternalServerError if an error occurs while adding the TodoTask.
+    /// </returns>
+    /// <remarks>
+    /// This endpoint logs information and errors related to adding a new TodoTask.
+    /// Requires authorization for the user to add tasks to the TodoList.
+    /// </remarks>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -104,6 +129,21 @@ public class TodoTaskController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Deletes an existing TodoTask.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTask to delete.</param>
+    /// <returns>
+    /// - 204 NoContent if the TodoTask is successfully deleted.<br/>
+    /// - 400 BadRequest if the request is invalid.<br/>
+    /// - 404 NotFound if the TodoTask with the specified ID is not found.<br/>
+    /// - 401 Unauthorized if the user is not authorized.<br/>
+    /// - 403 Forbidden if the user is not allowed to delete the TodoTask.
+    /// </returns>
+    /// <remarks>
+    /// This endpoint logs information and errors related to deleting a TodoTask.
+    /// Requires authorization for the user to delete the TodoTask.
+    /// </remarks>
     [HttpDelete("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -164,6 +204,22 @@ public class TodoTaskController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Updates an existing TodoTask.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTask to update.</param>
+    /// <param name="todoTask">The updated TodoTask data.</param>
+    /// <returns>
+    /// - 204 NoContent if the TodoTask is successfully updated.<br/>
+    /// - 400 BadRequest if the request is invalid.<br/>
+    /// - 404 NotFound if the TodoTask with the specified ID is not found.<br/>
+    /// - 401 Unauthorized if the user is not authorized.<br/>
+    /// - 403 Forbidden if the user is not allowed to update the TodoTask.
+    /// </returns>
+    /// <remarks>
+    /// This endpoint logs information and errors related to updating a TodoTask.
+    /// Requires authorization for the user to update the TodoTask.
+    /// </remarks>
     [HttpPut("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -242,6 +298,18 @@ public class TodoTaskController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves a TodoTask by its ID.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTask to retrieve.</param>
+    /// <returns>
+    /// - 200 OK with the TodoTask data if the TodoTask exists.<br/>
+    /// - 400 BadRequest if the request is invalid.<br/>
+    /// - 404 NotFound if the TodoTask with the specified ID is not found.
+    /// </returns>
+    /// <remarks>
+    /// This endpoint logs information and errors related to retrieving a TodoTask.
+    /// </remarks>
     [HttpGet("{id:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -271,6 +339,18 @@ public class TodoTaskController : ControllerBase
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTask.MapToTodoTaskModel()));
     }
 
+    /// <summary>
+    /// Retrieves a TodoTask by its ID, including its associated TodoList.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTask.</param>
+    /// <returns>
+    /// - 200 OK if the TodoTask with the associated TodoList is found.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 404 NotFound if the TodoTask is not found by the given ID.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint logs general information about the retrieval process. It returns the TodoTask along with its associated TodoList if found.
+    /// </remarks>
     [HttpGet("{id:long}/with-todolist")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -300,6 +380,21 @@ public class TodoTaskController : ControllerBase
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTask.MapToTodoTaskModel()));
     }
 
+    /// <summary>
+    /// Changes the status of a TodoTask by its ID and the specified status ID.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTask.</param>
+    /// <param name="statusId">The ID of the new status for the TodoTask.</param>
+    /// <returns>
+    /// - 200 OK if the status is successfully updated.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to update the TodoTask status.<br/>
+    /// - 404 NotFound if the TodoTask or the status is not found.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint logs the status change process and requires authorization for the user to update the status of the TodoTask.
+    /// </remarks>
     [HttpPatch("{id:long}/status/{statusId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -369,6 +464,21 @@ public class TodoTaskController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Changes the status of a TodoTask by its ID and the specified status in the request body.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTask.</param>
+    /// <param name="todoTaskStatusModel">The model containing the status to change to.</param>
+    /// <returns>
+    /// - 200 OK if the status is successfully updated.<br/>
+    /// - 400 BadRequest if the model state is invalid or the status model is null.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to update the TodoTask status.<br/>
+    /// - 404 NotFound if the TodoTask or the status is not found.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint logs the status change process and requires authorization for the user to update the status of the TodoTask.
+    /// </remarks>
     [HttpPatch("{id:long}/status")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -446,6 +556,21 @@ public class TodoTaskController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of TodoTasks based on the specified query parameters.
+    /// </summary>
+    /// <param name="page">The page number for pagination.</param>
+    /// <param name="pageLength">The number of items per page for pagination.</param>
+    /// <param name="title">The optional filter to retrieve TodoTasks by title.</param>
+    /// <returns>
+    /// - 200 OK if the TodoTasks are successfully retrieved.<br/>
+    /// - 400 BadRequest if pagination parameters are invalid.<br/>
+    /// - 404 NotFound if no TodoTasks are found.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint fetches TodoTasks with optional pagination and title filtering. It requires valid pagination details and
+    /// logs the validation and request handling processes.
+    /// </remarks>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -510,6 +635,22 @@ public class TodoTaskController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Changes the status of a TodoTask assigned to the current user by its ID and the specified status in the request body.
+    /// </summary>
+    /// <param name="taskId">The ID of the assigned TodoTask.</param>
+    /// <param name="todoTaskStatusModel">The model containing the status to change to.</param>
+    /// <returns>
+    /// - 200 OK if the status is successfully updated.<br/>
+    /// - 400 BadRequest if the model state is invalid or the status model is null.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to update the TodoTask status.<br/>
+    /// - 404 NotFound if the TodoTask or status is not found.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint allows a user to change the status of a TodoTask assigned to them. The task and status must exist, and
+    /// the user must be authenticated and authorized to perform this action.
+    /// </remarks>
     [HttpPatch("assigned/{taskId:long}/status")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -578,6 +719,22 @@ public class TodoTaskController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Changes the status of a TodoTask assigned to the current user by its ID and the specified status ID in the URL.
+    /// </summary>
+    /// <param name="taskId">The ID of the assigned TodoTask.</param>
+    /// <param name="statusId">The ID of the status to change the task to.</param>
+    /// <returns>
+    /// - 200 OK if the status is successfully updated.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to update the TodoTask status.<br/>
+    /// - 404 NotFound if the TodoTask or status is not found.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint allows a user to change the status of a TodoTask assigned to them using a status ID. The task and status.
+    /// must exist, and the user must be authenticated and authorized to perform this action.
+    /// </remarks>
     [HttpPatch("assigned/{taskId:long}/status/{statusId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -635,6 +792,23 @@ public class TodoTaskController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves multiple TodoTasks assigned to a specific assignee, with optional filtering and pagination.
+    /// </summary>
+    /// <param name="assigneeId">The ID of the assignee for whom the tasks are being fetched.</param>
+    /// <param name="todoTaskFilter">Optional filter model to filter the TodoTasks based on certain criteria.</param>
+    /// <param name="page">The page number for pagination (optional).</param>
+    /// <param name="pageLength">The number of tasks per page (optional).</param>
+    /// <returns>
+    /// - 200 OK if tasks are successfully retrieved with or without pagination.<br/>
+    /// - 400 BadRequest if pagination parameters are invalid or incomplete.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 404 NotFound if no tasks are found for the provided assignee.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint allows the retrieval of tasks assigned to a specific assignee, optionally filtered and paginated.
+    /// It logs all interactions, including validation failures and request handling status.
+    /// </remarks>
     [HttpGet("assigned/{assigneeId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -703,6 +877,21 @@ public class TodoTaskController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves the tasks of a specific TodoList, with optional pagination.
+    /// </summary>
+    /// <param name="id">The ID of the TodoList.</param>
+    /// <param name="page">The page number for pagination (optional).</param>
+    /// <param name="pageLength">The number of tasks per page (optional).</param>
+    /// <returns>
+    /// - 200 OK if tasks are successfully retrieved from the TodoList.<br/>
+    /// - 400 BadRequest if pagination parameters are invalid or incomplete.<br/>
+    /// - 404 NotFound if the TodoList with the specified ID is not found.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint retrieves tasks from a TodoList by its ID, optionally supporting pagination.
+    /// It includes error handling and logs for both validation and request statuses.
+    /// </remarks>
     [HttpGet("/api/todolists/{id:long}/todotasks")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
