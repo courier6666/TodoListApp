@@ -9,19 +9,47 @@ using TodoListApp.WebApi.Services.Interfaces;
 
 namespace TodoListApp.WebApi.Controllers;
 
+/// <summary>
+/// Controller responsible for handling searching TodoTasks by tags.
+/// </summary>
 [Route("api/todotasks")]
 [ApiController]
 public class TodoTaskSearchbyTagController : ControllerBase
 {
     private readonly ILogger<TodoTaskSearchbyTagController> logger;
+
     private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoTaskSearchbyTagController"/> class.
+    /// </summary>
+    /// <param name="logger">The logger instance for logging information and errors in the controller.</param>
+    /// <param name="todoTaskDatabaseService">The service responsible for interacting with the TodoTask database.</param>
+    /// <remarks>
+    /// This constructor injects the dependencies required for the controller to function:
+    /// - Logger for logging operations
+    /// - Service for accessing and managing TodoTask data in the database.
+    /// </remarks>
     public TodoTaskSearchbyTagController(ILogger<TodoTaskSearchbyTagController> logger, ITodoTaskDatabaseService todoTaskDatabaseService)
     {
         this.logger = logger;
         this.todoTaskDatabaseService = todoTaskDatabaseService;
     }
 
+    /// <summary>
+    /// Retrieves multiple TodoTasks associated with a specified tag ID, with optional pagination.
+    /// </summary>
+    /// <param name="tagId">The ID of the tag associated with the TodoTasks.</param>
+    /// <param name="page">The page number for pagination (optional).</param>
+    /// <param name="pageLength">The number of items per page for pagination (optional).</param>
+    /// <returns>
+    /// - 200 OK if the TodoTasks are successfully retrieved.<br/>
+    /// - 400 BadRequest if the pagination parameters are invalid.<br/>
+    /// - 404 NotFound if no TodoTasks are found for the given tag ID.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint supports pagination for fetching TodoTasks based on tag ID. If pagination parameters are provided, it will return a paginated result.
+    /// </remarks>
     [HttpGet("by-tag-id/{tagId:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -98,6 +126,20 @@ public class TodoTaskSearchbyTagController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves multiple TodoTasks associated with a specified tag name, with optional pagination.
+    /// </summary>
+    /// <param name="tagName">The name of the tag associated with the TodoTasks.</param>
+    /// <param name="page">The page number for pagination (optional).</param>
+    /// <param name="pageLength">The number of items per page for pagination (optional).</param>
+    /// <returns>
+    /// - 200 OK if the TodoTasks are successfully retrieved.<br/>
+    /// - 400 BadRequest if the pagination parameters are invalid.<br/>
+    /// - 404 NotFound if no TodoTasks are found for the given tag name.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint supports pagination for fetching TodoTasks based on tag name. If pagination parameters are provided, it will return a paginated result.
+    /// </remarks>
     [HttpGet("by-tag/{tagName}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

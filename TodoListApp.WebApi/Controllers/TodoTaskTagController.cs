@@ -15,6 +15,13 @@ using TodoListApp.WebApi.Services.Models.Enums;
 
 namespace TodoListApp.WebApi.Controllers;
 
+/// <summary>
+/// Controller responsible for handling TodoTask tag related requests.
+/// </summary>
+/// <remarks>
+/// This controller provides endpoints to retrieve, manage, and assign tags to TodoTasks. It interacts with services to fetch tag and task data,
+/// as well as to handle authorization logic.
+/// </remarks>
 [Route("api/todotasktags")]
 [ApiController]
 public class TodoTaskTagController : ControllerBase
@@ -27,6 +34,16 @@ public class TodoTaskTagController : ControllerBase
 
     private readonly IAuthorizationService authorizationService;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoTaskTagController"/> class.
+    /// </summary>
+    /// <param name="logger">Logger for logging actions and errors in the controller.</param>
+    /// <param name="todoTaskTagDatabaseService">Service for interacting with TodoTask tags in the database.</param>
+    /// <param name="todoTaskDatabaseService">Service for interacting with TodoTasks in the database.</param>
+    /// <param name="authorizationService">Service for handling authorization logic related to TodoTasks and tags.</param>
+    /// <remarks>
+    /// This constructor initializes the controller with the necessary services, including logging, tag handling, task handling, and authorization services.
+    /// </remarks>
     public TodoTaskTagController(
         ILogger<TodoTaskTagController> logger,
         ITodoTaskTagDatabaseService todoTaskTagDatabaseService,
@@ -39,6 +56,19 @@ public class TodoTaskTagController : ControllerBase
         this.authorizationService = authorizationService;
     }
 
+    /// <summary>
+    /// Adds a new TodoTask tag to the database.
+    /// </summary>
+    /// <param name="todoTaskTag">The TodoTaskTag model containing the tag details to be added.</param>
+    /// <returns>
+    /// - 204 NoContent if the tag is successfully added.<br/>
+    /// - 400 BadRequest if the tag is null or the model state is invalid.<br/>
+    /// - 500 InternalServerError if there is an error during the add process.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint checks if the tag already exists before adding it to the database. If the tag exists, a validation error is returned.
+    /// The operation is logged at various points to track the process and any errors.
+    /// </remarks>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -97,6 +127,20 @@ public class TodoTaskTagController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Deletes a TodoTask tag from the database by its ID.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTaskTag to be deleted.</param>
+    /// <returns>
+    /// - 204 NoContent if the tag is successfully deleted.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 404 NotFound if the tag with the specified ID is not found.<br/>
+    /// - 500 InternalServerError if there is an error during the delete process.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint checks if the tag exists before attempting to delete it. If the tag does not exist, a 404 error is returned.
+    /// The operation is logged for auditing and troubleshooting purposes.
+    /// </remarks>
     [HttpDelete("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -144,6 +188,21 @@ public class TodoTaskTagController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Updates the details of an existing TodoTask tag in the database.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTaskTag to be updated.</param>
+    /// <param name="todoTaskTag">The TodoTaskTag model containing the updated tag details.</param>
+    /// <returns>
+    /// - 204 NoContent if the tag is successfully updated.<br/>
+    /// - 400 BadRequest if the model state is invalid or the tag is null.<br/>
+    /// - 404 NotFound if the tag with the specified ID is not found.<br/>
+    /// - 500 InternalServerError if there is an error during the update process.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint checks if the tag exists before updating it. If a tag with the same name already exists, it returns a validation error.
+    /// The operation is logged at various stages to ensure traceability and error handling.
+    /// </remarks>
     [HttpPut("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -214,6 +273,18 @@ public class TodoTaskTagController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves a TodoTaskTag by its ID.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTaskTag to retrieve.</param>
+    /// <returns>
+    /// - 200 OK if the TodoTaskTag is found.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 404 NotFound if the TodoTaskTag with the specified ID is not found.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint retrieves a TodoTaskTag based on the provided ID. It checks for model validity, retrieves the tag from the database, and handles potential errors.
+    /// </remarks>
     [HttpGet("{id:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -245,6 +316,18 @@ public class TodoTaskTagController : ControllerBase
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskTag.MapToTodoTaskTagModel()));
     }
 
+    /// <summary>
+    /// Retrieves a TodoTaskTag by its name.
+    /// </summary>
+    /// <param name="tagName">The name of the TodoTaskTag to retrieve.</param>
+    /// <returns>
+    /// - 200 OK if the TodoTaskTag is found.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 404 NotFound if the TodoTaskTag with the specified name is not found.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint retrieves a TodoTaskTag based on the provided name. It checks for model validity, retrieves the tag from the database, and handles potential errors.
+    /// </remarks>
     [HttpGet("byname/{tagName}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -274,6 +357,18 @@ public class TodoTaskTagController : ControllerBase
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskTag.MapToTodoTaskTagModel()));
     }
 
+    /// <summary>
+    /// Retrieves a paged list of TodoTaskTags or all TodoTaskTags if pagination parameters are not provided.
+    /// </summary>
+    /// <param name="page">The page number for pagination (optional).</param>
+    /// <param name="pageLength">The number of items per page for pagination (optional).</param>
+    /// <returns>
+    /// - 200 OK if the TodoTaskTags are successfully retrieved.<br/>
+    /// - 400 BadRequest if the model state is invalid or if pagination details are incorrect.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint retrieves a list of TodoTaskTags with optional pagination. It validates the pagination parameters and retrieves the tags from the database.
+    /// </remarks>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -331,6 +426,21 @@ public class TodoTaskTagController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Adds a new tag to a TodoTask, linking the tag to the specified task by its ID.
+    /// </summary>
+    /// <param name="taskId">The ID of the TodoTask to which the tag is being added.</param>
+    /// <param name="todoTaskTag">The TodoTaskTag model containing the tag details to be added.</param>
+    /// <returns>
+    /// - 204 NoContent if the tag is successfully added to the task.<br/>
+    /// - 400 BadRequest if the model state is invalid or the tag is null.<br/>
+    /// - 403 Forbidden if the user is not authorized to update the task.<br/>
+    /// - 404 NotFound if the task with the specified ID is not found.<br/>
+    /// - 500 InternalServerError if an error occurs while adding the tag.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint adds a new tag to an existing to-do task. It checks if the task exists and if the user is authorized to modify the task's tags.
+    /// </remarks>
     [HttpPost("/api/todotasks/{taskId:long}/todotasktags")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -394,6 +504,21 @@ public class TodoTaskTagController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Adds an existing tag to a TodoTask, linking the tag by its ID to the specified task.
+    /// </summary>
+    /// <param name="taskId">The ID of the TodoTask to which the tag is being added.</param>
+    /// <param name="tagId">The ID of the tag to be added to the task.</param>
+    /// <returns>
+    /// - 204 NoContent if the tag is successfully added to the task.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 403 Forbidden if the user is not authorized to update the task.<br/>
+    /// - 404 NotFound if the task or the tag is not found.<br/>
+    /// - 500 InternalServerError if an error occurs while adding the tag.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint allows an existing tag to be added to a TodoTask. The task and tag IDs are validated, and authorization is checked.
+    /// </remarks>
     [HttpPost("/api/todotasks/{taskId:long}/todotasktags/{tagId:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -466,6 +591,21 @@ public class TodoTaskTagController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Removes a tag from a TodoTask by unlinking the tag from the task using the specified tag ID and task ID.
+    /// </summary>
+    /// <param name="taskId">The ID of the TodoTask from which the tag is being removed.</param>
+    /// <param name="tagId">The ID of the tag to be removed from the task.</param>
+    /// <returns>
+    /// - 204 NoContent if the tag is successfully removed from the task.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 403 Forbidden if the user is not authorized to update the task.<br/>
+    /// - 404 NotFound if the task or the tag is not found.<br/>
+    /// - 500 InternalServerError if an error occurs while removing the tag.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint removes a tag from a TodoTask. It checks if the task and tag exist and verifies the user's authorization before proceeding.
+    /// </remarks>
     [HttpDelete("/api/todotasks/{taskId:long}/todotasktags/{tagId:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -538,6 +678,19 @@ public class TodoTaskTagController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves all tags assigned to a specific TodoTask.
+    /// </summary>
+    /// <param name="taskId">The ID of the TodoTask for which tags are being retrieved.</param>
+    /// <returns>
+    /// - 200 OK if the tags are successfully retrieved.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 404 NotFound if the TodoTask with the specified ID is not found.<br/>
+    /// - 500 InternalServerError if there is an error while retrieving the tags.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint retrieves the list of tags that are currently assigned to the specified TodoTask.
+    /// </remarks>
     [HttpGet("/api/todotasks/{taskId:long}/todotasktags")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -578,6 +731,19 @@ public class TodoTaskTagController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves all tags that are not yet assigned to a specific TodoTask.
+    /// </summary>
+    /// <param name="taskId">The ID of the TodoTask for which unassigned tags are being retrieved.</param>
+    /// <returns>
+    /// - 200 OK if the unassigned tags are successfully retrieved.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 404 NotFound if the TodoTask with the specified ID is not found.<br/>
+    /// - 500 InternalServerError if there is an error while retrieving the unassigned tags.<br/>
+    /// </returns>
+    /// <remarks>
+    /// This endpoint retrieves the list of tags that are not yet assigned to the specified TodoTask.
+    /// </remarks>
     [HttpGet("/api/todotasks/{taskId:long}/todotasktags/unassigned")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

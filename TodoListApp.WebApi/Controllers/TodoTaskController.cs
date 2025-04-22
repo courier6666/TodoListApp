@@ -27,8 +27,11 @@ namespace TodoListApp.WebApi.Controllers;
 public class TodoTaskController : ControllerBase
 {
     private readonly ITodoTaskDatabaseService todoTaskDatabaseService;
+
     private readonly ITodoListDatabaseService todoListDatabaseService;
+
     private readonly IAuthorizationService authorizationService;
+
     private readonly ILogger<TodoTaskController> logger;
 
     /// <summary>
