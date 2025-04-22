@@ -3,8 +3,14 @@ using TodoListApp.WebApi.Services.Models;
 
 namespace TodoListApp.WebApi.Services.MappingExtensions;
 
+/// <summary>
+/// Provides extension methods for mapping between database entities and service models.
+/// </summary>
 public static class EntityModelMappingExtension
 {
+    /// <summary>
+    /// Maps a <see cref="TodoListEntity"/> to a simplified <see cref="TodoList"/> model without tasks.
+    /// </summary>
     public static TodoList MapToTodoListOnly(this TodoListEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -18,6 +24,9 @@ public static class EntityModelMappingExtension
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoListEntity"/> to a <see cref="TodoList"/> model including tasks.
+    /// </summary>
     public static TodoList MapToTodoList(this TodoListEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -32,6 +41,9 @@ public static class EntityModelMappingExtension
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoList"/> model to a new <see cref="TodoListEntity"/>.
+    /// </summary>
     public static TodoListEntity MapToTodoListEntity(this TodoList todoList)
     {
         ArgumentNullException.ThrowIfNull(todoList);
@@ -45,6 +57,9 @@ public static class EntityModelMappingExtension
         };
     }
 
+    /// <summary>
+    /// Maps properties from a <see cref="TodoList"/> model into an existing <see cref="TodoListEntity"/>.
+    /// </summary>
     public static void MapToExistingTodoListEntity(this TodoList todoList, TodoListEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -55,6 +70,9 @@ public static class EntityModelMappingExtension
         entity.AuthorId = todoList.AuthorId;
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTaskEntity"/> to a full <see cref="TodoTask"/> model.
+    /// </summary>
     public static TodoTask MapToTodoTask(this TodoTaskEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -66,20 +84,19 @@ public static class EntityModelMappingExtension
             CreatedDate = entity.CreatedDate,
             Description = entity.Description,
             StatusId = entity.StatusId,
-            Status = new TodoTaskStatus() { Id = entity.StatusId, Status = entity.Status.StatusName, },
+            Status = new TodoTaskStatus() { Id = entity.StatusId, Status = entity.Status.StatusName },
             TaskDueDate = entity.TaskDueDate,
             Title = entity.Title,
             TodoListId = entity.TodoListId,
             IsOverDue = entity.TaskDueDate <= DateTime.Now,
-            Tags = entity.Tags?.Select(t => new TodoTaskTag()
-            {
-                Id = t.Id,
-                TagName = t.TagName,
-            }).ToList() ?? null!,
+            Tags = entity.Tags?.Select(t => new TodoTaskTag() { Id = t.Id, TagName = t.TagName }).ToList() ?? null!,
             Comments = entity.Comments?.Select(c => c.MapToTodoTaskCommentOnly()).ToList() ?? null!,
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTaskEntity"/> to a <see cref="TodoTask"/> without comments but includes the to-do list.
+    /// </summary>
     public static TodoTask MapToTodoTaskNoCommentsWithList(this TodoTaskEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -91,20 +108,19 @@ public static class EntityModelMappingExtension
             CreatedDate = entity.CreatedDate,
             Description = entity.Description,
             StatusId = entity.StatusId,
-            Status = new TodoTaskStatus() { Id = entity.StatusId, Status = entity.Status.StatusName, },
+            Status = new TodoTaskStatus() { Id = entity.StatusId, Status = entity.Status.StatusName },
             TaskDueDate = entity.TaskDueDate,
             Title = entity.Title,
             TodoListId = entity.TodoListId,
             IsOverDue = entity.TaskDueDate <= DateTime.Now,
             TodoList = entity.TodoList?.MapToTodoListOnly() ?? null!,
-            Tags = entity.Tags?.Select(t => new TodoTaskTag()
-            {
-                Id = t.Id,
-                TagName = t.TagName,
-            }).ToList() ?? null!,
+            Tags = entity.Tags?.Select(t => new TodoTaskTag() { Id = t.Id, TagName = t.TagName }).ToList() ?? null!,
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTaskEntity"/> to a full <see cref="TodoTask"/> with list and comments.
+    /// </summary>
     public static TodoTask MapToTodoTaskWithList(this TodoTaskEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -116,21 +132,20 @@ public static class EntityModelMappingExtension
             CreatedDate = entity.CreatedDate,
             Description = entity.Description,
             StatusId = entity.StatusId,
-            Status = new TodoTaskStatus() { Id = entity.StatusId, Status = entity.Status.StatusName, },
+            Status = new TodoTaskStatus() { Id = entity.StatusId, Status = entity.Status.StatusName },
             TaskDueDate = entity.TaskDueDate,
             Title = entity.Title,
             TodoListId = entity.TodoListId,
             IsOverDue = entity.TaskDueDate <= DateTime.Now,
             TodoList = entity.TodoList?.MapToTodoListOnly() ?? null!,
-            Tags = entity.Tags?.Select(t => new TodoTaskTag()
-            {
-                Id = t.Id,
-                TagName = t.TagName,
-            }).ToList() ?? null!,
+            Tags = entity.Tags?.Select(t => new TodoTaskTag() { Id = t.Id, TagName = t.TagName }).ToList() ?? null!,
             Comments = entity.Comments?.Select(c => c.MapToTodoTaskCommentOnly()).ToList() ?? null!,
         };
     }
 
+    /// <summary>
+    /// Updates an existing <see cref="TodoTaskEntity"/> from a <see cref="TodoTask"/> model.
+    /// </summary>
     public static void MapToExistingTodoTaskEntity(this TodoTask todoTask, TodoTaskEntity entity, bool ignoreStatusProperty = true)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -144,7 +159,7 @@ public static class EntityModelMappingExtension
 
         if (!ignoreStatusProperty)
         {
-            entity.Status = new TodoTaskStatusEntity() { Id = todoTask.StatusId, StatusName = todoTask.Status.Status, };
+            entity.Status = new TodoTaskStatusEntity() { Id = todoTask.StatusId, StatusName = todoTask.Status.Status };
         }
 
         entity.TaskDueDate = todoTask.TaskDueDate;
@@ -152,6 +167,9 @@ public static class EntityModelMappingExtension
         entity.TodoListId = todoTask.TodoListId;
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTask"/> to a new <see cref="TodoTaskEntity"/> including tags.
+    /// </summary>
     public static TodoTaskEntity MapToTodoTaskEntity(this TodoTask todoTask)
     {
         ArgumentNullException.ThrowIfNull(todoTask);
@@ -166,14 +184,13 @@ public static class EntityModelMappingExtension
             TaskDueDate = todoTask.TaskDueDate,
             Title = todoTask.Title,
             TodoListId = todoTask.TodoListId,
-            Tags = todoTask.Tags?.Select(t => new TodoTaskTagEntity()
-            {
-                Id = t.Id,
-                TagName = t.TagName,
-            }).ToList() ?? null!,
+            Tags = todoTask.Tags?.Select(t => new TodoTaskTagEntity() { Id = t.Id, TagName = t.TagName }).ToList() ?? null!,
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTask"/> to a new <see cref="TodoTaskEntity"/> with an empty tag list.
+    /// </summary>
     public static TodoTaskEntity MapToTodoTaskEntityNoTags(this TodoTask todoTask)
     {
         ArgumentNullException.ThrowIfNull(todoTask);
@@ -188,10 +205,13 @@ public static class EntityModelMappingExtension
             TaskDueDate = todoTask.TaskDueDate,
             Title = todoTask.Title,
             TodoListId = todoTask.TodoListId,
-            Tags = new List<TodoTaskTagEntity>(), // Initialize with an empty list
+            Tags = new List<TodoTaskTagEntity>(),
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTaskTagEntity"/> to a <see cref="TodoTaskTag"/> model.
+    /// </summary>
     public static TodoTaskTag MapToTodoTaskTag(this TodoTaskTagEntity tag)
     {
         ArgumentNullException.ThrowIfNull(tag);
@@ -204,6 +224,9 @@ public static class EntityModelMappingExtension
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTaskTag"/> model to a <see cref="TodoTaskTagEntity"/>.
+    /// </summary>
     public static TodoTaskTagEntity MapToTodoTaskTag(this TodoTaskTag tag)
     {
         ArgumentNullException.ThrowIfNull(tag);
@@ -215,6 +238,9 @@ public static class EntityModelMappingExtension
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTaskCommentEntity"/> to a <see cref="TodoTaskComment"/> with full task details.
+    /// </summary>
     public static TodoTaskComment MapToTodoTaskComment(this TodoTaskCommentEntity comment)
     {
         ArgumentNullException.ThrowIfNull(comment);
@@ -230,6 +256,9 @@ public static class EntityModelMappingExtension
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTaskCommentEntity"/> to a <see cref="TodoTaskComment"/> without task details.
+    /// </summary>
     public static TodoTaskComment MapToTodoTaskCommentOnly(this TodoTaskCommentEntity comment)
     {
         ArgumentNullException.ThrowIfNull(comment);
@@ -244,6 +273,9 @@ public static class EntityModelMappingExtension
         };
     }
 
+    /// <summary>
+    /// Maps a <see cref="TodoTaskComment"/> to a <see cref="TodoTaskCommentEntity"/>.
+    /// </summary>
     public static TodoTaskCommentEntity MapToTodoTaskCommentEntity(this TodoTaskComment comment)
     {
         ArgumentNullException.ThrowIfNull(comment);
@@ -264,6 +296,9 @@ public static class EntityModelMappingExtension
         return newCommentEntity;
     }
 
+    /// <summary>
+    /// Updates an existing <see cref="TodoTaskCommentEntity"/> from a <see cref="TodoTaskComment"/>.
+    /// </summary>
     public static void MapToExistingTodoTaskCommentEntity(this TodoTaskComment comment, TodoTaskCommentEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);

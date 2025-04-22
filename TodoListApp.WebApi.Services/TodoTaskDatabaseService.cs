@@ -10,15 +10,32 @@ using TodoListApp.WebApi.Services.Models;
 using TodoListApp.WebApi.Services.Models.Enums;
 
 namespace TodoListApp.WebApi.Services;
+
+/// <summary>
+/// Service for managing TodoTask entities in the database.
+/// Provides CRUD operations for TodoTask and related business logic.
+/// </summary>
 public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 {
     private readonly TodoListDbContext dbContext;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoTaskDatabaseService"/> class.
+    /// </summary>
+    /// <param name="dbContext">The <see cref="TodoListDbContext"/> used to interact with the database.</param>
     public TodoTaskDatabaseService(TodoListDbContext dbContext)
     {
         this.dbContext = dbContext;
     }
 
+    /// <summary>
+    /// Adds a new TodoTask entity to the database synchronously.
+    /// This method also associates tags with the task if provided,
+    /// checking for existing tags before adding them.
+    /// </summary>
+    /// <param name="entity">The <see cref="TodoTask"/> entity to add.</param>
+    /// <exception cref="ArgumentNullException">Thrown if the entity is null.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the provided TaskStatus ID does not exist.</exception>
     public void Add(TodoTask entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -55,6 +72,16 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         }
     }
 
+    /// <summary>
+    /// Adds a new TodoTask entity to the database asynchronously.
+    /// This method also associates tags with the task if provided,
+    /// checking for existing tags before adding them.
+    /// </summary>
+    /// <param name="entity">The <see cref="TodoTask"/> entity to add.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    /// <exception cref="ArgumentNullException">Thrown if the entity is null.</exception>
+    /// <exception cref="ArgumentException">Thrown if the provided TaskStatus ID does not exist.</exception>
     public async Task AddAsync(TodoTask entity, CancellationToken? token = null)
     {
         ArgumentNullException.ThrowIfNull(entity);
@@ -91,6 +118,15 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         }
     }
 
+    /// <summary>
+    /// Changes the status of a task assigned to a user by assignee ID and task ID, using the status name.
+    /// </summary>
+    /// <param name="assigneeId">The ID of the user assigned to the task.</param>
+    /// <param name="taskId">The ID of the task to update.</param>
+    /// <param name="status">The new status name of the task.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A <see cref="ChangeTaskStatusResult"/> indicating the result of the operation.</returns>
+    /// <exception cref="ArgumentNullException">Thrown if the status is null or empty.</exception>
     public async Task<ChangeTaskStatusResult> ChangeAssignedTaskStatusAsync(long assigneeId, long taskId, string status, CancellationToken? token = null)
     {
         var foundTodoTask = await this.dbContext.TodoTasks.FirstOrDefaultAsync(t => t.AssigneeId == assigneeId && t.Id == taskId, token ?? CancellationToken.None);
@@ -116,6 +152,14 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return ChangeTaskStatusResult.Success;
     }
 
+    /// <summary>
+    /// Changes the status of a task assigned to a user by assignee ID and task ID, using the status ID.
+    /// </summary>
+    /// <param name="assigneeId">The ID of the user assigned to the task.</param>
+    /// <param name="taskId">The ID of the task to update.</param>
+    /// <param name="statusId">The ID of the new status to assign to the task.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A <see cref="ChangeTaskStatusResult"/> indicating the result of the operation.</returns>
     public async Task<ChangeTaskStatusResult> ChangeAssignedTaskStatusAsync(long assigneeId, long taskId, long statusId, CancellationToken? token = null)
     {
         var foundTodoTask = await this.dbContext.TodoTasks.
@@ -138,6 +182,13 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return ChangeTaskStatusResult.Success;
     }
 
+    /// <summary>
+    /// Changes the status of a task by task ID, using the status name.
+    /// </summary>
+    /// <param name="taskId">The ID of the task to update.</param>
+    /// <param name="status">The new status name of the task.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A <see cref="ChangeTaskStatusResult"/> indicating the result of the operation.</returns>
     public async Task<ChangeTaskStatusResult> ChangeTaskStatusAsync(long taskId, string status, CancellationToken? token = null)
     {
         var foundTodoTask = await this.dbContext.TodoTasks.FindAsync(taskId);
@@ -163,6 +214,13 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return ChangeTaskStatusResult.Success;
     }
 
+    /// <summary>
+    /// Changes the status of a task by task ID, using the status ID.
+    /// </summary>
+    /// <param name="taskId">The ID of the task to update.</param>
+    /// <param name="statusId">The ID of the new status to assign to the task.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A <see cref="ChangeTaskStatusResult"/> indicating the result of the operation.</returns>
     public async Task<ChangeTaskStatusResult> ChangeTaskStatusAsync(long taskId, long statusId, CancellationToken? token = null)
     {
         var foundTodoTask = await this.dbContext.TodoTasks.FindAsync(taskId);
@@ -184,6 +242,11 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return ChangeTaskStatusResult.Success;
     }
 
+    /// <summary>
+    /// Deletes a task by its ID.
+    /// </summary>
+    /// <param name="id">The ID of the task to delete.</param>
+    /// <returns>True if the task was found and deleted; otherwise, false.</returns>
     public bool DeleteById(long id)
     {
         var foundTask = this.dbContext.TodoTasks.Find(id);
@@ -197,6 +260,12 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return false;
     }
 
+    /// <summary>
+    /// Retrieves all tasks assigned to a user.
+    /// </summary>
+    /// <param name="assigneeId">The ID of the user assigned to the tasks.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A list of <see cref="TodoTask"/> assigned to the specified user.</returns>
     public async Task<IEnumerable<TodoTask>> GetAllAssignedTasksAsync(long assigneeId, CancellationToken? token = null)
     {
         return await this.dbContext.TodoTasks
@@ -208,6 +277,14 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             .ToListAsync(token ?? CancellationToken.None);
     }
 
+    /// <summary>
+    /// Retrieves all tasks assigned to a user with pagination.
+    /// </summary>
+    /// <param name="assigneeId">The ID of the user assigned to the tasks.</param>
+    /// <param name="page">The page number for pagination.</param>
+    /// <param name="pageLength">The number of tasks per page.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A <see cref="PagingInfo{TodoTask}"/> containing the paged list of tasks assigned to the specified user.</returns>
     public async Task<PagingInfo<TodoTask>> GetAllAssignedTasksPaginatedAsync(long assigneeId, int page, int pageLength, CancellationToken? token = null)
     {
         var query = this.dbContext.TodoTasks.AsNoTracking()
@@ -225,6 +302,11 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
     }
 
+    /// <summary>
+    /// Retrieves all tasks from the database.
+    /// </summary>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A collection of all <see cref="TodoTask"/> objects.</returns>
     public async Task<IEnumerable<TodoTask>> GetAllAsync(CancellationToken? token = null)
     {
         return await this.dbContext.TodoTasks.
@@ -235,6 +317,15 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             ToListAsync(token ?? CancellationToken.None);
     }
 
+    /// <summary>
+    /// Retrieves all assigned tasks with filtering and pagination support.
+    /// </summary>
+    /// <param name="assigneeId">The ID of the assignee for the tasks.</param>
+    /// <param name="todoTaskFilter">An optional filter to apply to the tasks.</param>
+    /// <param name="page">The page number for pagination.</param>
+    /// <param name="pageLength">The number of tasks per page.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A <see cref="PagingInfo{TodoTask}"/> containing the paged list of tasks assigned to the specified user.</returns>
     public async Task<PagingInfo<TodoTask>> GetAllFilteredAssignedTasksPaginatedAsync(long assigneeId, TodoTaskFilter? todoTaskFilter, int page, int pageLength, CancellationToken? token = null)
     {
         var query = this.dbContext.TodoTasks.
@@ -277,6 +368,12 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
     }
 
+    /// <summary>
+    /// Retrieves all tasks for a specified to-do list.
+    /// </summary>
+    /// <param name="todoListId">The ID of the to-do list to retrieve tasks for.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A collection of tasks for the specified to-do list, or null if the to-do list was not found.</returns>
     public async Task<IEnumerable<TodoTask>?> GetAllTasksForTodoList(long todoListId, CancellationToken? token = null)
     {
         var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
@@ -295,6 +392,12 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             .ToListAsync(token ?? CancellationToken.None);
     }
 
+    /// <summary>
+    /// Retrieves all tasks for a specified to-do list asynchronously.
+    /// </summary>
+    /// <param name="todoListId">The ID of the to-do list to retrieve tasks for.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A collection of tasks for the specified to-do list, or null if the to-do list was not found.</returns>
     public async Task<IEnumerable<TodoTask>?> GetAllTasksForTodoListAsync(long todoListId, CancellationToken? token = null)
     {
         var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
@@ -313,6 +416,15 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             .ToListAsync(token ?? CancellationToken.None);
     }
 
+    /// <summary>
+    /// Retrieves all tasks for a specified to-do list with pagination support.
+    /// </summary>
+    /// <param name="todoListId">The ID of the to-do list to retrieve tasks for.</param>
+    /// <param name="page">The page number for pagination.</param>
+    /// <param name="pageLength">The number of tasks per page.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A <see cref="PagingInfo{TodoTask}"/> object containing the paged tasks for the specified to-do list, or null if the to-do list was not found.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
     public async Task<PagingInfo<TodoTask>?> GetAllTasksForTodoListPaginatedAsync(long todoListId, int page, int pageLength, CancellationToken? token = null)
     {
         if (page <= 0)
@@ -347,6 +459,14 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
     }
 
+    /// <summary>
+    /// Retrieves tasks with pagination support.
+    /// </summary>
+    /// <param name="page">The page number for pagination.</param>
+    /// <param name="pageLength">The number of tasks per page.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A <see cref="PagingInfo{TodoTask}"/> object containing the paged list of tasks.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
     public async Task<PagingInfo<TodoTask>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
         if (page <= 0)
@@ -368,6 +488,12 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
     }
 
+    /// <summary>
+    /// Retrieves a task by its ID.
+    /// </summary>
+    /// <param name="id">The ID of the task to retrieve.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>The task with the specified ID, or null if not found.</returns>
     public async Task<TodoTask?> GetByIdAsync(long id, CancellationToken? token = null)
     {
         var todoTaskEntity = await this.dbContext.TodoTasks.
@@ -379,6 +505,12 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return todoTaskEntity?.MapToTodoTask();
     }
 
+    /// <summary>
+    /// Retrieves a task by its ID, including the associated to-do list.
+    /// </summary>
+    /// <param name="id">The ID of the task to retrieve.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>The task with the specified ID, including the to-do list, or null if not found.</returns>
     public async Task<TodoTask?> GetByIdWithTodoListAsync(long id, CancellationToken? token = null)
     {
         var todoTaskEntity = await this.dbContext.TodoTasks.
@@ -396,16 +528,33 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return todoTaskEntity.MapToTodoTaskWithList();
     }
 
+    /// <summary>
+    /// Saves the changes to the database synchronously.
+    /// </summary>
+    /// <remarks>
+    /// This method commits the changes made to the `dbContext` to the database.
+    /// </remarks>
     public void Save()
     {
         _ = this.dbContext.SaveChanges();
     }
 
+    /// <summary>
+    /// Saves the changes to the database asynchronously.
+    /// </summary>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A task representing the asynchronous save operation.</returns>
     public async Task SaveAsync(CancellationToken? token = null)
     {
         _ = await this.dbContext.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// Updates an existing TodoTask entity in the database.
+    /// </summary>
+    /// <param name="entity">The TodoTask entity to update.</param>
+    /// <returns>True if the task was successfully found and updated; otherwise, false.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the TaskStatus ID does not exist in the database.</exception>
     public bool Update(TodoTask entity)
     {
         var foundTask = this.dbContext.TodoTasks.
@@ -427,6 +576,13 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return true;
     }
 
+    /// <summary>
+    /// Retrieves all tasks assigned to a specific assignee with optional filtering and sorting.
+    /// </summary>
+    /// <param name="assigneeId">The ID of the assignee for whom tasks are being retrieved.</param>
+    /// <param name="todoTaskFilter">Optional filter criteria to apply on the tasks.</param>
+    /// <param name="token">The cancellation token for the asynchronous operation.</param>
+    /// <returns>A list of TodoTask entities that match the specified assignee and filter criteria.</returns>
     public async Task<IEnumerable<TodoTask>> GetAllFilteredAssignedTasksAsync(long assigneeId, TodoTaskFilter? todoTaskFilter, CancellationToken? token = null)
     {
         var query = this.dbContext.TodoTasks.
@@ -464,6 +620,12 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return await query.Select(t => t.MapToTodoTask()).ToListAsync(token ?? CancellationToken.None);
     }
 
+    /// <summary>
+    /// Retrieves all TodoTasks that contain a specific title.
+    /// </summary>
+    /// <param name="title">The title (or part of the title) to search for in the TodoTasks.</param>
+    /// <param name="token">Optional cancellation token to cancel the operation.</param>
+    /// <returns>A list of TodoTasks matching the specified title.</returns>
     public async Task<IEnumerable<TodoTask>> GetAllTodoTasksByTitleAsync(string title, CancellationToken? token = null)
     {
         return await this.dbContext.TodoTasks.
@@ -475,6 +637,15 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             ToListAsync(token ?? CancellationToken.None);
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of TodoTasks that contain a specific title.
+    /// </summary>
+    /// <param name="title">The title (or part of the title) to search for in the TodoTasks.</param>
+    /// <param name="page">The page number to retrieve.</param>
+    /// <param name="pageLength">The number of items per page.</param>
+    /// <param name="token">Optional cancellation token to cancel the operation.</param>
+    /// <returns>A paginated list of TodoTasks matching the specified title.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when page or pageLength is less than or equal to zero.</exception>
     public async Task<PagingInfo<TodoTask>> GetAllTodoTasksByTitlePaginatedAsync(string title, int page, int pageLength, CancellationToken? token = null)
     {
         if (page <= 0)
@@ -496,6 +667,12 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
     }
 
+    /// <summary>
+    /// Retrieves all TodoTasks that are associated with a specific tag.
+    /// </summary>
+    /// <param name="todoTaskTagId">The ID of the tag to filter the TodoTasks by.</param>
+    /// <param name="token">Optional cancellation token to cancel the operation.</param>
+    /// <returns>A list of TodoTasks associated with the specified tag, or null if the tag is not found.</returns>
     public async Task<IEnumerable<TodoTask>?> GetAllTodoTasksByTagIdAsync(long todoTaskTagId, CancellationToken? token = null)
     {
         var foundTag = await this.dbContext.TodoTaskTags.
@@ -515,6 +692,14 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             ToListAsync(token ?? CancellationToken.None);
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of TodoTasks that are associated with a specific tag.
+    /// </summary>
+    /// <param name="todoTaskTagId">The ID of the tag to filter the TodoTasks by.</param>
+    /// <param name="page">The page number to retrieve.</param>
+    /// <param name="pageLength">The number of items per page.</param>
+    /// <param name="token">Optional cancellation token to cancel the operation.</param>
+    /// <returns>A paginated list of TodoTasks associated with the specified tag, or null if the tag is not found.</returns>
     public async Task<PagingInfo<TodoTask>?> GetAllTodoTasksByTagIdPaginatedAsync(long todoTaskTagId, int page, int pageLength, CancellationToken? token = null)
     {
         var foundTag = await this.dbContext.TodoTaskTags.
@@ -540,6 +725,12 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
     }
 
+    /// <summary>
+    /// Retrieves all TodoTasks that are associated with a specific tag name.
+    /// </summary>
+    /// <param name="todoTaskTagName">The name of the tag to filter the TodoTasks by.</param>
+    /// <param name="token">Optional cancellation token to cancel the operation.</param>
+    /// <returns>A list of TodoTasks associated with the specified tag name, or null if the tag is not found.</returns>
     public async Task<IEnumerable<TodoTask>?> GetAllTodoTasksByTagNameAsync(string todoTaskTagName, CancellationToken? token = null)
     {
         var foundTag = await this.dbContext.TodoTaskTags.
@@ -559,6 +750,14 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             ToListAsync(token ?? CancellationToken.None);
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of TodoTasks that are associated with a specific tag name.
+    /// </summary>
+    /// <param name="todoTaskTagName">The name of the tag to filter the TodoTasks by.</param>
+    /// <param name="page">The page number to retrieve.</param>
+    /// <param name="pageLength">The number of items per page.</param>
+    /// <param name="token">Optional cancellation token to cancel the operation.</param>
+    /// <returns>A paginated list of TodoTasks associated with the specified tag name, or null if the tag is not found.</returns>
     public async Task<PagingInfo<TodoTask>?> GetAllTodoTasksByTagNamePaginatedAsync(string todoTaskTagName, int page, int pageLength, CancellationToken? token = null)
     {
         var foundTag = await this.dbContext.TodoTaskTags.
@@ -582,6 +781,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             .ToListAsync(token ?? CancellationToken.None);
 
         return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
+
     }
 
     private static IQueryable<TodoTaskEntity> FilterTodoTasks(IQueryable<TodoTaskEntity> query, TodoTaskFilter todoTaskFilter)

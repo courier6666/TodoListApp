@@ -9,12 +9,20 @@ using TodoListApp.WebApi.Services.Models;
 
 namespace TodoListApp.WebApi.Services
 {
+    /// <summary>
+    /// Service class responsible for handling CRUD operations for TodoList entities in the database.
+    /// </summary>
     public class TodoListDatabaseService : ITodoListDatabaseService
     {
         private readonly TodoListDbContext dbContext;
 
         private readonly IUserContextRetrievalHelper userContextRetrievalHelper;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TodoListDatabaseService"/> class.
+        /// </summary>
+        /// <param name="dbContext">The <see cref="TodoListDbContext"/> instance for database operations.</param>
+        /// <param name="userContextRetrievalHelper">Helper service for retrieving user context.</param>
         public TodoListDatabaseService(TodoListDbContext dbContext, IUserContextRetrievalHelper userContextRetrievalHelper)
         {
             ArgumentNullException.ThrowIfNull(dbContext);
@@ -23,6 +31,11 @@ namespace TodoListApp.WebApi.Services
             this.userContextRetrievalHelper = userContextRetrievalHelper;
         }
 
+        /// <summary>
+        /// Adds a new TodoList entity to the database synchronously.
+        /// </summary>
+        /// <param name="entity">The <see cref="TodoList"/> entity to be added.</param>
+        /// <exception cref="ArgumentNullException">Thrown if the provided <paramref name="entity"/> is null.</exception>
         public void Add(TodoList entity)
         {
             ArgumentNullException.ThrowIfNull(entity);
@@ -31,6 +44,13 @@ namespace TodoListApp.WebApi.Services
             _ = this.dbContext.TodoLists.Add(newEntity);
         }
 
+        /// <summary>
+        /// Adds a new TodoList entity to the database asynchronously.
+        /// </summary>
+        /// <param name="entity">The <see cref="TodoList"/> entity to be added.</param>
+        /// <param name="token">Optional cancellation token to cancel the operation.</param>
+        /// <returns>A task that represents the asynchronous add operation.</returns>
+        /// <exception cref="ArgumentNullException">Thrown if the provided <paramref name="entity"/> is null.</exception>
         public async Task AddAsync(TodoList entity, CancellationToken? token = null)
         {
             ArgumentNullException.ThrowIfNull(entity);
@@ -39,6 +59,11 @@ namespace TodoListApp.WebApi.Services
             _ = await this.dbContext.TodoLists.AddAsync(newEntity, token ?? CancellationToken.None);
         }
 
+        /// <summary>
+        /// Deletes a TodoList entity from the database by its ID.
+        /// </summary>
+        /// <param name="id">The ID of the TodoList to be deleted.</param>
+        /// <returns>True if the TodoList was found and deleted; otherwise, false.</returns>
         public bool DeleteById(long id)
         {
             var foundTodoList = this.dbContext.TodoLists.Find(id);
@@ -51,6 +76,11 @@ namespace TodoListApp.WebApi.Services
             return true;
         }
 
+        /// <summary>
+        /// Retrieves all TodoList entities asynchronously.
+        /// </summary>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <returns>A collection of <see cref="TodoList"/> entities, including the permission information on whether each TodoList can be edited.</returns>
         public async Task<IEnumerable<TodoList>> GetAllAsync(CancellationToken? token = null)
         {
             if (this.userContextRetrievalHelper.IsAuthenticated)
@@ -87,6 +117,14 @@ namespace TodoListApp.WebApi.Services
                 ToListAsync(token ?? CancellationToken.None);
         }
 
+        /// <summary>
+        /// Retrieves a paginated list of TodoList entities asynchronously.
+        /// </summary>
+        /// <param name="page">The page number to retrieve (1-based index).</param>
+        /// <param name="pageLength">The number of items per page.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <returns>A <see cref="PagingInfo{T}"/> containing the TodoLists for the requested page, along with the total count of TodoLists.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when either <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
         public async Task<PagingInfo<TodoList>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
         {
             if (page <= 0)
@@ -141,6 +179,12 @@ namespace TodoListApp.WebApi.Services
             return new PagingInfo<TodoList>(pagedItems, totalCount, page, pageLength);
         }
 
+        /// <summary>
+        /// Retrieves a TodoList by its ID asynchronously, including information about whether the user is allowed to edit it.
+        /// </summary>
+        /// <param name="id">The ID of the TodoList to retrieve.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <returns>A <see cref="TodoList"/> entity if found, otherwise <c>null</c>.</returns>
         public async Task<TodoList?> GetByIdAsync(long id, CancellationToken? token = null)
         {
             TodoList? foundTodoList = null;
@@ -182,6 +226,12 @@ namespace TodoListApp.WebApi.Services
             return foundTodoList;
         }
 
+        /// <summary>
+        /// Retrieves a TodoList by its ID asynchronously, including its associated tasks, statuses, and tags, as well as information about whether the user is allowed to edit it.
+        /// </summary>
+        /// <param name="id">The ID of the TodoList to retrieve.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <returns>A <see cref="TodoList"/> entity with related tasks, statuses, and tags if found, otherwise <c>null</c>.</returns>
         public async Task<TodoList?> GetByIdIncludingTasksAsync(long id, CancellationToken? token = null)
         {
             TodoList? foundTodoList = null;
@@ -221,6 +271,14 @@ namespace TodoListApp.WebApi.Services
             return foundTodoList;
         }
 
+        /// <summary>
+        /// Checks if a user is allowed to edit a to-do list by verifying if the user is an editor of the list.
+        /// </summary>
+        /// <param name="todoListId">The ID of the to-do list to check.</param>
+        /// <param name="userId">The ID of the user to check for edit permissions.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <returns><c>true</c> if the user is allowed to edit the to-do list, otherwise <c>false</c>.</returns>
+        /// <exception cref="EntityNotFoundException">Thrown when the to-do list is not found by the specified ID.</exception>
         public async Task<bool> IsAllowedToEditListByUserAsync(long todoListId, long userId, CancellationToken? token = null)
         {
             var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
@@ -234,6 +292,15 @@ namespace TodoListApp.WebApi.Services
                 FirstOrDefaultAsync(e => e.TodoListId == todoListId && e.UserId == userId, token ?? CancellationToken.None)) != null;
         }
 
+        /// <summary>
+        /// Removes a user from the editors of a to-do list.
+        /// </summary>
+        /// <param name="todoListId">The ID of the to-do list from which the editor should be removed.</param>
+        /// <param name="userId">The ID of the user to be removed from the editors.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <exception cref="EntityNotFoundException">
+        /// Thrown when the to-do list or the user is not found.
+        /// </exception>
         public async Task RemoveEditorFromTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
         {
             var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
@@ -253,6 +320,13 @@ namespace TodoListApp.WebApi.Services
             _ = this.dbContext.TodoListEditors.Remove(foundEditor);
         }
 
+        /// <summary>
+        /// Adds a user as an editor to a Todo list.
+        /// </summary>
+        /// <param name="todoListId">The ID of the Todo list to add the editor to.</param>
+        /// <param name="userId">The ID of the user to be added as an editor.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <exception cref="EntityNotFoundException">Thrown when the Todo list is not found by the specified ID.</exception>
         public async Task AddEditorToTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
         {
             var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
@@ -276,16 +350,29 @@ namespace TodoListApp.WebApi.Services
             });
         }
 
+        /// <summary>
+        /// Saves changes to the database synchronously.
+        /// </summary>
         public void Save()
         {
             _ = this.dbContext.SaveChanges();
         }
 
+        /// <summary>
+        /// Saves changes to the database asynchronously.
+        /// </summary>
+        /// <param name="token">Optional cancellation token for the operation.</param>
         public async Task SaveAsync(CancellationToken? token = null)
         {
             _ = await this.dbContext.SaveChangesAsync(token ?? CancellationToken.None);
         }
 
+        /// <summary>
+        /// Updates a to-do list entity in the database.
+        /// </summary>
+        /// <param name="entity">The to-do list entity to update.</param>
+        /// <returns><c>true</c> if the update was successful, otherwise <c>false</c>.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when the provided entity is null.</exception>
         public bool Update(TodoList entity)
         {
             ArgumentNullException.ThrowIfNull(entity);
@@ -302,6 +389,12 @@ namespace TodoListApp.WebApi.Services
             return true;
         }
 
+        /// <summary>
+        /// Retrieves all to-do lists for a specific user by their ID.
+        /// </summary>
+        /// <param name="userId">The ID of the user whose to-do lists are to be retrieved.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <returns>A collection of to-do lists associated with the specified user.</returns>
         public async Task<IEnumerable<TodoList>> GetAllOfUserByIdAsync(long userId, CancellationToken? token = null)
         {
             if (this.userContextRetrievalHelper.IsAuthenticated)
@@ -340,6 +433,15 @@ namespace TodoListApp.WebApi.Services
                 ToListAsync(token ?? CancellationToken.None);
         }
 
+        /// <summary>
+        /// Retrieves all to-do lists for a specific user by their ID with pagination support.
+        /// </summary>
+        /// <param name="userId">The ID of the user whose to-do lists are to be retrieved.</param>
+        /// <param name="page">The page number to retrieve.</param>
+        /// <param name="pageLength">The number of to-do lists per page.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <returns>A <see cref="PagingInfo{T}"/> object containing the paged to-do lists for the specified user.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when the page or pageLength is less than or equal to zero.</exception>
         public async Task<PagingInfo<TodoList>> GetAllOfUserByIdPaginatedAsync(long userId, int page, int pageLength, CancellationToken? token = null)
         {
             if (page <= 0)
@@ -394,6 +496,14 @@ namespace TodoListApp.WebApi.Services
             return new PagingInfo<TodoList>(pagedItems, totalCount, page, pageLength);
         }
 
+        /// <summary>
+        /// Determines whether the specified users are allowed to edit a specific to-do list.
+        /// </summary>
+        /// <param name="todoListId">The ID of the to-do list to check permissions for.</param>
+        /// <param name="userIds">An array of user IDs to check whether they are allowed to edit the to-do list.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <returns>A dictionary where the key is the user ID and the value is a boolean indicating if the user is allowed to edit the to-do list.</returns>
+        /// <exception cref="EntityNotFoundException">Thrown if the to-do list with the specified ID is not found.</exception>
         public async Task<Dictionary<long, bool>> AreAllowedToEditListByUsersAsync(long todoListId, long[] userIds, CancellationToken? token = null)
         {
             ArgumentNullException.ThrowIfNull(userIds);
@@ -426,6 +536,13 @@ namespace TodoListApp.WebApi.Services
             return result;
         }
 
+        /// <summary>
+        /// Retrieves the IDs of all users who are editors of a specific to-do list.
+        /// </summary>
+        /// <param name="todoListId">The ID of the to-do list to retrieve editors for.</param>
+        /// <param name="token">Optional cancellation token for the operation.</param>
+        /// <returns>An array of user IDs who are editors of the specified to-do list.</returns>
+        /// <exception cref="EntityNotFoundException">Thrown if the to-do list with the specified ID is not found.</exception>
         public async Task<long[]> GetEditorsOfTodoListByIdAsync(long todoListId, CancellationToken? token = null)
         {
             var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
