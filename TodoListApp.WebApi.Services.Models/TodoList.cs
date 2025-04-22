@@ -1,15 +1,35 @@
-namespace TodoListApp.WebApi.Services.Models;
-public class TodoList : ServiceModel
+namespace TodoListApp.WebApi.Services.Models
 {
-    public string Title { get; set; } = default!;
+    public class TodoList : ServiceModel
+    {
+        /// <summary>
+        /// The title of the todo list.
+        /// </summary>
+        public string Title { get; set; } = string.Empty;
 
-    public string Description { get; set; } = default!;
+        /// <summary>
+        /// The description of the todo list.
+        /// </summary>
+        public string Description { get; set; } = string.Empty;
 
-    public long AuthorId { get; set; }
+        /// <summary>
+        /// The ID of the author who created the todo list.
+        /// </summary>
+        public long AuthorId { get; set; }
 
-    public virtual ICollection<TodoTask> Tasks { get; set; } = default!;
+        /// <summary>
+        /// The list of tasks associated with this to-do list.
+        /// </summary>
+        public virtual IEnumerable<TodoTask> Tasks { get; set; } = default!;
 
-    public virtual ICollection<TodoListEditor> Editors { get; set; } = default!;
+        /// <summary>
+        /// The list of editors for the to-do list.
+        /// </summary>
+        public virtual IEnumerable<TodoListEditor> Editors { get; set; } = default!;
 
-    public bool? IsAllowedToEdit { get; set; } = default!;
+        /// <summary>
+        /// A flag indicating if the current user is allowed to edit the to-do list.
+        /// </summary>
+        public bool? IsAllowedToEdit { get; set; }
+    }
 }

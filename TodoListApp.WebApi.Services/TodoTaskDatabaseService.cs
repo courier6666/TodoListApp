@@ -47,7 +47,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         var newEntity = entity.MapToTodoTaskEntityNoTags();
         _ = this.dbContext.Add(newEntity);
-        if (entity.Tags == null || entity.Tags.Count == 0)
+        if (entity.Tags == null || !entity.Tags.Any())
         {
             return;
         }
@@ -93,7 +93,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
 
         var newEntity = entity.MapToTodoTaskEntityNoTags();
         _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
-        if (entity.Tags == null || entity.Tags.Count == 0)
+        if (entity.Tags == null || !entity.Tags.Any())
         {
             return;
         }
