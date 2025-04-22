@@ -11,32 +11,32 @@ public static class Policies
     public const string MustBeAdmin = nameof(MustBeAdmin);
 
     /// <summary>
-    /// Policy that requires the user to be the owner of the todo list.
+    /// Policy that requires the user to be the owner of the to-do list.
     /// </summary>
     public const string MustBeOwnerOfTodoList = nameof(MustBeOwnerOfTodoList);
 
     /// <summary>
-    /// Policy that requires the user to be the owner of the todo task.
+    /// Policy that requires the user to be the owner of the to-do task.
     /// </summary>
     public const string MustBeOwnerOfTodoTask = nameof(MustBeOwnerOfTodoTask);
 
     /// <summary>
-    /// Policy that requires the user to be the owner of the todo task comment.
+    /// Policy that requires the user to be the owner of the to-do task comment.
     /// </summary>
     public const string MustBeOwnerOfTodoTaskComment = nameof(MustBeOwnerOfTodoTaskComment);
 
     /// <summary>
-    /// Policy that requires the user to be an editor of the todo list.
+    /// Policy that requires the user to be an editor of the to-do list.
     /// </summary>
     public const string MustBeEditorOfTodoList = nameof(MustBeEditorOfTodoList);
 
     /// <summary>
-    /// Policy that requires the user to be an editor of the todo task.
+    /// Policy that requires the user to be an editor of the to-do task.
     /// </summary>
     public const string MustBeEditorOfTodoTask = nameof(MustBeEditorOfTodoTask);
 
     /// <summary>
-    /// Policy that requires the user to be an editor of the todo task comment.
+    /// Policy that requires the user to be an editor of the to-do task comment.
     /// </summary>
     public const string MustBeEditorOfTodoTaskComment = nameof(MustBeEditorOfTodoTaskComment);
 }

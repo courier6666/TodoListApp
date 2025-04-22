@@ -9,6 +9,10 @@ using TodoListApp.WebApp.Models;
 
 namespace TodoListApp.WebApp.Controllers;
 
+/// <summary>
+/// Controller responsible for handling user account-related actions such as sign-in, sign-out,
+/// and managing authentication.
+/// </summary>
 public class AccountController : Controller
 {
     private readonly IHttpContextAccessor httpContextAccessor;
@@ -21,6 +25,14 @@ public class AccountController : Controller
 
     private readonly ILogger<AccountController> logger;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AccountController"/> class.
+    /// </summary>
+    /// <param name="httpContextAccessor">Provides access to the current HTTP context.</param>
+    /// <param name="jwtHandler">Handles JWT token creation.</param>
+    /// <param name="userManager">Manages user operations.</param>
+    /// <param name="emailSender">Sends email notifications.</param>
+    /// <param name="logger">Logs user activity and errors.</param>
     public AccountController(
         IHttpContextAccessor httpContextAccessor,
         JwtHandler jwtHandler,
@@ -35,6 +47,10 @@ public class AccountController : Controller
         this.logger = logger;
     }
 
+    /// <summary>
+    /// Signs the user out by removing the JWT cookie and logs the user out action.
+    /// </summary>
+    /// <returns>A redirection to the "SignIn" action.</returns>
     [Authorize]
     public new async Task<IActionResult> SignOut()
     {
@@ -43,12 +59,22 @@ public class AccountController : Controller
         return await Task.FromResult(this.RedirectToAction("SignIn"));
     }
 
+    /// <summary>
+    /// Displays the sign-in form for the user.
+    /// </summary>
+    /// <returns>The login view.</returns>
     [HttpGet]
     public async Task<IActionResult> SignIn()
     {
         return await Task.FromResult(this.View("Login", new UserSignInModel()));
     }
 
+    /// <summary>
+    /// Handles the sign-in process for the user. It validates the user input, checks the user's credentials,
+    /// and creates a JWT token if the sign-in is successful.
+    /// </summary>
+    /// <param name="userSignInModel">The user sign-in model containing the username and password.</param>
+    /// <returns>A view for the login form if validation fails, or redirects to the home page upon successful sign-in.</returns>
     [HttpPost]
     public async Task<IActionResult> SignIn([FromForm] UserSignInModel userSignInModel)
     {
@@ -84,12 +110,22 @@ public class AccountController : Controller
         return this.RedirectToAction("Index", "Home");
     }
 
+    /// <summary>
+    /// Displays the user registration form for sign-up.
+    /// </summary>
+    /// <returns>The registration view to allow the user to create a new account.</returns>
     [HttpGet]
     public async Task<IActionResult> SignUp()
     {
         return await Task.FromResult(this.View("Register", new UserRegistrationModel()));
     }
 
+    /// <summary>
+    /// Handles the sign-up process for creating a new user account. It validates the user input, creates a new user,
+    /// assigns the "User" role, and generates a JWT token upon successful registration.
+    /// </summary>
+    /// <param name="userRegistrationModel">The model containing the registration details, including first name, last name, email, and password.</param>
+    /// <returns>A view for the registration form if validation fails or the user creation fails, or redirects to the home page upon successful registration.</returns>
     [HttpPost]
     public async Task<IActionResult> SignUp([FromForm] UserRegistrationModel userRegistrationModel)
     {
@@ -146,12 +182,22 @@ public class AccountController : Controller
         return this.RedirectToAction("Index", "Home");
     }
 
+    /// <summary>
+    /// Displays the "Forgot Password" page where the user can request a password reset.
+    /// </summary>
+    /// <returns>The view for the forgot password page.</returns>
     [HttpGet]
     public IActionResult ForgotPassword()
     {
         return this.View("ForgotPassword");
     }
 
+    /// <summary>
+    /// Handles the forgot password process. It validates the model, checks if the user exists by email,
+    /// generates a password reset token, and sends a reset link to the user's email.
+    /// </summary>
+    /// <param name="forgotPasswordModel">The model containing the email address for the password reset request.</param>
+    /// <returns>A view for the forgot password page if validation fails or redirects to the confirmation page if successful.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordModel forgotPasswordModel)
@@ -186,12 +232,22 @@ public class AccountController : Controller
         return this.RedirectToAction("ForgotPasswordConfirmation");
     }
 
+    /// <summary>
+    /// Displays the confirmation page after the user has requested a password reset.
+    /// </summary>
+    /// <returns>The view for the forgot password confirmation page.</returns>
     [HttpGet]
     public IActionResult ForgotPasswordConfirmation()
     {
         return this.View("ForgotPasswordConfirmation");
     }
 
+    /// <summary>
+    /// Displays the reset password page with the reset token and email provided for resetting the password.
+    /// </summary>
+    /// <param name="token">The password reset token generated for the user.</param>
+    /// <param name="email">The user's email address associated with the reset request.</param>
+    /// <returns>The view for the reset password page with the model containing the token and email.</returns>
     [HttpGet]
     public IActionResult ResetPassword(string token, string email)
     {
@@ -199,6 +255,12 @@ public class AccountController : Controller
         return this.View("ResetPassword", model);
     }
 
+    /// <summary>
+    /// Handles the reset password process. It validates the model, checks if the user exists by email,
+    /// and attempts to reset the user's password using the provided reset token and new password.
+    /// </summary>
+    /// <param name="resetPasswordModel">The model containing the email, token, and new password for resetting the user's password.</param>
+    /// <returns>A view for the reset password page if validation or reset fails, or redirects to the reset confirmation page if successful.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetPassword(ResetPasswordModel resetPasswordModel)
@@ -238,6 +300,10 @@ public class AccountController : Controller
         return this.RedirectToAction("ResetPasswordConfirmation");
     }
 
+    /// <summary>
+    /// Displays the confirmation page after the user has successfully reset their password.
+    /// </summary>
+    /// <returns>The view for the reset password confirmation page.</returns>
     [HttpGet]
     public IActionResult ResetPasswordConfirmation()
     {
