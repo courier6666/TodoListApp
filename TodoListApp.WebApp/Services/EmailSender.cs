@@ -4,39 +4,56 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Options;
 using TodoListApp.WebApp.Options;
 
-namespace TodoListApp.WebApp.Services;
-
-public class EmailSender : IEmailSender
+namespace TodoListApp.WebApp.Services
 {
-    private readonly EmailSettings emailSettings;
-
-    public EmailSender(IOptions<EmailSettings> options)
+    /// <summary>
+    /// Service for sending emails.
+    /// </summary>
+    public class EmailSender : IEmailSender
     {
-        ArgumentNullException.ThrowIfNull(options);
+        private readonly EmailSettings emailSettings;
 
-        this.emailSettings = options.Value;
-    }
-
-    public async Task SendEmailAsync(string email, string subject, string htmlMessage)
-    {
-        await Task.Run(() =>
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EmailSender"/> class.
+        /// </summary>
+        /// <param name="options">The email settings options.</param>
+        public EmailSender(IOptions<EmailSettings> options)
         {
-            MailMessage message = new MailMessage
-            {
-                From = new MailAddress(this.emailSettings.FromEmail),
-                Subject = subject,
-                Body = htmlMessage,
-            };
-            message.To.Add(email);
+            ArgumentNullException.ThrowIfNull(options);
+            this.emailSettings = options.Value;
+        }
 
-            using var smtpClient = new SmtpClient("smtp.gmail.com", 587)
+        /// <summary>
+        /// Sends an email asynchronously.
+        /// </summary>
+        /// <param name="email">The recipient's email address.</param>
+        /// <param name="subject">The subject of the email.</param>
+        /// <param name="htmlMessage">The HTML message body of the email.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
+        public async Task SendEmailAsync(string email, string subject, string htmlMessage)
+        {
+            await Task.Run(() =>
             {
-                UseDefaultCredentials = false,
-                Credentials = new NetworkCredential(this.emailSettings.FromEmail, this.emailSettings.Password),
-                EnableSsl = true,
-            };
+                // Create the email message
+                MailMessage message = new MailMessage
+                {
+                    From = new MailAddress(this.emailSettings.FromEmail),
+                    Subject = subject,
+                    Body = htmlMessage,
+                };
+                message.To.Add(email);
 
-            smtpClient.Send(message);
-        });
+                // Configure the SMTP client
+                using var smtpClient = new SmtpClient("smtp.gmail.com", 587)
+                {
+                    UseDefaultCredentials = false,
+                    Credentials = new NetworkCredential(this.emailSettings.FromEmail, this.emailSettings.Password),
+                    EnableSsl = true,
+                };
+
+                // Send the email
+                smtpClient.Send(message);
+            });
+        }
     }
 }

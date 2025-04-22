@@ -31,6 +31,11 @@ public class MustBeEditorOfTodoTaskHandler : AuthorizationHandler<MustBeEditorOf
     /// <returns>A task representing the asynchronous operation.</returns>
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeEditorOfTodoTaskRequirement requirement, TodoTask resource)
     {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(resource);
+
+        var userId = context.User.GetId();
+
         // If the user is not authenticated, return early
         if (userId == null)
         {
@@ -57,5 +62,4 @@ public class MustBeEditorOfTodoTaskHandler : AuthorizationHandler<MustBeEditorOf
             context.Fail(new AuthorizationFailureReason(this, $"User by id '{userId}' is not authorized to edit todo task by id '{resource.Id}'."));
         }
     }
-}
 }
