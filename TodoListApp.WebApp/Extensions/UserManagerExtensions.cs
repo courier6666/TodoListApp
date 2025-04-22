@@ -6,8 +6,17 @@ using TodoListApp.WebApp.Models;
 
 namespace TodoListApp.WebApp.Extensions;
 
+/// <summary>
+/// Provides extension methods for <see cref="UserManager{AppUser}"/> to simplify user management operations.
+/// </summary>
 public static class UserManagerExtensions
 {
+    /// <summary>
+    /// Retrieves the full name of a user based on the user ID.
+    /// </summary>
+    /// <param name="userManager">The <see cref="UserManager{AppUser}"/> instance used to manage users.</param>
+    /// <param name="userId">The ID of the user whose full name is to be retrieved.</param>
+    /// <returns>The full name of the user, or "[Not found]" if the user is not found.</returns>
     public static async Task<string> GetFullNameOfUserByIdAsync(this UserManager<AppUser> userManager, long userId)
     {
         ArgumentNullException.ThrowIfNull(userManager);
@@ -15,6 +24,12 @@ public static class UserManagerExtensions
         return (await userManager.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId))?.FullName ?? "[Not found]";
     }
 
+    /// <summary>
+    /// Retrieves a dictionary of user IDs and their corresponding full names for a given set of user IDs.
+    /// </summary>
+    /// <param name="userManager">The <see cref="UserManager{AppUser}"/> instance used to manage users.</param>
+    /// <param name="userIds">A collection of user IDs whose full names are to be retrieved.</param>
+    /// <returns>A dictionary mapping user IDs to their full names, with "[Not found]" for any user ID that does not exist.</returns>
     public static async Task<Dictionary<long, string>> GetFullNamesOfUsersByIds(this UserManager<AppUser> userManager, IEnumerable<long> userIds)
     {
         ArgumentNullException.ThrowIfNull(userManager);
@@ -42,6 +57,12 @@ public static class UserManagerExtensions
         return userIdsToFullNames;
     }
 
+    /// <summary>
+    /// Retrieves the user details (username, first name, last name) for a user by their ID.
+    /// </summary>
+    /// <param name="userManager">The <see cref="UserManager{AppUser}"/> instance used to manage users.</param>
+    /// <param name="id">The ID of the user whose details are to be retrieved.</param>
+    /// <returns>An <see cref="AppUserModel"/> representing the user details, or <c>null</c> if no user is found.</returns>
     public static async Task<AppUserModel?> GetUserById(this UserManager<AppUser> userManager, long id)
     {
         ArgumentNullException.ThrowIfNull(userManager);
@@ -55,6 +76,14 @@ public static class UserManagerExtensions
         }).FirstOrDefaultAsync(u => u.Id == id);
     }
 
+    /// <summary>
+    /// Retrieves a paged list of users filtered by username.
+    /// </summary>
+    /// <param name="userManager">The <see cref="UserManager{AppUser}"/> instance used to manage users.</param>
+    /// <param name="pageLength">The number of users to return per page.</param>
+    /// <param name="page">The page number to retrieve.</param>
+    /// <param name="userName">The username filter to apply when searching for users.</param>
+    /// <returns>A <see cref="PagingInfo{AppUserModel}"/> containing the paged list of users.</returns>
     public static async Task<PagingInfo<AppUserModel>> GetUsersByUserNamePagedAsync(this UserManager<AppUser> userManager, int pageLength, int page, string userName)
     {
         ArgumentNullException.ThrowIfNull(userManager);
@@ -67,7 +96,7 @@ public static class UserManagerExtensions
             FirstName = u.FirstName,
         }).Where(u => u.UserName.Contains(userName ?? string.Empty));
 
-        var usersCount = usersQuery.Count();
+        var usersCount = await usersQuery.CountAsync();
 
         var users = await usersQuery.Skip((page - 1) * pageLength).
             Take(pageLength).
@@ -76,6 +105,15 @@ public static class UserManagerExtensions
         return new PagingInfo<AppUserModel>(users, usersCount, page, pageLength);
     }
 
+    /// <summary>
+    /// Retrieves a paged list of users filtered by username and a set of user IDs.
+    /// </summary>
+    /// <param name="userManager">The <see cref="UserManager{AppUser}"/> instance used to manage users.</param>
+    /// <param name="pageLength">The number of users to return per page.</param>
+    /// <param name="page">The page number to retrieve.</param>
+    /// <param name="userName">The username filter to apply when searching for users.</param>
+    /// <param name="userIds">The user IDs to filter the search results.</param>
+    /// <returns>A <see cref="PagingInfo{AppUserModel}"/> containing the paged list of users.</returns>
     public static async Task<PagingInfo<AppUserModel>> GetUsersByUserNameAndByUserIdsPagedAsync(this UserManager<AppUser> userManager, int pageLength, int page, string userName, long[] userIds)
     {
         ArgumentNullException.ThrowIfNull(userManager);
@@ -88,7 +126,7 @@ public static class UserManagerExtensions
             FirstName = u.FirstName,
         }).Where(u => u.UserName.Contains(userName ?? string.Empty) && userIds.Contains(u.Id));
 
-        var usersCount = usersQuery.Count();
+        var usersCount = await usersQuery.CountAsync();
 
         var users = await usersQuery.Skip((page - 1) * pageLength).
             Take(pageLength).
@@ -97,6 +135,15 @@ public static class UserManagerExtensions
         return new PagingInfo<AppUserModel>(users, usersCount, page, pageLength);
     }
 
+    /// <summary>
+    /// Retrieves a paged list of users filtered by username and excluding a set of user IDs.
+    /// </summary>
+    /// <param name="userManager">The <see cref="UserManager{AppUser}"/> instance used to manage users.</param>
+    /// <param name="pageLength">The number of users to return per page.</param>
+    /// <param name="page">The page number to retrieve.</param>
+    /// <param name="userName">The username filter to apply when searching for users.</param>
+    /// <param name="userIds">The user IDs to exclude from the search results.</param>
+    /// <returns>A <see cref="PagingInfo{AppUserModel}"/> containing the paged list of users.</returns>
     public static async Task<PagingInfo<AppUserModel>> GetUsersByUserNameAndExcludeUsersByUserIdsPagedAsync(this UserManager<AppUser> userManager, int pageLength, int page, string userName, long[] userIds)
     {
         ArgumentNullException.ThrowIfNull(userManager);
@@ -109,7 +156,7 @@ public static class UserManagerExtensions
             FirstName = u.FirstName,
         }).Where(u => u.UserName.Contains(userName ?? string.Empty) && !userIds.Contains(u.Id));
 
-        var usersCount = usersQuery.Count();
+        var usersCount = await usersQuery.CountAsync();
 
         var users = await usersQuery.Skip((page - 1) * pageLength).
             Take(pageLength).

@@ -5,8 +5,18 @@ using TodoListApp.WebApp.Identity;
 
 namespace TodoListApp.WebApp.Extensions;
 
+/// <summary>
+/// Provides helper methods for working with JWT claims in the TodoList application.
+/// </summary>
 public static class JwtHelpers
 {
+    /// <summary>
+    /// Generates a collection of claims for the specified <see cref="AppUser"/> using the provided <see cref="UserManager{AppUser}"/>.
+    /// </summary>
+    /// <param name="user">The <see cref="AppUser"/> object for which claims are to be generated.</param>
+    /// <param name="userManager">The <see cref="UserManager{AppUser}"/> instance used to retrieve the user's roles.</param>
+    /// <returns>A collection of <see cref="Claim"/> objects representing the user's claims.</returns>
+    /// <exception cref="ArgumentNullException">Thrown if <paramref name="user"/> or <paramref name="userManager"/> is <c>null</c>.</exception>
     public static ICollection<Claim> GetClaims(this AppUser user, UserManager<AppUser> userManager)
     {
         ArgumentNullException.ThrowIfNull(user);

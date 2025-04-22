@@ -4,19 +4,32 @@ using TodoListApp.WebApp.Options;
 
 namespace TodoListApp.WebApp.Extensions;
 
+/// <summary>
+/// Extension methods for configuring JWT authentication services.
+/// </summary>
 public static class AddJwtTokenServicesExtensions
 {
+    /// <summary>
+    /// Configures JWT authentication based on settings from configuration and adds it to the service collection.
+    /// </summary>
+    /// <param name="services">The service collection to which the authentication services will be added.</param>
+    /// <param name="configuration">The application configuration that holds JWT settings.</param>
     public static void AddJwtTokenServices(this IServiceCollection services, IConfiguration configuration)
     {
-        // Add Jwt Setings
+        // Bind JWT settings from configuration
         var bindJwtSettings = new JwtSettings();
         configuration.Bind("JsonWebTokenKeys", bindJwtSettings);
+
+        // Register JWT settings as a singleton service
         _ = services.AddSingleton(bindJwtSettings);
+
+        // Configure JWT authentication
         _ = services.AddAuthentication(options =>
         {
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
             options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        }).AddJwtBearer(options =>
+        })
+        .AddJwtBearer(options =>
         {
             options.RequireHttpsMetadata = false;
             options.SaveToken = true;
@@ -33,10 +46,12 @@ public static class AddJwtTokenServicesExtensions
                 ClockSkew = TimeSpan.FromDays(1),
             };
 
+            // Configure how JWT tokens are retrieved from incoming requests
             options.Events = new JwtBearerEvents
             {
                 OnMessageReceived = context =>
                 {
+                    // Attempt to read token from cookies
                     var accessToken = context.Request.Cookies["jwt"];
 
                     if (!string.IsNullOrEmpty(accessToken))

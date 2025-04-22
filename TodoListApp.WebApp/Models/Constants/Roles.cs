@@ -1,8 +1,18 @@
-namespace TodoListApp.WebApp.Models.Constants;
-
-public static class Roles
+namespace TodoListApp.WebApp.Models.Constants
 {
-    public const string Admin = "Admin";
+    /// <summary>
+    /// Defines the roles used in the application.
+    /// </summary>
+    public static class Roles
+    {
+        /// <summary>
+        /// The role assigned to users with administrative privileges.
+        /// </summary>
+        public const string Admin = "Admin";
 
-    public const string User = "Admin";
+        /// <summary>
+        /// The role assigned to regular users.
+        /// </summary>
+        public const string User = "Admin";
+    }
 }
