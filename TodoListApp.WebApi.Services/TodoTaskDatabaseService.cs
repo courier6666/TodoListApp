@@ -71,8 +71,6 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             return;
         }
 
-        newEntity.Tags = new List<TodoTaskTagEntity>();
-
         var existingTags = await this.dbContext.TodoTaskTags.
             Where(t => entity.Tags.Select(tag => tag.TagName).Contains(t.TagName)).
             ToListAsync(token ?? CancellationToken.None);

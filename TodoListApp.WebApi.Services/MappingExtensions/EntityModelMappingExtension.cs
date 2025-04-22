@@ -188,6 +188,7 @@ public static class EntityModelMappingExtension
             TaskDueDate = todoTask.TaskDueDate,
             Title = todoTask.Title,
             TodoListId = todoTask.TodoListId,
+            Tags = new List<TodoTaskTagEntity>(), // Initialize with an empty list
         };
     }
 

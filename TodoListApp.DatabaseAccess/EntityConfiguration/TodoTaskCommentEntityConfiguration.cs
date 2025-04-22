@@ -1,15 +1,18 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TodoListApp.DatabaseAccess.Entities;
 
 namespace TodoListApp.DatabaseAccess.EntityConfiguration;
+
+/// <summary>
+/// Configures the entity settings for <see cref="TodoTaskCommentEntity"/>.
+/// </summary>
 public class TodoTaskCommentEntityConfiguration : IEntityTypeConfiguration<TodoTaskCommentEntity>
 {
+    /// <summary>
+    /// Configures the properties and relationships of the <see cref="TodoTaskCommentEntity"/> entity.
+    /// </summary>
+    /// <param name="builder">The builder used to configure the entity.</param>
     public void Configure(EntityTypeBuilder<TodoTaskCommentEntity> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);

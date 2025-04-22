@@ -3,8 +3,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TodoListApp.DatabaseAccess.Entities;
 
 namespace TodoListApp.DatabaseAccess.EntityConfiguration;
+
+/// <summary>
+/// Configures the entity settings for <see cref="TodoListEntity"/>.
+/// </summary>
 public class TodoListEntityConfiguration : IEntityTypeConfiguration<TodoListEntity>
 {
+    /// <summary>
+    /// Configures the properties and relationships of the <see cref="TodoListEntity"/> entity.
+    /// </summary>
+    /// <param name="builder">The builder used to configure the entity.</param>
     public void Configure(EntityTypeBuilder<TodoListEntity> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
