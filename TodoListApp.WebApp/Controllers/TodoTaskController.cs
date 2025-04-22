@@ -15,6 +15,9 @@ using TodoListApp.WebApp.ViewModel;
 
 namespace TodoListApp.WebApp.Controllers;
 
+/// <summary>
+/// Controller for managing todo tasks, including search by tags, adding comments, and handling task operations.
+/// </summary>
 [Route("TodoTask")]
 public class TodoTaskController : Controller
 {
@@ -32,6 +35,15 @@ public class TodoTaskController : Controller
 
     private readonly UserManager<AppUser> userManager;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoTaskController"/> class.
+    /// </summary>
+    /// <param name="todoTaskWebApiService">The service for managing to-do tasks.</param>
+    /// <param name="todoListWebApiService">The service for managing to-do lists.</param>
+    /// <param name="todoTaskSearchByTagWebApiService">The service for searching to-do tasks by tag.</param>
+    /// <param name="todoTaskCommentWebApiService">The service for managing to-do task comments.</param>
+    /// <param name="authorizationService">The authorization service for user access control.</param>
+    /// <param name="userManager">The user manager service for managing user accounts.</param>
     public TodoTaskController(
         ITodoTaskWebApiService todoTaskWebApiService,
         ITodoListWebApiService todoListWebApiService,
@@ -48,6 +60,12 @@ public class TodoTaskController : Controller
         this.userManager = userManager;
     }
 
+    /// <summary>
+    /// Displays a paginated list of to-do tasks, optionally filtered by title or tag.
+    /// </summary>
+    /// <param name="page">The page number to display. Defaults to 1.</param>
+    /// <param name="prompt">An optional search prompt to filter tasks by title or tag.</param>
+    /// <returns>A view displaying the list of to-do tasks, with pagination and search results.</returns>
     [HttpGet]
     public async Task<IActionResult> Index([FromQuery] int page = 1, [FromQuery] string? prompt = null)
     {
@@ -107,6 +125,12 @@ public class TodoTaskController : Controller
         });
     }
 
+    /// <summary>
+    /// Displays a form to add a new to-do task to the specified to-do list.
+    /// </summary>
+    /// <param name="id">The ID of the to-do list to which the task will be added.</param>
+    /// <param name="returnUrl">An optional URL to redirect to after completing the task creation.</param>
+    /// <returns>A view displaying the form to create a new to-do task.</returns>
     [HttpGet]
     [Route("/TodoList/{id:long}/AddTodoTask")]
     [Authorize]
@@ -149,6 +173,14 @@ public class TodoTaskController : Controller
         });
     }
 
+    /// <summary>
+    /// Handles the creation of a new to-do task for the specified to-do list.
+    /// </summary>
+    /// <param name="id">The ID of the to-do list to which the task will be added.</param>
+    /// <param name="todoTaskModel">The model containing the details of the new to-do task.</param>
+    /// <param name="tagsAdded">An optional collection of tags to associate with the task.</param>
+    /// <param name="returnUrl">An optional URL to redirect to after completing the task creation.</param>
+    /// <returns>A redirect to the to-do list details page after successfully creating the task, or a view showing errors if any occur.</returns>
     [HttpPost]
     [Route("/TodoList/{id:long}/AddTodoTask")]
     [Authorize]
@@ -191,6 +223,12 @@ public class TodoTaskController : Controller
         return this.RedirectToAction("Details", "TodoList", new { id, returnUrlRes });
     }
 
+    /// <summary>
+    /// Displays a confirmation page for deleting a to-do task.
+    /// </summary>
+    /// <param name="id">The ID of the to-do task to be deleted.</param>
+    /// <param name="returnUrl">An optional URL to redirect to after the deletion is either confirmed or canceled.</param>
+    /// <returns>A view that prompts the user to confirm the deletion of the to-do task.</returns>
     [HttpGet]
     [Route("Delete/{id:long}")]
     [Authorize]
@@ -227,6 +265,12 @@ public class TodoTaskController : Controller
         return this.View("Delete", todoTask.MapTodoTaskModelOnly());
     }
 
+    /// <summary>
+    /// Handles the deletion of a to-do task after the user confirms the action.
+    /// </summary>
+    /// <param name="id">The ID of the to-do task to be deleted.</param>
+    /// <param name="returnUrl">An optional URL to redirect to after the task has been deleted.</param>
+    /// <returns>A redirect to the specified return URL after the task is successfully deleted, or an error view if the deletion fails.</returns>
     [HttpPost]
     [Route("Delete/{id:long}")]
     [Authorize]
@@ -250,6 +294,12 @@ public class TodoTaskController : Controller
         return this.Redirect(returnUrlRes);
     }
 
+    /// <summary>
+    /// Displays a form to edit the details of an existing to-do task.
+    /// </summary>
+    /// <param name="id">The ID of the to-do task to be edited.</param>
+    /// <param name="returnUrl">An optional URL to redirect to after the editing is completed.</param>
+    /// <returns>A view displaying the form to edit the to-do task details.</returns>
     [HttpGet]
     [Route("Edit/{id:long}")]
     [Authorize]
@@ -287,6 +337,13 @@ public class TodoTaskController : Controller
         return this.View("Edit", todoTask.MapTodoTaskModelOnly());
     }
 
+    /// <summary>
+    /// Handles the submission of an edited to-do task.
+    /// </summary>
+    /// <param name="id">The ID of the to-do task to be edited.</param>
+    /// <param name="todoTaskModel">The updated to-do task data.</param>
+    /// <param name="returnUrl">An optional URL to redirect to after the editing process.</param>
+    /// <returns>A redirect to the specified return URL after the task has been successfully edited, or the edit form with validation errors if any occur.</returns>
     [HttpPost]
     [Route("Edit/{id:long}")]
     [ValidateAntiForgeryToken]
@@ -315,6 +372,12 @@ public class TodoTaskController : Controller
         return this.Redirect(returnUrlRes);
     }
 
+    /// <summary>
+    /// Displays a paginated list of assigned to-do tasks, optionally filtered by specified criteria.
+    /// </summary>
+    /// <param name="page">The page number to retrieve (default is 1).</param>
+    /// <param name="todoTaskFilter">An optional filter for filtering the to-do tasks.</param>
+    /// <returns>A view with a paginated list of assigned tasks, optionally filtered by the specified criteria.</returns>
     [HttpGet]
     [Route("Assigned")]
     public async Task<IActionResult> Assigned(int page = 1, [FromQuery] TodoTaskFilter? todoTaskFilter = null)
@@ -386,6 +449,16 @@ public class TodoTaskController : Controller
         });
     }
 
+    /// <summary>
+    /// Displays the details of a specific to-do task, including paginated comments, assignee name, and edit permissions.
+    /// </summary>
+    /// <param name="id">The ID of the to-do task.</param>
+    /// <param name="returnUrl">An optional URL to return to after viewing the details.</param>
+    /// <param name="page">The page number for paginated comments. Defaults to 1.</param>
+    /// <returns>
+    /// Returns the <c>Details</c> view with the task, comments, assignee name, and paging info.
+    /// Returns an error status code or redirect if the operation fails or the model state is invalid.
+    /// </returns>
     [HttpGet]
     [Route("Details/{id:long}")]
     public async Task<IActionResult> Details(long id, [FromQuery] Uri? returnUrl = null, [FromQuery] int page = 1)
@@ -445,6 +518,15 @@ public class TodoTaskController : Controller
         });
     }
 
+    /// <summary>
+    /// Starts work on an assigned to-do task by changing its status to "In Progress".
+    /// </summary>
+    /// <param name="taskId">The ID of the assigned to-do task to start.</param>
+    /// <param name="returnUrl">An optional URL to return to after the action completes.</param>
+    /// <returns>
+    /// Redirects to the specified return URL on success or model validation failure.
+    /// Returns an error status code if the task status update fails.
+    /// </returns>
     [HttpPost]
     [Route("Assigned/{taskId:long}/Start")]
     [Authorize]
@@ -489,6 +571,17 @@ public class TodoTaskController : Controller
         return this.Redirect(returnUrlRes);
     }
 
+    /// <summary>
+    /// Resumes an assigned to-do task that has previously been marked as completed,
+    /// changing its status back to "In Progress".
+    /// </summary>
+    /// <param name="taskId">The ID of the task to resume.</param>
+    /// <param name="returnUrl">An optional return URL to redirect the user after the operation.</param>
+    /// <returns>
+    /// Returns a redirect to the return URL if the operation is successful or if the model state is invalid.
+    /// Returns a <see cref="BadRequestResult"/> if the task is not currently completed.
+    /// Returns an error <see cref="StatusCodeResult"/> if the task retrieval or status update fails.
+    /// </returns>
     [HttpPost]
     [Route("Assigned/{taskId:long}/Resume")]
     [Authorize]
@@ -524,6 +617,20 @@ public class TodoTaskController : Controller
         return this.Redirect(returnUrlRes);
     }
 
+    /// <summary>
+    /// Displays a view for assigning a user to a specific to-do task.
+    /// Allows filtering users by username and supports paging.
+    /// </summary>
+    /// <param name="taskId">The ID of the task for which to assign a user.</param>
+    /// <param name="userName">Optional username filter for searching users.</param>
+    /// <param name="returnUrl">Optional return URL to redirect back to after the operation.</param>
+    /// <param name="page">The page number for user pagination. Defaults to 1.</param>
+    /// <returns>
+    /// Returns the "Assignee" view populated with task and user data if successful.
+    /// Redirects to the return URL if the model state is invalid.
+    /// Returns a status code response if an error occurs while retrieving the task.
+    /// Returns a <see cref="ForbidResult"/> if the current user is not authorized to assign the task.
+    /// </returns>
     [HttpGet]
     [Route("{taskId:long}/Assignee")]
     [Authorize]
@@ -578,6 +685,19 @@ public class TodoTaskController : Controller
         });
     }
 
+    /// <summary>
+    /// Sets or updates the assignee of a specific to-do task.
+    /// </summary>
+    /// <param name="taskId">The ID of the task to assign a user to.</param>
+    /// <param name="assigneeId">The ID of the user to assign to the task. Null to unassign.</param>
+    /// <param name="returnUrl">
+    /// Optional return URL to redirect back to after the operation. Passed as a URI via form.
+    /// </param>
+    /// <returns>
+    /// Redirects to the provided return URL after assigning the task.
+    /// Returns a <see cref="StatusCodeResult"/> if an error occurs during task retrieval or update.
+    /// Returns a <see cref="ForbidResult"/> if the current user is not authorized to update the task.
+    /// </returns>
     [HttpPost]
     [Route("{taskId:long}/Assignee")]
     [Authorize]

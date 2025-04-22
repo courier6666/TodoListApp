@@ -8,15 +8,23 @@ using TodoListApp.WebApp.Services.Interfaces;
 
 namespace TodoListApp.WebApp.Controllers;
 
+/// <summary>
+/// Controller responsible for handling operations related to to-do task comments.
+/// Provides functionality for adding, editing, and managing comments associated with to-do tasks.
+/// </summary>
 [Route("TodoTaskComment")]
 public class TodoTaskCommentController : Controller
 {
     private readonly ITodoTaskCommentWebApiService todoTaskCommentWebApiService;
-
     private readonly ITodoTaskWebApiService todoTaskWebApiService;
-
     private readonly IAuthorizationService authorizationService;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoTaskCommentController"/> class.
+    /// </summary>
+    /// <param name="todoTaskCommentWebApiService">The service used to manage to-do task comments.</param>
+    /// <param name="todoTaskWebApiService">The service used to retrieve to-do task details.</param>
+    /// <param name="authorizationService">The authorization service used to validate user permissions.</param>
     public TodoTaskCommentController(ITodoTaskCommentWebApiService todoTaskCommentWebApiService, ITodoTaskWebApiService todoTaskWebApiService, IAuthorizationService authorizationService)
     {
         this.todoTaskCommentWebApiService = todoTaskCommentWebApiService;
@@ -24,6 +32,16 @@ public class TodoTaskCommentController : Controller
         this.authorizationService = authorizationService;
     }
 
+    /// <summary>
+    /// Adds a new comment to the specified to-do task.
+    /// </summary>
+    /// <param name="taskId">The ID of the to-do task to which the comment is being added.</param>
+    /// <param name="todoTaskCommentModel">The comment model containing the content of the comment.</param>
+    /// <param name="returnUrl">The optional return URL to redirect the user after the operation.</param>
+    /// <returns>
+    /// Redirects to the specified return URL if successful or if the model is invalid.
+    /// Returns a status code if the operation fails.
+    /// </returns>
     [HttpPost]
     [Route("/TodoTask/{taskId:long}/AddComment")]
     [Authorize]
@@ -59,6 +77,15 @@ public class TodoTaskCommentController : Controller
         return this.Redirect(returnUrlRes);
     }
 
+    /// <summary>
+    /// Retrieves a specific comment for editing, verifying the user's authorization.
+    /// </summary>
+    /// <param name="id">The ID of the comment to be edited.</param>
+    /// <param name="returnUrl">The optional return URL to redirect the user after viewing the edit form.</param>
+    /// <returns>
+    /// Returns the edit view with the comment data if the user is authorized.
+    /// Otherwise, returns a forbidden result or an error status code.
+    /// </returns>
     [HttpGet]
     [Route("/TodoTaskComment/Edit/{id:long}")]
     [Authorize]
@@ -95,6 +122,15 @@ public class TodoTaskCommentController : Controller
         return this.View("Edit", todoTaskComment.MapToTodoTaskCommentModel());
     }
 
+    /// <summary>
+    /// Updates an existing to-do task comment.
+    /// </summary>
+    /// <param name="id">The identifier of the comment to be updated.</param>
+    /// <param name="todoTaskCommentModel">The updated comment model from the form.</param>
+    /// <param name="returnUrl">The URL to return to after the update operation is complete.</param>
+    /// <returns>
+    /// A redirect to the return URL if the update is successful; otherwise, returns the edit view with validation messages or an error status code.
+    /// </returns>
     [HttpPost]
     [Route("/TodoTaskComment/Edit/{id:long}")]
     [Authorize]
@@ -122,6 +158,14 @@ public class TodoTaskCommentController : Controller
         return this.Redirect(returnUrlRes);
     }
 
+    /// <summary>
+    /// Displays a confirmation view for deleting a to-do task comment.
+    /// </summary>
+    /// <param name="id">The identifier of the comment to be deleted.</param>
+    /// <param name="returnUrl">The URL to return to after the delete operation is completed or canceled.</param>
+    /// <returns>
+    /// The delete confirmation view if the user is authorized; otherwise, a forbidden result or an error status code.
+    /// </returns>
     [HttpGet]
     [Route("/TodoTaskComment/Delete/{id:long}")]
     [Authorize]
@@ -158,6 +202,14 @@ public class TodoTaskCommentController : Controller
         return this.View("Delete", todoTaskComment.MapToTodoTaskCommentModel());
     }
 
+    /// <summary>
+    /// Handles the deletion of a to-do task comment.
+    /// </summary>
+    /// <param name="id">The identifier of the comment to be deleted.</param>
+    /// <param name="returnUrl">The URL to return to after the delete operation is complete.</param>
+    /// <returns>
+    /// A redirect to the return URL if the deletion is successful; otherwise, returns a bad request or error status code based on the failure.
+    /// </returns>
     [HttpPost]
     [Route("/TodoTaskComment/Delete/{id:long}")]
     [ValidateAntiForgeryToken]
