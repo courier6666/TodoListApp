@@ -7,7 +7,7 @@ public class TodoListWebApiModel : ApiModel
 
     public long AuthorId { get; set; }
 
-    public ICollection<TodoTaskWebApiModel>? Tasks { get; set; } = default!;
+    public IEnumerable<TodoTaskWebApiModel>? Tasks { get; set; } = default!;
 
     public bool? IsAllowedToEdit { get; set; }
 }

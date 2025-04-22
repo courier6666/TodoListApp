@@ -7,7 +7,7 @@ namespace TodoListApp.WebApi.Authorization.Handlers
     /// <summary>
     /// Handles the authorization logic to ensure the user has the "Admin" role.
     /// </summary>
-    public class MustBeAdminHandler : AuthorizationHandler<MustBeAdminRequierement>
+    public class MustBeAdminHandler : AuthorizationHandler<MustBeAdminRequirement>
     {
         /// <summary>
         /// Handles the requirement to check if the user is an admin.
@@ -15,7 +15,7 @@ namespace TodoListApp.WebApi.Authorization.Handlers
         /// <param name="context">The <see cref="AuthorizationHandlerContext"/> containing the user's authorization information.</param>
         /// <param name="requirement">The requirement that the user must fulfill, in this case, being an admin.</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
-        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeAdminRequierement requirement)
+        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeAdminRequirement requirement)
         {
             ArgumentNullException.ThrowIfNull(context);
 

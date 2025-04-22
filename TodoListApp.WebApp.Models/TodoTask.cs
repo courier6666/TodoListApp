@@ -22,8 +22,8 @@ namespace TodoListApp.WebApp.Models
 
         public bool IsOverDue { get; set; }
 
-        public ICollection<TodoTaskTag> Tags { get; set; } = default!;
+        public IEnumerable<TodoTaskTag> Tags { get; set; } = default!;
 
-        public ICollection<TodoTaskComment> Comments { get; set; } = default!;
+        public IEnumerable<TodoTaskComment> Comments { get; set; } = default!;
     }
 }

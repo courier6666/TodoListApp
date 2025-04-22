@@ -21,7 +21,7 @@ public class TodoTaskWebApiModel : ApiModel
 
     public bool IsOverDue { get; set; }
 
-    public ICollection<TodoTaskTagWebApiModel>? Tags { get; set; } = default!;
+    public IEnumerable<TodoTaskTagWebApiModel>? Tags { get; set; } = default!;
 
-    public ICollection<TodoTaskCommentWebApiModel>? Comments { get; set; } = default!;
+    public IEnumerable<TodoTaskCommentWebApiModel>? Comments { get; set; } = default!;
 }

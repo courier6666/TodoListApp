@@ -24,7 +24,7 @@ namespace TodoListApp.WebApi.Extensions
                 // must be admin policy
                 options.AddPolicy(Policies.MustBeAdmin, policy =>
                 {
-                    _ = policy.AddRequirements(new MustBeAdminRequierement());
+                    _ = policy.AddRequirements(new MustBeAdminRequirement());
                 });
 
                 // must be owner of to-do list
