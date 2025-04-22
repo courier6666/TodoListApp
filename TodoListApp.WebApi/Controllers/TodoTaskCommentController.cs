@@ -41,15 +41,15 @@ public class TodoTaskCommentController : ControllerBase
     }
 
     /// <summary>
-    /// Adds a new comment to a specific TodoTask.
+    /// Adds a new comment to a specific TodoTaskComment.
     /// </summary>
     /// <param name="todoTaskComment">The TodoTaskComment model containing information about the comment to be added.</param>
     /// <returns>
-    /// Returns 204 NoContent if the comment is successfully added.
-    /// Returns 400 BadRequest if the input is null or the model state is invalid.
-    /// Returns 401 Unauthorized if the user is not authenticated.
-    /// Returns 404 NotFound if the related TodoTask does not exist.
-    /// Returns 500 InternalServerError if a database error occurs.
+    /// - 204 NoContent if the comment is successfully added.<br/>
+    /// - 400 BadRequest if the input is null or the model state is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 404 NotFound if the related TodoTask does not exist.<br/>
+    /// - 500 InternalServerError if a database error occurs.
     /// </returns>
     /// <remarks>
     /// Requires authorization. This endpoint logs information and errors related to the comment creation process.
@@ -105,6 +105,21 @@ public class TodoTaskCommentController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Deletes a specific TodoTaskComment by its ID.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTaskComment to be deleted.</param>
+    /// <returns>
+    /// - 204 NoContent if the comment is successfully deleted.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to delete the comment.<br/>
+    /// - 404 NotFound if the comment does not exist.<br/>
+    /// - 500 InternalServerError if a database error occurs.
+    /// </returns>
+    /// <remarks>
+    /// Requires authorization. This endpoint logs information and errors related to the deletion process.
+    /// </remarks>
     [HttpDelete("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -168,6 +183,22 @@ public class TodoTaskCommentController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Updates an existing TodoTaskComment by its ID.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTaskComment to update.</param>
+    /// <param name="todoTaskComment">The updated TodoTaskComment model.</param>
+    /// <returns>
+    /// - 204 NoContent if the comment is successfully updated.<br/>
+    /// - 400 BadRequest if the input is invalid or contains mismatched IDs.<br/>
+    /// - 401 Unauthorized if the user is not authenticated.<br/>
+    /// - 403 Forbidden if the user is not authorized to update the comment.<br/>
+    /// - 404 NotFound if the comment does not exist.<br/>
+    /// - 500 InternalServerError if a database error occurs.
+    /// </returns>
+    /// <remarks>
+    /// Requires authorization. This endpoint logs information and errors related to the update process.
+    /// </remarks>
     [HttpPut("{id:long}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -254,6 +285,18 @@ public class TodoTaskCommentController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves a specific TodoTaskComment by its ID.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTaskComment to retrieve.</param>
+    /// <returns>
+    /// - 200 OK with the requested comment if found.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 404 NotFound if the comment does not exist.
+    /// </returns>
+    /// <remarks>
+    /// This endpoint logs information and errors related to the retrieval process.
+    /// </remarks>
     [HttpGet("{id:long}")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -285,6 +328,18 @@ public class TodoTaskCommentController : ControllerBase
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskComment.MapToTodoTaskCommentModel()));
     }
 
+    /// <summary>
+    /// Retrieves a specific TodoTaskComment by its ID, including its related TodoTask and TodoList.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTaskComment to retrieve.</param>
+    /// <returns>
+    /// - 200 OK with the comment and related task and list if found.<br/>
+    /// - 400 BadRequest if the model state is invalid.<br/>
+    /// - 404 NotFound if the comment does not exist.
+    /// </returns>
+    /// <remarks>
+    /// Requires authorization. This endpoint logs information and errors related to the retrieval process.
+    /// </remarks>
     [HttpGet("{id:long}/with-task-and-todolist")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -316,6 +371,18 @@ public class TodoTaskCommentController : ControllerBase
         return this.Ok(ApiResponseFactory.SuccessResponse(foundTodoTaskComment.MapToTodoTaskCommentModel()));
     }
 
+    /// <summary>
+    /// Retrieves multiple TodoTaskComments. Supports optional pagination.
+    /// </summary>
+    /// <param name="page">The page number for paginated results (optional).</param>
+    /// <param name="pageLength">The number of items per page (optional).</param>
+    /// <returns>
+    /// - 200 OK with all comments or the paginated result.<br/>
+    /// - 400 BadRequest if pagination parameters are invalid or incomplete.
+    /// </returns>
+    /// <remarks>
+    /// This endpoint logs information and errors related to the comment list retrieval process.
+    /// </remarks>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -376,6 +443,20 @@ public class TodoTaskCommentController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Retrieves all TodoTaskComments associated with a specific TodoTask. Supports optional pagination.
+    /// </summary>
+    /// <param name="taskId">The ID of the TodoTask.</param>
+    /// <param name="page">The page number for paginated results (optional).</param>
+    /// <param name="pageLength">The number of items per page (optional).</param>
+    /// <returns>
+    /// - 200 OK with all or paginated comments if the task exists.<br/>
+    /// - 400 BadRequest if pagination parameters are invalid or incomplete.<br/>
+    /// - 404 NotFound if the task does not exist.
+    /// </returns>
+    /// <remarks>
+    /// Requires authorization. This endpoint logs information and errors related to the comment retrieval process for the task.
+    /// </remarks>
     [HttpGet("/api/todotasks/{taskId:long}/comments")]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
