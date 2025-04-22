@@ -16,7 +16,7 @@ using TodoListApp.WebApp.ViewModel;
 namespace TodoListApp.WebApp.Controllers;
 
 /// <summary>
-/// Controller for managing todo tasks, including search by tags, adding comments, and handling task operations.
+/// Controller for managing to-do tasks, including search by tags, adding comments, and handling task operations.
 /// </summary>
 [Route("TodoTask")]
 public class TodoTaskController : Controller
