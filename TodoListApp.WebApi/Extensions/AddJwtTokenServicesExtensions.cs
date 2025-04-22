@@ -2,55 +2,66 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using TodoListApp.WebApi.Options;
 
-namespace TodoListApp.WebApi.Extensions;
-
-public static class AddJwtTokenServicesExtensions
+namespace TodoListApp.WebApi.Extensions
 {
-    public static void AddJwtTokenServices(this IServiceCollection services, IConfiguration configuration)
+    /// <summary>
+    /// Extension methods to configure JWT token services for the application.
+    /// </summary>
+    public static class AddJwtTokenServicesExtensions
     {
-        // Add Jwt Setings
-        var bindJwtSettings = new JwtSettings();
-        configuration.Bind("JsonWebTokenKeys", bindJwtSettings);
-        _ = services.AddSingleton(bindJwtSettings);
-        _ = services.AddAuthentication(options =>
+        /// <summary>
+        /// Adds JWT token services to the service collection.
+        /// This method configures the authentication middleware to use JWT Bearer tokens for authentication.
+        /// </summary>
+        /// <param name="services">The <see cref="IServiceCollection"/> to which the services should be added.</param>
+        /// <param name="configuration">The <see cref="IConfiguration"/> containing the JWT settings.</param>
+        public static void AddJwtTokenServices(this IServiceCollection services, IConfiguration configuration)
         {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        }).AddJwtBearer(options =>
-        {
-            options.RequireHttpsMetadata = false;
-            options.SaveToken = true;
-            options.TokenValidationParameters = new TokenValidationParameters()
-            {
-                ValidateIssuerSigningKey = bindJwtSettings.ValidateIssuerSigningKey,
-                IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(bindJwtSettings.IssuerSigningKey)),
-                ValidateIssuer = bindJwtSettings.ValidateIssuer,
-                ValidIssuer = bindJwtSettings.ValidIssuer,
-                ValidateAudience = bindJwtSettings.ValidateAudience,
-                ValidAudience = bindJwtSettings.ValidAudience,
-                RequireExpirationTime = bindJwtSettings.RequireExpirationTime,
-                ValidateLifetime = bindJwtSettings.RequireExpirationTime,
-                ClockSkew = TimeSpan.FromDays(1),
-            };
+            // Add Jwt Settings
+            var bindJwtSettings = new JwtSettings();
+            configuration.Bind("JsonWebTokenKeys", bindJwtSettings);
+            _ = services.AddSingleton(bindJwtSettings);
 
-            options.Events = new JwtBearerEvents
+            _ = services.AddAuthentication(options =>
             {
-                OnMessageReceived = context =>
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer(options =>
+            {
+                options.RequireHttpsMetadata = false;
+                options.SaveToken = true;
+                options.TokenValidationParameters = new TokenValidationParameters()
                 {
-                    var accessToken = context.Request.Cookies["jwt"];
+                    ValidateIssuerSigningKey = bindJwtSettings.ValidateIssuerSigningKey,
+                    IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(bindJwtSettings.IssuerSigningKey)),
+                    ValidateIssuer = bindJwtSettings.ValidateIssuer,
+                    ValidIssuer = bindJwtSettings.ValidIssuer,
+                    ValidateAudience = bindJwtSettings.ValidateAudience,
+                    ValidAudience = bindJwtSettings.ValidAudience,
+                    RequireExpirationTime = bindJwtSettings.RequireExpirationTime,
+                    ValidateLifetime = bindJwtSettings.RequireExpirationTime,
+                    ClockSkew = TimeSpan.FromDays(1),
+                };
 
-                    if (!string.IsNullOrEmpty(accessToken))
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
                     {
-                        context.Token = accessToken;
-                    }
-                    else
-                    {
-                        context.Token = null;
-                    }
+                        var accessToken = context.Request.Cookies["jwt"];
 
-                    return Task.CompletedTask;
-                },
-            };
-        });
+                        if (!string.IsNullOrEmpty(accessToken))
+                        {
+                            context.Token = accessToken;
+                        }
+                        else
+                        {
+                            context.Token = null;
+                        }
+
+                        return Task.CompletedTask;
+                    },
+                };
+            });
+        }
     }
 }
