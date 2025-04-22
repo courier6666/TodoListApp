@@ -1,34 +1,41 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace TodoListApp.SharedFeatures.Validation.Attributes;
-[AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
-public sealed class TagNameAttribute : ValidationAttribute
+namespace TodoListApp.SharedFeatures.Validation.Attributes
 {
-    public TagNameAttribute()
+    [AttributeUsage(AttributeTargets.Property, AllowMultiple = false)]
+    public sealed class TagNameAttribute : ValidationAttribute
     {
-    }
-
-    public override bool IsValid(object? value)
-    {
-        if (value == null)
+        public TagNameAttribute()
+            : base("{0} must only contain letters, numbers, or '-' symbol.")
         {
-            return false;
         }
 
-        if (value is not string stringValue)
+        /// <summary>
+        /// Validates that the tag name contains only valid characters (letters, numbers, or '-' symbol).
+        /// </summary>
+        /// <param name="value">The value to validate.</param>
+        /// <returns>True if the value is valid; otherwise, false.</returns>
+        public override bool IsValid(object? value)
         {
-            throw new ArgumentException("Invalid argument type! Must be string!");
+            if (value == null)
+            {
+                return false; // null is considered invalid
+            }
+
+            if (value is not string stringValue)
+            {
+                throw new ArgumentException("Invalid argument type! Must be string!");
+            }
+
+            // Check if the string contains only valid characters (letters, numbers, or '-')
+            bool isValid = stringValue.All(c => char.IsLetter(c) || c == '-' || char.IsNumber(c));
+
+            if (!isValid)
+            {
+                this.ErrorMessage = $"Tag '{stringValue}' must only contain letters, numbers, or the '-' symbol.";
+            }
+
+            return isValid;
         }
-
-        HashSet<char> symbols = new HashSet<char>(stringValue);
-
-        this.ErrorMessage = $"Tag '{stringValue}' must only contain lower or upper case letters, '-' symbol or numbers!";
-
-        return !symbols.Any(c => !char.IsLetter(c) && c != '-' && !char.IsNumber(c));
     }
 }

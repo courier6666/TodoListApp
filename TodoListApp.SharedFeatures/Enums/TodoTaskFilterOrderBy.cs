@@ -1,15 +1,28 @@
 using System.Runtime.Serialization;
 
-namespace TodoListApp.SharedFeatures.Enums;
-public enum TodoTaskFilterOrderBy
+namespace TodoListApp.SharedFeatures.Enums
 {
-    [EnumMember(Value = "Status")]
-    Status,
+    /// <summary>
+    /// Represents the different criteria for ordering Todo tasks in filters.
+    /// </summary>
+    public enum TodoTaskFilterOrderBy
+    {
+        /// <summary>
+        /// Sort tasks by their status.
+        /// </summary>
+        [EnumMember(Value = "Status")]
+        Status,
 
-    [EnumMember(Value = "CreatedDate")]
+        /// <summary>
+        /// Sort tasks by their creation date.
+        /// </summary>
+        [EnumMember(Value = "CreatedDate")]
+        CreatedDate,
 
-    CreatedDate,
-
-    [EnumMember(Value = "DueDate")]
-    DueDate,
+        /// <summary>
+        /// Sort tasks by their due date.
+        /// </summary>
+        [EnumMember(Value = "DueDate")]
+        DueDate,
+    }
 }
