@@ -244,7 +244,7 @@ public class TodoTaskController : ControllerBase
 
         try
         {
-            ArgumentNullException.ThrowIfNull(todoTask);
+            ValidateTodoTaskModelNotNull(todoTask);
 
             this.logger.LogGeneralInfo($"Attempting to retrieve TodoTask with ID {id}.");
             var foundTodoTask = await this.todoTaskDatabaseService.GetByIdWithTodoListAsync(id);
@@ -966,5 +966,10 @@ public class TodoTaskController : ControllerBase
             var errorDetails = this.CreateValidationErrorResponse();
             return this.BadRequest(errorDetails);
         }
+    }
+
+    private static void ValidateTodoTaskModelNotNull(TodoTaskModel todoTask)
+    {
+        ArgumentNullException.ThrowIfNull(todoTask);
     }
 }

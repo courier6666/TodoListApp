@@ -1,6 +1,5 @@
 namespace TodoListApp.WebApp.Controllers;
 
-
 /// <summary>
 /// A static class for parameter validation in controller class.
 /// </summary>

@@ -218,7 +218,7 @@ public class TodoTaskCommentController : ControllerBase
 
         try
         {
-            ArgumentNullException.ThrowIfNull(todoTaskComment);
+            ValidateTodoTaskCommentModelNotNull(todoTaskComment);
 
             this.logger.LogGeneralInfo($"Attempting to retrieve TodoTaskComment with ID {id}.");
             var foundTodoTaskComment = await this.todoTaskCommentDatabaseService.GetByIdWithTodoTaskAndTodoListAsync(id);
@@ -528,5 +528,10 @@ public class TodoTaskCommentController : ControllerBase
 
             return this.BadRequest(errorDetails);
         }
+    }
+
+    private static void ValidateTodoTaskCommentModelNotNull(TodoTaskCommentModel todoTaskComment)
+    {
+        ArgumentNullException.ThrowIfNull(todoTaskComment);
     }
 }

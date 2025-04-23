@@ -32,7 +32,6 @@
         as Dictionary<long, string> ?? null;
 
     var todoTaskModel = Model.Task;
-    bool isAssigned = todoTaskModel.AssigneeId == 1;
     bool isAllowedToEditTask = (this.ViewData["isAllowedToEditTask"] as bool?) ?? false;
     this.ViewData["isAllowedToEditComment"] = isAllowedToEditTask;
 
