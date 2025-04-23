@@ -12,6 +12,10 @@ using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Services.MappingExtensions;
 
 namespace TodoListApp.WebApp.Services;
+
+/// <summary>
+/// Provides methods for interacting with the TodoTaskTag API endpoints.
+/// </summary>
 public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
 {
     private const string BaseResourceUrl = "todotasktags";
@@ -20,6 +24,11 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
 
     private readonly HttpClient httpClient;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoTaskTagWebApiService"/> class with the specified HTTP client factory.
+    /// </summary>
+    /// <param name="clientFactory">The factory used to create the HTTP client.</param>
+    /// <exception cref="ArgumentNullException">Thrown if <paramref name="clientFactory"/> is null.</exception>
     public TodoTaskTagWebApiService(IHttpClientFactory clientFactory)
     {
         ArgumentNullException.ThrowIfNull(clientFactory);
@@ -27,6 +36,12 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         this.httpClient = clientFactory.CreateClient("TodoListAppWebApi");
     }
 
+    /// <summary>
+    /// Asynchronously adds a new TodoTaskTag to the API.
+    /// </summary>
+    /// <param name="model">The TodoTaskTag model to be added.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result indicating the success or failure of the operation.</returns>
     public async Task<Result> AddAsync(TodoTaskTag model, CancellationToken? token = null)
     {
         var apiModel = model.MapToTodoTaskTagWebApiModel();
@@ -64,6 +79,14 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         return Result.Failure((int)response.StatusCode, apiResponse.ErrorMessage ?? string.Empty);
     }
 
+    /// <summary>
+    /// Asynchronously adds an existing TodoTaskTag to a specific TodoTask in the API.
+    /// </summary>
+    /// <param name="todoTaskTagId">The ID of the TodoTaskTag to be added.</param>
+    /// <param name="todoTaskId">The ID of the TodoTask to which the tag will be added.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result indicating the success or failure of the operation.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result> AddExistingTagToTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)
     {
         using StringContent jsonContent =
@@ -96,6 +119,14 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         return Result.Failure((int)response.StatusCode, apiResponse.ErrorMessage ?? string.Empty);
     }
 
+    /// <summary>
+    /// Asynchronously adds a new tag to a specific TodoTask in the API.
+    /// </summary>
+    /// <param name="todoTaskTag">The TodoTaskTag model to be added.</param>
+    /// <param name="todoTaskId">The ID of the TodoTask to which the tag will be added.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result indicating the success or failure of the operation.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result> AddNewTagToTodoTaskAsync(TodoTaskTag todoTaskTag, long todoTaskId, CancellationToken? token = null)
     {
         var apiModel = todoTaskTag.MapToTodoTaskTagWebApiModel();
@@ -133,6 +164,13 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         return Result.Failure((int)response.StatusCode, apiResponse.ErrorMessage ?? string.Empty);
     }
 
+    /// <summary>
+    /// Asynchronously deletes a TodoTaskTag from the API by its ID.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTaskTag to be deleted.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result indicating the success or failure of the operation.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result> DeleteAsync(long id, CancellationToken? token = null)
     {
         using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/{id}"), token ?? CancellationToken.None);
@@ -162,6 +200,13 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         return Result.Failure((int)response.StatusCode, apiResponse.ErrorMessage ?? string.Empty);
     }
 
+    /// <summary>
+    /// Asynchronously retrieves all tags assigned to a specific TodoTask.
+    /// </summary>
+    /// <param name="taskId">The ID of the TodoTask for which the tags will be retrieved.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing the list of assigned TodoTaskTags, or an error message if the operation fails.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<IEnumerable<TodoTaskTag>>> GetAssignedTagsForTaskAsync(long taskId, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
@@ -190,6 +235,12 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
             (int)response.StatusCode);
     }
 
+    /// <summary>
+    /// Asynchronously retrieves all available TodoTaskTags from the API.
+    /// </summary>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing the list of TodoTaskTags, or an error message if the operation fails.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<IEnumerable<TodoTaskTag>>> GetAsync(CancellationToken? token = null)
     {
         using HttpResponseMessage response =
@@ -218,6 +269,15 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
             (int)response.StatusCode);
     }
 
+    /// <summary>
+    /// Asynchronously retrieves a page of TodoTaskTags from the API.
+    /// </summary>
+    /// <param name="page">The page number to retrieve.</param>
+    /// <param name="pageLength">The number of items per page.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing the paged TodoTaskTags, or an error message if the operation fails.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown if the page or pageLength is less than or equal to zero.</exception>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<PagingInfo<TodoTaskTag>>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
         if (page <= 0)
@@ -256,6 +316,13 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
             (int)response.StatusCode);
     }
 
+    /// <summary>
+    /// Asynchronously retrieves a TodoTaskTag by its ID from the API.
+    /// </summary>
+    /// <param name="id">The ID of the TodoTaskTag to retrieve.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing the TodoTaskTag, or an error message if the operation fails.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<TodoTaskTag>> GetByIdAsync(long id, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
@@ -283,6 +350,13 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
             (int)response.StatusCode);
     }
 
+    /// <summary>
+    /// Asynchronously retrieves a TodoTaskTag by its tag name from the API.
+    /// </summary>
+    /// <param name="tagName">The name of the tag to retrieve.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing the TodoTaskTag, or an error message if the operation fails.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<TodoTaskTag>> GetByTagNameAsync(string tagName, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
@@ -310,6 +384,13 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
             (int)response.StatusCode);
     }
 
+    /// <summary>
+    /// Asynchronously retrieves unassigned TodoTaskTags for a given task from the API.
+    /// </summary>
+    /// <param name="taskId">The ID of the task for which unassigned tags are to be retrieved.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing the unassigned TodoTaskTags, or an error message if the operation fails.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<IEnumerable<TodoTaskTag>>> GetUnassignedTagsForTaskAsync(long taskId, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
@@ -338,6 +419,14 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
             (int)response.StatusCode);
     }
 
+    /// <summary>
+    /// Asynchronously removes a tag from a TodoTask using the provided IDs.
+    /// </summary>
+    /// <param name="todoTaskTagId">The ID of the TodoTaskTag to be removed.</param>
+    /// <param name="todoTaskId">The ID of the TodoTask from which the tag will be removed.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result indicating the success or failure of the operation.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result> RemoveTagFromTodoTaskAsync(long todoTaskTagId, long todoTaskId, CancellationToken? token = null)
     {
         using HttpResponseMessage response = await this.httpClient.DeleteAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{todoTaskId}/{BaseResourceUrl}/{todoTaskTagId}"), token ?? CancellationToken.None);
@@ -367,6 +456,13 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
         return Result.Failure((int)response.StatusCode, apiResponse.ErrorMessage ?? string.Empty);
     }
 
+    /// <summary>
+    /// Asynchronously updates a TodoTaskTag with the provided model.
+    /// </summary>
+    /// <param name="model">The updated TodoTaskTag model.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result indicating the success or failure of the operation.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result> UpdateAsync(TodoTaskTag model, CancellationToken? token = null)
     {
         var apiModel = model.MapToTodoTaskTagWebApiModel();
