@@ -7,41 +7,41 @@
 
 <h3 class="bg-dark text-light text-center py-2">@Model.Title</h3>
 <div class="row">
-    <div class="col-md-4">
-        <form asp-action="@Model.Action" asp-controller="TodoList" asp-route-id="@todoListModel.Id" method="post">
+    <div class="col-md-6">
+        <form class="w-100" asp-action="@Model.Action" asp-controller="TodoList" asp-route-id="@todoListModel.Id" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="@returnUrl" name="returnUrl" value="@returnUrl" />
             <input type="hidden" asp-for="@todoListModel.AuthorId" name="AuthorId" value="@todoListModel.AuthorId" />
 
             @if ((todoListModel.Id ?? 0) != 0)
             {
-                <div class="mb-3">
-                    <label>
+                <div class="mb-3 w-100">
+                    <label class="w-100">
                         <div class="mb-2">Id</div>
-                        <input asp-for="@todoListModel.Id" class="form-control bg-dark text-white" readonly id="Id" name="Id" />
+                        <input asp-for="@todoListModel.Id" class="form-control bg-dark text-white w-75" readonly id="Id" name="Id" />
                     </label>
 
                 </div>
             }
 
-            <div class="mb-3">
-                <label>
+            <div class="mb-3 w-100">
+                <label class="w-100">
                     <div class="mb-2">Title</div>
                     @if (Model.AllReadonly)
                     {
-                        <input asp-for="@todoListModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" readonly />
+                        <input asp-for="@todoListModel.Title" class="form-control bg-dark text-white w-75" id="Title" name="Title" readonly />
                     }
                     else
                     {
-                        <input asp-for="@todoListModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" />
+                        <input asp-for="@todoListModel.Title" class="form-control bg-dark text-white w-75" id="Title" name="Title" />
                     }
                 </label>
 
                 <span asp-validation-for="@todoListModel.Title" class="text-danger small"></span>
             </div>
 
-            <div class="mb-3">
-                <label>
+            <div class="mb-3 w-100">
+                <label class="w-100">
                     <div class="mb-2">Description</div>
                     @if (Model.AllReadonly)
                     {

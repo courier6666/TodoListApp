@@ -6,8 +6,8 @@
 }
 
 <div class="row">
-    <div class="col-md-4">
-        <form asp-action="@Model.Action" asp-controller="TodoTaskTag" method="post">
+    <div class="col-md-6">
+        <form class="w-100" asp-action="@Model.Action" asp-controller="TodoTaskTag" method="post">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
             <input type="hidden" asp-for="@returnUrlReferal" id="returnUrl" name="returnUrl" />
 
@@ -18,18 +18,18 @@
 
             @if ((tagModel.Id ?? 0) != 0)
             {
-                <div class="mb-3">
-                    <label>
+                <div class="mb-3 w-100">
+                    <label class="w-100">
                         <div class="mb-2">Id</div>
-                        <input asp-for="@tagModel.Id" class="form-control-plaintext bg-dark text-white" readonly />
+                        <input asp-for="@tagModel.Id" class="form-control-plaintext bg-dark text-white w-75" readonly />
                     </label>
                 </div>
             }
 
-            <div class="mb-3">
-                <label>
+            <div class="mb-3 w-100">
+                <label class="w-100">
                     <div class="mb-2">Tag Name</div>
-                    <input asp-for="@tagModel.TagName" class="form-control bg-dark text-white"/>
+                    <input asp-for="@tagModel.TagName" class="form-control bg-dark text-white w-75"/>
                 </label>
                 <span asp-validation-for="@tagModel.TagName" class="text-danger small"></span>
             </div>

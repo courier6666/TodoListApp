@@ -7,8 +7,8 @@
 
 <h3 class="bg-dark text-light text-center py-2">@Model.Title</h3>
 <div class="row">
-    <div class="col-md-4">
-        <form asp-action="@Model.Action" asp-controller="TodoTaskComment" asp-route-id="@todoTaskCommentModel.Id" method="post">
+    <div class="col-md-6">
+        <form class="w-100" asp-action="@Model.Action" asp-controller="TodoTaskComment" asp-route-id="@todoTaskCommentModel.Id" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="@returnUrl" name="returnUrl" value="@returnUrl" />
             <input type="hidden" asp-for="@todoTaskCommentModel.CreatedAt" />
@@ -20,14 +20,14 @@
                 <input type="hidden" asp-for="@todoTaskCommentModel.Id" id="todoTaskCommentModel.Id" name="todoTaskCommentModel.Id" />
             }
 
-            <div class="mb-3">
-                <label>
+            <div class="mb-3 w-100">
+                <label class="w-100">
                     <div class="mb-2">Content</div>
                 @if (Model.AllReadonly)
                 {
                     <textarea asp-for="@todoTaskCommentModel.Content" name="todoTaskCommentModel.Content" id="todoTaskCommentModel.Content"
                               oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
-                              class="form-control bg-dark text-white rounded-3 border-2 p-2"
+                              class="form-control bg-dark text-white rounded-3 border-2 p-2 w-75"
                               placeholder="Write a comment..." maxlength="1024"
                               rows="1" style='resize: none; overflow: hidden;' readonly></textarea>
                 }
@@ -35,7 +35,7 @@
                 {
                     <textarea asp-for="@todoTaskCommentModel.Content" name="todoTaskCommentModel.Content" id="todoTaskCommentModel.Content"
                               oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
-                              class="form-control bg-dark text-white rounded-3 border-2 p-2"
+                                  class="form-control bg-dark text-white rounded-3 border-2 p-2 w-75"
                               placeholder="Write a comment..." maxlength="1024"
                               rows="1" style="resize: none; overflow: hidden;"></textarea>
                 }
