@@ -6,7 +6,8 @@ namespace TodoListApp.SharedFeatures.Paging
     /// Represents information about a paged collection of items.
     /// </summary>
     /// <typeparam name="TModel">The type of items in the paged collection.</typeparam>
-    public class PagingInfo<TModel> where TModel : class
+    public class PagingInfo<TModel>
+        where TModel : class
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="PagingInfo{TModel}"/> class with paged items, total count, current page, and page length.

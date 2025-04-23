@@ -14,7 +14,7 @@ namespace TodoListApp.WebApi.Extensions
         /// <returns>An anonymous object containing the validation error response.</returns>
         public static object CreateValidationErrorResponse(this ControllerBase controllerBase)
         {
-            ArgumentNullException.ThrowIfNull(controllerBase);
+            ValidateControllerBase(controllerBase);
 
             return new
             {
@@ -35,11 +35,16 @@ namespace TodoListApp.WebApi.Extensions
         /// <returns>A collection of error messages from the model state.</returns>
         public static IEnumerable<string> GetModelStateErrors(this ControllerBase controllerBase)
         {
-            ArgumentNullException.ThrowIfNull(controllerBase);
+            ValidateControllerBase(controllerBase);
 
             return controllerBase.ModelState
                 .Where(ms => ms.Value!.Errors.Any())
                 .SelectMany(ms => ms.Value!.Errors.Select(e => e.ErrorMessage));
+        }
+
+        private static void ValidateControllerBase(ControllerBase? controllerBase)
+        {
+            ArgumentNullException.ThrowIfNull(controllerBase);
         }
     }
 }

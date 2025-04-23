@@ -33,8 +33,11 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
     /// Adds a new TodoTaskTag entity to the database.
     /// </summary>
     /// <param name="entity">The TodoTaskTag entity to add.</param>
+    /// <exception cref="ArgumentNullException">Thrown when the entity is null.</exception>
     public void Add(TodoTaskTag entity)
     {
+        ValidateTodoTaskTag(entity);
+
         var newEntity = entity.MapToTodoTaskTag();
         _ = this.dbContext.Add(newEntity);
     }
@@ -45,8 +48,11 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
     /// <param name="entity">The TodoTaskTag entity to add.</param>
     /// <param name="token">An optional cancellation token.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when the entity is null.</exception>
     public async Task AddAsync(TodoTaskTag entity, CancellationToken? token = null)
     {
+        ValidateTodoTaskTag(entity);
+
         var newEntity = entity.MapToTodoTaskTag();
         _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
     }
@@ -89,7 +95,7 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
     /// <returns>A task representing the asynchronous operation, with a result indicating success or failure.</returns>
     public async Task<ModifyTodoTaskTagsResult> AddNewTagToTodoTaskAsync(TodoTaskTag todoTaskTag, long todoTaskId, CancellationToken? token = null)
     {
-        ArgumentNullException.ThrowIfNull(todoTaskTag);
+        ValidateTodoTaskTag(todoTaskTag);
 
         var foundTodoTask = await this.dbContext.TodoTasks.
             Include(t => t.Tags).
@@ -183,15 +189,7 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> are less than or equal to zero.</exception>
     public async Task<PagingInfo<TodoTaskTag>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+        ValidatePaging(page, pageLength);
 
         var query = this.dbContext.TodoTaskTags.AsNoTracking();
         var totalCount = await query.CountAsync(token ?? CancellationToken.None);
@@ -317,7 +315,7 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
     /// <exception cref="ArgumentNullException">Thrown when the entity is null.</exception>
     public bool Update(TodoTaskTag entity)
     {
-        ArgumentNullException.ThrowIfNull(entity);
+        ValidateTodoTaskTag(entity);
 
         var foundTaskTag = this.dbContext.TodoTaskTags.Find(entity.Id);
 
@@ -328,5 +326,23 @@ public class TodoTaskTagDatabaseService : ITodoTaskTagDatabaseService
 
         foundTaskTag.TagName = entity.TagName;
         return true;
+    }
+
+    private static void ValidateTodoTaskTag(TodoTaskTag entity)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+    }
+
+    private static void ValidatePaging(int page, int pageLength)
+    {
+        if (page <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
+
+        if (pageLength <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
     }
 }

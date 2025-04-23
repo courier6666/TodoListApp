@@ -3,17 +3,17 @@ namespace TodoListApp.WebApi.Services.Models
     public class TodoList : ServiceModel
     {
         /// <summary>
-        /// The title of the todo list.
+        /// The title of the to-do list.
         /// </summary>
         public string Title { get; set; } = string.Empty;
 
         /// <summary>
-        /// The description of the todo list.
+        /// The description of the to-do list.
         /// </summary>
         public string Description { get; set; } = string.Empty;
 
         /// <summary>
-        /// The ID of the author who created the todo list.
+        /// The ID of the author who created the to-do list.
         /// </summary>
         public long AuthorId { get; set; }
 

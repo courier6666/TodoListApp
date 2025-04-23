@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 namespace TodoListApp.SharedFeatures.Enums
 {
     /// <summary>
-    /// Represents the different criteria for ordering Todo tasks in filters.
+    /// Represents the different criteria for ordering to-do tasks in filters.
     /// </summary>
     public enum TodoTaskFilterOrderBy
     {

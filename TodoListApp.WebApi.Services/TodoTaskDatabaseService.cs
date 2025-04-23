@@ -35,15 +35,10 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
     /// </summary>
     /// <param name="entity">The <see cref="TodoTask"/> entity to add.</param>
     /// <exception cref="ArgumentNullException">Thrown if the entity is null.</exception>
-    /// <exception cref="InvalidOperationException">Thrown if the provided TaskStatus ID does not exist.</exception>
+    /// <exception cref="ArgumentException">Thrown if the provided TaskStatus ID does not exist.</exception>
     public void Add(TodoTask entity)
     {
-        ArgumentNullException.ThrowIfNull(entity);
-
-        if (!this.dbContext.TodoTasksStatuses.Any(s => s.Id == entity.StatusId))
-        {
-            throw new InvalidOperationException("TaskStatus ID does not exists.");
-        }
+        ValidateTodoTask(entity, this.dbContext.TodoTasksStatuses.Any(s => s.Id == entity.StatusId));
 
         var newEntity = entity.MapToTodoTaskEntityNoTags();
         _ = this.dbContext.Add(newEntity);
@@ -84,12 +79,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
     /// <exception cref="ArgumentException">Thrown if the provided TaskStatus ID does not exist.</exception>
     public async Task AddAsync(TodoTask entity, CancellationToken? token = null)
     {
-        ArgumentNullException.ThrowIfNull(entity);
-
-        if (!await this.dbContext.TodoTasksStatuses.AnyAsync(s => s.Id == entity.StatusId, token ?? CancellationToken.None))
-        {
-            throw new ArgumentException("TaskStatus ID does not exist.", nameof(entity));
-        }
+        ValidateTodoTask(entity, await this.dbContext.TodoTasksStatuses.AnyAsync(s => s.Id == entity.StatusId, token ?? CancellationToken.None));
 
         var newEntity = entity.MapToTodoTaskEntityNoTags();
         _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
@@ -427,15 +417,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
     public async Task<PagingInfo<TodoTask>?> GetAllTasksForTodoListPaginatedAsync(long todoListId, int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+        ValidatePaging(page, pageLength);
 
         var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
@@ -469,15 +451,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
     public async Task<PagingInfo<TodoTask>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+        ValidatePaging(page, pageLength);
 
         var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status).Include(t => t.Tags);
         var totalCount = await query.CountAsync(token ?? CancellationToken.None);
@@ -648,15 +622,7 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
     /// <exception cref="ArgumentOutOfRangeException">Thrown when page or pageLength is less than or equal to zero.</exception>
     public async Task<PagingInfo<TodoTask>> GetAllTodoTasksByTitlePaginatedAsync(string title, int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+        ValidatePaging(page, pageLength);
 
         var query = this.dbContext.TodoTasks.AsNoTracking().Include(t => t.Status).Include(t => t.Tags).Where(t => t.Title.Contains(title));
         var totalCount = await query.CountAsync(token ?? CancellationToken.None);
@@ -781,7 +747,6 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
             .ToListAsync(token ?? CancellationToken.None);
 
         return new PagingInfo<TodoTask>(pagedItems, totalCount, page, pageLength);
-
     }
 
     private static IQueryable<TodoTaskEntity> FilterTodoTasks(IQueryable<TodoTaskEntity> query, TodoTaskFilter todoTaskFilter)
@@ -814,5 +779,28 @@ public class TodoTaskDatabaseService : ITodoTaskDatabaseService
         }
 
         return query;
+    }
+
+    private static void ValidateTodoTask(TodoTask entity, bool statusIdExists = true)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+
+        if (!statusIdExists)
+        {
+            throw new ArgumentException("TaskStatus ID does not exist.", nameof(entity));
+        }
+    }
+
+    private static void ValidatePaging(int page, int pageLength)
+    {
+        if (page <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
+
+        if (pageLength <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+        }
     }
 }

@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
+using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
@@ -39,12 +40,7 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="ArgumentException">Thrown if the task with the specified ID does not exist.</exception>
         public void Add(TodoTaskComment entity)
         {
-            ArgumentNullException.ThrowIfNull(entity);
-
-            if (this.dbContext.TodoTasks.Find(entity.TaskId) == null)
-            {
-                throw new ArgumentException($"Task by id '{entity.TaskId}' not found!");
-            }
+            ValidateTodoTaskComment(entity, this.dbContext.TodoTasks.Find(entity?.TaskId) == null);
 
             var newEntity = entity.MapToTodoTaskCommentEntity();
             _ = this.dbContext.Add(newEntity);
@@ -60,12 +56,7 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="ArgumentException">Thrown if the task with the specified ID does not exist.</exception>
         public async Task AddAsync(TodoTaskComment entity, CancellationToken? token = null)
         {
-            ArgumentNullException.ThrowIfNull(entity);
-
-            if (await this.dbContext.TodoTasks.FindAsync(entity.TaskId) == null)
-            {
-                throw new ArgumentException($"Task by id '{entity.TaskId}' not found!");
-            }
+            ValidateTodoTaskComment(entity, (await this.dbContext.TodoTasks.FindAsync(entity?.TaskId)) == null);
 
             var newEntity = entity.MapToTodoTaskCommentEntity();
             _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
@@ -137,15 +128,7 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="ArgumentOutOfRangeException">Thrown if the page or pageLength is less than or equal to zero.</exception>
         public async Task<PagingInfo<TodoTaskComment>?> GetAllCommentsForTaskPaginatedAsync(long todoTaskId, int page, int pageLength, CancellationToken? token = null)
         {
-            if (page <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-            }
-
-            if (pageLength <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-            }
+            ValidatePaging(page, pageLength);
 
             var foundTask = await this.dbContext.TodoTasks.
                 FindAsync(todoTaskId);
@@ -178,15 +161,7 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="ArgumentOutOfRangeException">Thrown if the page or pageLength is less than or equal to zero.</exception>
         public async Task<PagingInfo<TodoTaskComment>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
         {
-            if (page <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-            }
-
-            if (pageLength <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-            }
+            ValidatePaging(page, pageLength);
 
             var query = this.dbContext.TodoTaskComments.
                 AsNoTracking().
@@ -272,6 +247,29 @@ namespace TodoListApp.WebApi.Services
 
             _ = this.dbContext.Update(foundTodoTaskComment);
             return true;
+        }
+
+        private static void ValidateTodoTaskComment(TodoTaskComment entity, bool isFound = false)
+        {
+            ArgumentNullException.ThrowIfNull(entity);
+
+            if (isFound)
+            {
+                throw new ArgumentException($"Task by id '{entity.TaskId}' not found!");
+            }
+        }
+
+        private static void ValidatePaging(int page, int pageLength)
+        {
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
         }
     }
 }

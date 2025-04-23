@@ -1,4 +1,6 @@
+using System.Net.Http;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using TodoListApp.WebApi.Authorization.Constants;
 using TodoListApp.WebApi.Authorization.Handlers;
 using TodoListApp.WebApi.Authorization.Requirements;
@@ -17,7 +19,7 @@ namespace TodoListApp.WebApi.Extensions
         /// <param name="services">The <see cref="IServiceCollection"/> to which the services should be added.</param>
         public static void AddTodoListWebApiAuthorization(this IServiceCollection services)
         {
-            ArgumentNullException.ThrowIfNull(services);
+            ValidateNotNull(services);
 
             _ = services.AddAuthorization(options =>
             {
@@ -88,7 +90,7 @@ namespace TodoListApp.WebApi.Extensions
         public static async Task<bool> IsAuthorizedAnyForResource<TResource>(this IAuthorizationService authService, HttpContext httpContext, TResource resource, params string[] policiesWithResource)
             where TResource : class
         {
-            ArgumentNullException.ThrowIfNull(httpContext);
+            ValidateNotNull(httpContext);
 
             var authorizationResults = policiesWithResource?
                 .Select(p => authService.AuthorizeAsync(httpContext.User, resource, p).Result)
@@ -97,6 +99,11 @@ namespace TodoListApp.WebApi.Extensions
             authorizationResults.Add(await authService.AuthorizeAsync(httpContext.User, Policies.MustBeAdmin));
 
             return authorizationResults.Any(r => r.Succeeded);
+        }
+
+        private static void ValidateNotNull<T>(T? value)
+        {
+            ArgumentNullException.ThrowIfNull(value);
         }
     }
 }

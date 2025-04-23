@@ -21,7 +21,7 @@ namespace TodoListApp.WebApp.Services.Extensions
         /// <exception cref="InvalidOperationException">Thrown when the bad request response fails to deserialize.</exception>
         public static async Task<Result<T>> ProccessBadRequestAsync<T>(this HttpResponseMessage response, CancellationToken? token = null)
         {
-            ArgumentNullException.ThrowIfNull(response);
+            ValidateResponse(response);
 
             var badRequestResponse = await response.Content.ReadFromJsonAsync<BadRequestModel>(cancellationToken: token ?? CancellationToken.None);
 
@@ -50,7 +50,7 @@ namespace TodoListApp.WebApp.Services.Extensions
         /// <exception cref="InvalidOperationException">Thrown when the bad request response fails to deserialize.</exception>
         public static async Task<Result> ProccessBadRequestAsync(this HttpResponseMessage response, CancellationToken? token = null)
         {
-            ArgumentNullException.ThrowIfNull(response);
+            ValidateResponse(response);
 
             var badRequestResponse = await response.Content.ReadFromJsonAsync<BadRequestModel>(cancellationToken: token ?? CancellationToken.None);
 
@@ -67,6 +67,11 @@ namespace TodoListApp.WebApp.Services.Extensions
             errorsContent.AddRange(badRequestResponse.Errors.SelectMany(e => e.Value));
 
             return Result.Failure((int)response.StatusCode, string.Join("\n", errorsContent));
+        }
+
+        private static void ValidateResponse(HttpResponseMessage response)
+        {
+            ArgumentNullException.ThrowIfNull(response);
         }
     }
 }

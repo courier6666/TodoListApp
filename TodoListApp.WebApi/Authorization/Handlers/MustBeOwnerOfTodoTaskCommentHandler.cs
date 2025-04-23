@@ -23,8 +23,7 @@ namespace TodoListApp.WebApi.Authorization.Handlers
             MustBeOwnerOfTodoTaskCommentRequirement requirement,
             TodoTaskComment resource)
         {
-            ArgumentNullException.ThrowIfNull(context);
-            ArgumentNullException.ThrowIfNull(resource);
+            ValidateParameters(context, resource);
 
             var userId = context.User.GetId();
 
@@ -51,6 +50,12 @@ namespace TodoListApp.WebApi.Authorization.Handlers
             }
 
             return Task.CompletedTask;
+        }
+
+        private static void ValidateParameters(AuthorizationHandlerContext context, TodoTaskComment resource)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            ArgumentNullException.ThrowIfNull(resource);
         }
     }
 }

@@ -31,8 +31,7 @@ namespace TodoListApp.WebApi.Authorization.Handlers
         /// <returns>A task representing the asynchronous operation.</returns>
         protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeEditorOfTodoListRequirement requirement, TodoList resource)
         {
-            ArgumentNullException.ThrowIfNull(context);
-            ArgumentNullException.ThrowIfNull(resource);
+            ValidateParameters(context, resource);
 
             var userId = context.User.GetId();
 
@@ -55,6 +54,12 @@ namespace TodoListApp.WebApi.Authorization.Handlers
                 // If the user is not authorized, fail the requirement
                 context.Fail(new AuthorizationFailureReason(this, $"User by id '{userId}' is not authorized to edit todo list by id '{resource.Id}'."));
             }
+        }
+
+        private static void ValidateParameters(AuthorizationHandlerContext context, TodoList resource)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            ArgumentNullException.ThrowIfNull(resource);
         }
     }
 }

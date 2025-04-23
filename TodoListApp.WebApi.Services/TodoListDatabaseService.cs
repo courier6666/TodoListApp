@@ -38,7 +38,7 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="ArgumentNullException">Thrown if the provided <paramref name="entity"/> is null.</exception>
         public void Add(TodoList entity)
         {
-            ArgumentNullException.ThrowIfNull(entity);
+            ValidateEntity(entity);
 
             var newEntity = entity.MapToTodoListEntity();
             _ = this.dbContext.TodoLists.Add(newEntity);
@@ -53,7 +53,7 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="ArgumentNullException">Thrown if the provided <paramref name="entity"/> is null.</exception>
         public async Task AddAsync(TodoList entity, CancellationToken? token = null)
         {
-            ArgumentNullException.ThrowIfNull(entity);
+            ValidateEntity(entity);
 
             var newEntity = entity.MapToTodoListEntity();
             _ = await this.dbContext.TodoLists.AddAsync(newEntity, token ?? CancellationToken.None);
@@ -127,15 +127,7 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="ArgumentOutOfRangeException">Thrown when either <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
         public async Task<PagingInfo<TodoList>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
         {
-            if (page <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-            }
-
-            if (pageLength <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-            }
+            ValidatePaging(page, pageLength);
 
             if (this.userContextRetrievalHelper.IsAuthenticated)
             {
@@ -283,10 +275,7 @@ namespace TodoListApp.WebApi.Services
         {
             var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
-            if (foundTodoList == null)
-            {
-                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
-            }
+            ValidateDatabaseEntityNotFound(foundTodoList, todoListId);
 
             return (await this.dbContext.TodoListEditors.AsNoTracking().
                 FirstOrDefaultAsync(e => e.TodoListId == todoListId && e.UserId == userId, token ?? CancellationToken.None)) != null;
@@ -305,36 +294,27 @@ namespace TodoListApp.WebApi.Services
         {
             var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
-            if (foundTodoList == null)
-            {
-                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
-            }
+            ValidateDatabaseEntityNotFound(foundTodoList, todoListId);
 
             var foundEditor = await this.dbContext.TodoListEditors.FirstOrDefaultAsync(e => e.TodoListId == todoListId && e.UserId == userId);
 
-            if (foundEditor == null)
-            {
-                throw new EntityNotFoundException($"Failed to find editor with id '{userId}' in todo list with id '{todoListId}'.");
-            }
+            ValidateDatabaseEntityEditorNotFound(foundEditor, userId, todoListId);
 
-            _ = this.dbContext.TodoListEditors.Remove(foundEditor);
+            _ = this.dbContext.TodoListEditors.Remove(foundEditor!);
         }
 
         /// <summary>
-        /// Adds a user as an editor to a Todo list.
+        /// Adds a user as an editor to a to-do list.
         /// </summary>
-        /// <param name="todoListId">The ID of the Todo list to add the editor to.</param>
+        /// <param name="todoListId">The ID of the to-do list to add the editor to.</param>
         /// <param name="userId">The ID of the user to be added as an editor.</param>
         /// <param name="token">Optional cancellation token for the operation.</param>
-        /// <exception cref="EntityNotFoundException">Thrown when the Todo list is not found by the specified ID.</exception>
+        /// <exception cref="EntityNotFoundException">Thrown when the to-do list is not found by the specified ID.</exception>
         public async Task AddEditorToTodoListAsync(long todoListId, long userId, CancellationToken? token = null)
         {
             var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
-            if (foundTodoList == null)
-            {
-                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
-            }
+            ValidateDatabaseEntityNotFound(foundTodoList, todoListId);
 
             var foundEditor = await this.dbContext.TodoListEditors.FirstOrDefaultAsync(e => e.TodoListId == todoListId && e.UserId == userId);
 
@@ -375,7 +355,7 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="ArgumentNullException">Thrown when the provided entity is null.</exception>
         public bool Update(TodoList entity)
         {
-            ArgumentNullException.ThrowIfNull(entity);
+            ValidateEntity(entity);
 
             var foundTodolist = this.dbContext.TodoLists.Find(entity.Id);
             if (foundTodolist == null)
@@ -444,15 +424,7 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="ArgumentOutOfRangeException">Thrown when the page or pageLength is less than or equal to zero.</exception>
         public async Task<PagingInfo<TodoList>> GetAllOfUserByIdPaginatedAsync(long userId, int page, int pageLength, CancellationToken? token = null)
         {
-            if (page <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-            }
-
-            if (pageLength <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-            }
+            ValidatePaging(page, pageLength);
 
             if (this.userContextRetrievalHelper.IsAuthenticated)
             {
@@ -506,14 +478,11 @@ namespace TodoListApp.WebApi.Services
         /// <exception cref="EntityNotFoundException">Thrown if the to-do list with the specified ID is not found.</exception>
         public async Task<Dictionary<long, bool>> AreAllowedToEditListByUsersAsync(long todoListId, long[] userIds, CancellationToken? token = null)
         {
-            ArgumentNullException.ThrowIfNull(userIds);
+            ValidateUserIds(userIds);
 
             var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
-            if (foundTodoList == null)
-            {
-                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
-            }
+            ValidateDatabaseEntityNotFound(foundTodoList, todoListId);
 
             var result = new Dictionary<long, bool>();
 
@@ -547,16 +516,52 @@ namespace TodoListApp.WebApi.Services
         {
             var foundTodoList = await this.dbContext.TodoLists.FindAsync(todoListId);
 
-            if (foundTodoList == null)
-            {
-                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
-            }
+            ValidateDatabaseEntityNotFound(foundTodoList, todoListId);
 
             return await this.dbContext.TodoListEditors.
                 AsNoTracking().
                 Where(e => e.TodoListId == todoListId).
                 Select(e => e.UserId).
                 ToArrayAsync(token ?? CancellationToken.None);
+        }
+
+        private static void ValidateEntity(TodoList entity)
+        {
+            ArgumentNullException.ThrowIfNull(entity);
+        }
+
+        private static void ValidateUserIds(long[] userIds)
+        {
+            ArgumentNullException.ThrowIfNull(userIds);
+        }
+
+        private static void ValidateDatabaseEntityNotFound(TodoListEntity? foundTodoList, long todoListId)
+        {
+            if (foundTodoList == null)
+            {
+                throw new EntityNotFoundException($"Todo list not found by id '{todoListId}'.");
+            }
+        }
+
+        private static void ValidateDatabaseEntityEditorNotFound(TodoListEditorEntity? foundEditor, long userId, long todoListId)
+        {
+            if (foundEditor == null)
+            {
+                throw new EntityNotFoundException($"Failed to find editor with id '{userId}' in todo list with id '{todoListId}'.");
+            }
+        }
+
+        private static void ValidatePaging(int page, int pageLength)
+        {
+            if (page <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
+
+            if (pageLength <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
+            }
         }
     }
 }

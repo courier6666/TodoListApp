@@ -1,5 +1,5 @@
-using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.DatabaseAccess;
+using TodoListApp.DatabaseAccess.Entities;
 
 namespace TodoListApp.WebApi.Data
 {

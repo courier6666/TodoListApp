@@ -34,8 +34,7 @@ namespace TodoListApp.WebApi.Authorization.Handlers
             MustBeEditorOfTodoTaskRequirement requirement,
             TodoTask resource)
         {
-            ArgumentNullException.ThrowIfNull(context);
-            ArgumentNullException.ThrowIfNull(resource);
+            ValidateParameters(context, resource);
 
             var userId = context.User.GetId();
 
@@ -64,6 +63,12 @@ namespace TodoListApp.WebApi.Authorization.Handlers
                 // If the user is not allowed to edit the TodoTask, fail the authorization
                 context.Fail(new AuthorizationFailureReason(this, $"User by id '{userId}' is not authorized to edit todo task by id '{resource.Id}'."));
             }
+        }
+
+        private static void ValidateParameters(AuthorizationHandlerContext context, TodoTask resource)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            ArgumentNullException.ThrowIfNull(resource);
         }
     }
 }

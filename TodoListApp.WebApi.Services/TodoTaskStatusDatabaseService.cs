@@ -32,7 +32,7 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
     /// <exception cref="ArgumentNullException">Thrown when the entity is null.</exception>
     public void Add(TodoTaskStatus entity)
     {
-        ArgumentNullException.ThrowIfNull(entity);
+        ValidateTaskStatus(entity);
 
         var newStatus = new TodoTaskStatusEntity()
         {
@@ -52,7 +52,7 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
     /// <exception cref="ArgumentNullException">Thrown when the entity is null.</exception>
     public async Task AddAsync(TodoTaskStatus entity, CancellationToken? token = null)
     {
-        ArgumentNullException.ThrowIfNull(entity);
+        ValidateTaskStatus(entity);
 
         var newStatus = new TodoTaskStatusEntity()
         {
@@ -133,7 +133,7 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
     /// <exception cref="ArgumentNullException">Thrown if the provided entity is null.</exception>
     public bool Update(TodoTaskStatus entity)
     {
-        ArgumentNullException.ThrowIfNull(entity);
+        ValidateTaskStatus(entity);
 
         var foundStatus = this.dbContext.TodoTasksStatuses.Find(entity.Id);
         if (foundStatus == null)
@@ -143,5 +143,10 @@ public class TodoTaskStatusDatabaseService : ITodoTaskStatusDatabaseService
 
         foundStatus.StatusName = entity.Status;
         return true;
+    }
+
+    private static void ValidateTaskStatus(TodoTaskStatus entity)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
     }
 }
