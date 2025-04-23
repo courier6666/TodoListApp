@@ -8,6 +8,7 @@ using TodoListApp.WebApp.Models.Factories;
 using TodoListApp.WebApp.Services.Extensions;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Services.MappingExtensions;
+using TodoListApp.WebApp.Services.Validation;
 
 namespace TodoListApp.WebApp.Services;
 /// <summary>
@@ -75,15 +76,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTagIdPaginatedAsync(long todoTaskTagId, int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/by-tag-id/{todoTaskTagId}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -154,15 +147,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTagNamePaginatedAsync(string todoTaskTagName, int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+        ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/by-tag/{todoTaskTagName}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);

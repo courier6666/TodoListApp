@@ -10,6 +10,7 @@ using TodoListApp.WebApp.Models.Factories;
 using TodoListApp.WebApp.Services.Extensions;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Services.MappingExtensions;
+using TodoListApp.WebApp.Services.Validation;
 
 namespace TodoListApp.WebApp.Services;
 
@@ -280,15 +281,7 @@ public class TodoTaskTagWebApiService : ITodoTaskTagWebApiService
     /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<PagingInfo<TodoTaskTag>>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+        ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);

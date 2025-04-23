@@ -13,6 +13,7 @@ using TodoListApp.WebApp.Models.Factories;
 using TodoListApp.WebApp.Services.Extensions;
 using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Services.MappingExtensions;
+using TodoListApp.WebApp.Services.Validation;
 
 namespace TodoListApp.WebApp.Services;
 
@@ -348,15 +349,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     /// <exception cref="ArgumentOutOfRangeException">Thrown if the page or pageLength is less than or equal to zero.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllFilteredAssignedTasksPaginatedAsync(long assigneedId, TodoTaskFilter? todoTaskFilter, int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{assigneedId}?{GetQueryStringFromTodoTaskFilter(todoTaskFilter, false)}&page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -428,15 +421,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -587,15 +572,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTitlePaginatedAsync(string title, int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}{(!string.IsNullOrWhiteSpace(title) ? "&title=" + title : string.Empty)}"), token ?? CancellationToken.None);
@@ -669,15 +646,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksOfTodoListByIdPaginatedAsync(long todoListId, int page, int pageLength, CancellationToken? token = null)
     {
-        if (page <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
-
-        if (pageLength <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(page), "The value is less than or equal to zero!");
-        }
+        ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{TodoListResourceUrl}/{todoListId}/{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
