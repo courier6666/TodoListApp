@@ -24,6 +24,7 @@ builder.Services.AddControllersWithViews().AddJsonOptions(options =>
 builder.Services.AddHttpClient("TodoListAppWebApi", (services, client) =>
 {
     var httpContext = services.GetService<IHttpContextAccessor>()?.HttpContext ?? null;
+    // example of api url - https://localhost:{port}/api/
     var apiUri = builder.Configuration.GetValue<string>("WebApiHostUrl");
     client.BaseAddress = new Uri(apiUri!);
 
