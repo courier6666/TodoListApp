@@ -10,12 +10,20 @@ using TodoListApp.WebApp.Services.Interfaces;
 using TodoListApp.WebApp.Services.MappingExtensions;
 
 namespace TodoListApp.WebApp.Services;
+/// <summary>
+/// Provides methods to search for to-do tasks by tag through a Web API.
+/// </summary>
 public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiService
 {
     private const string BaseResourceUrl = "todotasks";
 
     private readonly HttpClient httpClient;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TodoTaskSearchByTagWebApiService"/> class.
+    /// </summary>
+    /// <param name="clientFactory">The <see cref="IHttpClientFactory"/> used to create an <see cref="HttpClient"/> for API communication.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="clientFactory"/> is <c>null</c>.</exception>
     public TodoTaskSearchByTagWebApiService(IHttpClientFactory clientFactory)
     {
         ArgumentNullException.ThrowIfNull(clientFactory);
@@ -23,6 +31,12 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
         this.httpClient = clientFactory.CreateClient("TodoListAppWebApi");
     }
 
+    /// <summary>
+    /// Retrieves all to-do tasks associated with a specific tag ID.
+    /// </summary>
+    /// <param name="todoTaskTagId">The ID of the to-do task tag.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing a collection of <see cref="TodoTask"/> objects or an error message if the operation fails.</returns>
     public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTagIdAsync(long todoTaskTagId, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
@@ -50,6 +64,15 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
             (int)response.StatusCode);
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of to-do tasks associated with a specific tag ID.
+    /// </summary>
+    /// <param name="todoTaskTagId">The ID of the to-do task tag.</param>
+    /// <param name="page">The page number to retrieve. Must be greater than zero.</param>
+    /// <param name="pageLength">The number of items per page. Must be greater than zero.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing a paginated collection of <see cref="TodoTask"/> objects or an error message if the operation fails.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTagIdPaginatedAsync(long todoTaskTagId, int page, int pageLength, CancellationToken? token = null)
     {
         if (page <= 0)
@@ -87,6 +110,12 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
             (int)response.StatusCode);
     }
 
+    /// <summary>
+    /// Retrieves all to-do tasks associated with a specific tag name.
+    /// </summary>
+    /// <param name="todoTaskTagName">The name of the to-do task tag.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing a collection of <see cref="TodoTask"/> objects or an error message if the operation fails.</returns>
     public async Task<Result<IEnumerable<TodoTask>>> GetAllTodoTasksByTagNameAsync(string todoTaskTagName, CancellationToken? token = null)
     {
         using HttpResponseMessage response =
@@ -114,6 +143,15 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
             (int)response.StatusCode);
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of to-do tasks associated with a specific tag name.
+    /// </summary>
+    /// <param name="todoTaskTagName">The name of the to-do task tag.</param>
+    /// <param name="page">The page number to retrieve. Must be greater than zero.</param>
+    /// <param name="pageLength">The number of items per page. Must be greater than zero.</param>
+    /// <param name="token">An optional cancellation token to cancel the operation.</param>
+    /// <returns>A result containing a paginated collection of <see cref="TodoTask"/> objects or an error message if the operation fails.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTagNamePaginatedAsync(string todoTaskTagName, int page, int pageLength, CancellationToken? token = null)
     {
         if (page <= 0)
