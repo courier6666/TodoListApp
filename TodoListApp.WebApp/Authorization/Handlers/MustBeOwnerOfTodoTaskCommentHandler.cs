@@ -20,8 +20,7 @@ public class MustBeOwnerOfTodoTaskCommentHandler : AuthorizationHandler<MustBeOw
     /// <returns>A completed <see cref="Task"/> representing the asynchronous operation.</returns>
     protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeOwnerOfTodoTaskCommentRequirement requirement, TodoTaskComment resource)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(resource);
+        ParamValidation.ValidateParameters(context, resource);
 
         var userId = context.User.GetId();
 

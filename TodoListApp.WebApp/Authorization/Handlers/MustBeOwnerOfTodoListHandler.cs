@@ -19,8 +19,7 @@ public class MustBeOwnerOfTodoListHandler : AuthorizationHandler<MustBeOwnerOfTo
     /// <returns>A completed <see cref="Task"/>.</returns>
     protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeOwnerOfTodoListRequirement requirement, TodoList resource)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(resource);
+        ParamValidation.ValidateParameters(context, resource);
 
         var user = context.User;
 

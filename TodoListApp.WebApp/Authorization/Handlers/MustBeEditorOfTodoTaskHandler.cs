@@ -31,8 +31,7 @@ public class MustBeEditorOfTodoTaskHandler : AuthorizationHandler<MustBeEditorOf
     /// <returns>A task representing the asynchronous operation.</returns>
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeEditorOfTodoTaskRequirement requirement, TodoTask resource)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(resource);
+        ParamValidation.ValidateParameters(context, resource);
 
         var userId = context.User.GetId();
 

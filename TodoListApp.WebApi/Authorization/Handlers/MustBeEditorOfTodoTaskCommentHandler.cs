@@ -34,7 +34,7 @@ namespace TodoListApp.WebApi.Authorization.Handlers
             MustBeEditorOfTodoTaskCommentRequirement requirement,
             TodoTaskComment resource)
         {
-            ValidateParameters(context, resource);
+            ParamValidation.ValidateParameters(context, resource);
 
             var userId = context.User.GetId();
 
@@ -63,12 +63,6 @@ namespace TodoListApp.WebApi.Authorization.Handlers
                 // If the user is not authorized, fail the requirement
                 context.Fail(new AuthorizationFailureReason(this, $"User by id '{userId}' is not an editor of comment by id '{resource.Id}'."));
             }
-        }
-
-        private static void ValidateParameters(AuthorizationHandlerContext context, TodoTaskComment resource)
-        {
-            ArgumentNullException.ThrowIfNull(context);
-            ArgumentNullException.ThrowIfNull(resource);
         }
     }
 }

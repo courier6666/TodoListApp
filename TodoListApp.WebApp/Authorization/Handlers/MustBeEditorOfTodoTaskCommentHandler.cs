@@ -31,8 +31,7 @@ public class MustBeEditorOfTodoTaskCommentHandler : AuthorizationHandler<MustBeE
     /// <returns>A task that completes when the requirement check is finished.</returns>
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeEditorOfTodoTaskCommentRequirement requirement, TodoTaskComment resource)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(resource);
+        ParamValidation.ValidateParameters(context, resource);
 
         var userId = context.User.GetId();
 

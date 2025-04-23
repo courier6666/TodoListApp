@@ -76,6 +76,7 @@ public class AccountController : Controller
     /// <param name="userSignInModel">The user sign-in model containing the username and password.</param>
     /// <returns>A view for the login form if validation fails, or redirects to the home page upon successful sign-in.</returns>
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> SignIn([FromForm] UserSignInModel userSignInModel)
     {
         ArgumentNullException.ThrowIfNull(userSignInModel);
@@ -127,6 +128,7 @@ public class AccountController : Controller
     /// <param name="userRegistrationModel">The model containing the registration details, including first name, last name, email, and password.</param>
     /// <returns>A view for the registration form if validation fails or the user creation fails, or redirects to the home page upon successful registration.</returns>
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> SignUp([FromForm] UserRegistrationModel userRegistrationModel)
     {
         ArgumentNullException.ThrowIfNull(userRegistrationModel);

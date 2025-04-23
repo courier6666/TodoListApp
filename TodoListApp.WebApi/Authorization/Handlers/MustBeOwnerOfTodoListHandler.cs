@@ -22,7 +22,7 @@ namespace TodoListApp.WebApi.Authorization.Handlers
             MustBeOwnerOfTodoListRequirement requirement,
             TodoList resource)
         {
-            ValidateParameters(context, resource);
+            ParamValidation.ValidateParameters(context, resource);
 
             var user = context.User;
 
@@ -46,12 +46,6 @@ namespace TodoListApp.WebApi.Authorization.Handlers
             }
 
             return Task.CompletedTask;
-        }
-
-        private static void ValidateParameters(AuthorizationHandlerContext context, TodoList resource)
-        {
-            ArgumentNullException.ThrowIfNull(context);
-            ArgumentNullException.ThrowIfNull(resource);
         }
     }
 }

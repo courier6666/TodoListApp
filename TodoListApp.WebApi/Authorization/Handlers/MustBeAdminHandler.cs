@@ -17,7 +17,7 @@ namespace TodoListApp.WebApi.Authorization.Handlers
         /// <returns>A task that represents the asynchronous operation.</returns>
         protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeAdminRequirement requirement)
         {
-            ValidateParameters(context);
+            ParamValidation.ValidateParameters(context);
 
             var user = context.User;
 
@@ -39,11 +39,6 @@ namespace TodoListApp.WebApi.Authorization.Handlers
             context.Fail(new AuthorizationFailureReason(this, "User is not an admin!"));
 
             return Task.CompletedTask;
-        }
-
-        private void ValidateParameters(AuthorizationHandlerContext context)
-        {
-            ArgumentNullException.ThrowIfNull(context);
         }
     }
 }

@@ -225,6 +225,7 @@ public class TodoListController : Controller
     [HttpPost]
     [Authorize]
     [Route("Edit/{id:long}")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit([FromForm] TodoListModel todoListModel, [FromForm] Uri? returnUrl)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -305,6 +306,7 @@ public class TodoListController : Controller
     [HttpPost]
     [Authorize]
     [Route("Delete/{id:long}")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteRequest(long id, [FromForm] Uri? returnUrl)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -499,6 +501,7 @@ public class TodoListController : Controller
     [HttpPost]
     [Route("{id:long}/Editors/Add/{userId:long}")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddEditor(long id, long userId, [FromForm] Uri? returnUrl)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -536,6 +539,7 @@ public class TodoListController : Controller
     [HttpPost]
     [Route("{id:long}/Editors/Remove/{userId:long}")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveEditor(long id, long userId, [FromForm] Uri? returnUrl)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();

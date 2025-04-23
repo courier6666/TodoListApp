@@ -17,7 +17,7 @@ public class MustBeAdminHandler : AuthorizationHandler<MustBeAdminRequirement>
     /// <returns>A task that represents the asynchronous operation.</returns>
     protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, MustBeAdminRequirement requirement)
     {
-        ArgumentNullException.ThrowIfNull(context);
+        ParamValidation.ValidateParameters(context);
 
         var user = context.User;
 
