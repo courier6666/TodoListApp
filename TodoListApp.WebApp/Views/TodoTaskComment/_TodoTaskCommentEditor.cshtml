@@ -21,7 +21,8 @@
             }
 
             <div class="mb-3">
-                <label asp-for="@todoTaskCommentModel.Content" class="form-label" for="todoTaskCommentModel.Content"></label>
+                <label>
+                    <div class="mb-2">Content</div>
                 @if (Model.AllReadonly)
                 {
                     <textarea asp-for="@todoTaskCommentModel.Content" name="todoTaskCommentModel.Content" id="todoTaskCommentModel.Content"
@@ -38,6 +39,7 @@
                               placeholder="Write a comment..." maxlength="1024"
                               rows="1" style="resize: none; overflow: hidden;"></textarea>
                 }
+                </label>
                 <span asp-validation-for="@todoTaskCommentModel.Content" class="text-danger small"></span>
             </div>
             <div class="mt-3">

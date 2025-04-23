@@ -19,14 +19,18 @@
             @if ((tagModel.Id ?? 0) != 0)
             {
                 <div class="mb-3">
-                    <label asp-for="@tagModel.Id" class="form-label" for="Id"></label>
-                    <input asp-for="@tagModel.Id" class="form-control-plaintext bg-dark text-white" id="Id" name="Id" readonly />
+                    <label>
+                        <div class="mb-2">Id</div>
+                        <input asp-for="@tagModel.Id" class="form-control-plaintext bg-dark text-white" readonly />
+                    </label>
                 </div>
             }
 
             <div class="mb-3">
-                <label asp-for="@tagModel.TagName" class="form-label" for="TagName"></label>
-                <input asp-for="@tagModel.TagName" class="form-control bg-dark text-white" id="TagName" name="TagName" />
+                <label>
+                    <div class="mb-2">Tag Name</div>
+                    <input asp-for="@tagModel.TagName" class="form-control bg-dark text-white"/>
+                </label>
                 <span asp-validation-for="@tagModel.TagName" class="text-danger small"></span>
             </div>
 

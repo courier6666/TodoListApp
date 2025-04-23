@@ -30,21 +30,30 @@
             @if ((todoTaskModel.Id ?? 0) != 0)
             {
                 <div class="form-group">
-                    <label asp-for="@todoTaskModel.Id" class="control-label" for="Id"></label>
-                    <input asp-for="@todoTaskModel.Id" class="form-control bg-dark text-white" readonly id="Id" name="Id" />
+                    <label>
+                        <div class="mb-2">
+                            Id
+                        </div>
+                        <input asp-for="@todoTaskModel.Id" class="form-control bg-dark text-white" readonly id="Id" name="Id" />
+                    </label>
                 </div>
             }
 
             <div class="form-group">
-                <label asp-for="@todoTaskModel.TodoListId" class="control-label" for="TodoListId"></label>
-                @if (Model.IsCreatedFromTodoListPage || Model.AllReadonly)
-                {
-                    <input asp-for="@todoTaskModel.TodoListId" class="form-control bg-dark text-white" readonly id="TodoListId" name="TodoListId" />
-                }
-                else
-                {
-                    <input asp-for="@todoTaskModel.TodoListId" class="form-control bg-dark text-white" id="TodoListId" name="TodoListId" />
-                }
+                <label>
+                    <div class="mb-2">
+                        Todo List Id
+                    </div>
+                    @if (Model.IsCreatedFromTodoListPage || Model.AllReadonly)
+                    {
+                        <input asp-for="@todoTaskModel.TodoListId" class="form-control bg-dark text-white" readonly id="TodoListId" name="TodoListId" />
+                    }
+                    else
+                    {
+                        <input asp-for="@todoTaskModel.TodoListId" class="form-control bg-dark text-white" id="TodoListId" name="TodoListId" />
+                    }
+                </label>
+
             </div>
 
             @if (Model.IsCreatedFromTodoListPage)
@@ -54,88 +63,114 @@
             else
             {
                 <div class="form-group">
-                    <label asp-for="@todoTaskModel.StatusId" class="control-label" for="StatusId"></label>
-                    @if (Model.AllReadonly)
-                    {
-                        <input asp-for="@todoTaskModel.StatusId" class="form-control bg-dark text-white" readonly id="StatusId" name="StatusId" />
-                    }
-                    else
-                    {
-                        <select asp-for="@todoTaskModel.StatusId" class="form-control bg-dark text-white" name="StatusId">
-                            @foreach (var status in statuses)
-                            {
-                                if (status.Item1 == todoTaskModel.StatusId)
+                    <label>
+                        <div class="mb-2">
+                            Status
+                        </div>
+                        @if (Model.AllReadonly)
+                        {
+                            <input asp-for="@todoTaskModel.StatusId" class="form-control bg-dark text-white" readonly id="StatusId" name="StatusId" />
+                        }
+                        else
+                        {
+                            <select asp-for="@todoTaskModel.StatusId" class="form-control bg-dark text-white" name="StatusId">
+                                @foreach (var status in statuses)
                                 {
-                                    <option value="@status.Item1" selected>@status.Item2</option>
+                                    if (status.Item1 == todoTaskModel.StatusId)
+                                    {
+                                        <option value="@status.Item1" selected>@status.Item2</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@status.Item1">@status.Item2</option>
+                                    }
                                 }
-                                else
-                                {
-                                    <option value="@status.Item1">@status.Item2</option>
-                                }
-                            }
-                        </select>
-                    }
+                            </select>
+                        }
+                    </label>
+
                 </div>
             }
 
             <div class="form-group">
-                <label asp-for="@todoTaskModel.Title" class="control-label" for="Title"></label>
-                @if (Model.AllReadonly)
-                {
-                    <input asp-for="@todoTaskModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" readonly />
-                }
-                else
-                {
-                    <input asp-for="@todoTaskModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" />
-                }
-                <span asp-validation-for="@todoTaskModel.Title" class="text-danger"></span>
+                <label asp-for="@todoTaskModel.Title" class="control-label" for="Title">
+                    <div class="mb-2">
+                        Title
+                    </div>
+                    <span asp-validation-for="@todoTaskModel.Title" class="text-danger"></span>
+                    @if (Model.AllReadonly)
+                    {
+                        <input asp-for="@todoTaskModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" readonly />
+                    }
+                    else
+                    {
+                        <input asp-for="@todoTaskModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" />
+                    }
+                </label>
             </div>
 
             <div class="form-group">
-                <label asp-for="@todoTaskModel.Description" class="form-label" for="Description"></label>
-                @if (Model.AllReadonly)
-                {
-                    <textarea asp-for="@todoTaskModel.Description" id="Description" name="Description"
-                              oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
-                              class="form-control bg-dark text-white rounded-3 border-2 p-2"
-                              placeholder="Write a comment..." maxlength="2024"
-                              rows="1" style="resize: none; overflow: hidden;"></textarea>
-                }
-                else
-                {
-                    <textarea asp-for="@todoTaskModel.Description" id="Description" name="Description"
-                              oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
-                              class="form-control bg-dark text-white rounded-3 border-2 p-2"
-                              placeholder="Write a comment..." maxlength="2024"
-                              rows="1" style="resize: none; overflow: hidden;"></textarea>
-                }
-                <span asp-validation-for="@todoTaskModel.Description" class="text-danger small"></span>
+                <label>
+                    <div class="mb-2">
+                        Description
+                    </div>
+                    <span asp-validation-for="@todoTaskModel.Description" class="text-danger small"></span>
+                    @if (Model.AllReadonly)
+                    {
+                        <textarea asp-for="@todoTaskModel.Description" id="Description" name="Description"
+                                  oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
+                                  class="form-control bg-dark text-white rounded-3 border-2 p-2"
+                                  placeholder="Write a comment..." maxlength="2024"
+                                  rows="1" style="resize: none; overflow: hidden;"></textarea>
+                    }
+                    else
+                    {
+                        <textarea asp-for="@todoTaskModel.Description" id="Description" name="Description"
+                                  oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
+                                  class="form-control bg-dark text-white rounded-3 border-2 p-2"
+                                  placeholder="Write a comment..." maxlength="2024"
+                                  rows="1" style="resize: none; overflow: hidden;"></textarea>
+                    }
+                </label>
             </div>
 
             <div class="form-group">
-                <label asp-for="@todoTaskModel.CreatedDate" class="control-label" for="CreatedDate"></label>
-                <input asp-for="@todoTaskModel.CreatedDate" class="form-control bg-dark text-white" name="CreatedDate" readonly />
-                <span asp-validation-for="@todoTaskModel.CreatedDate" class="text-danger"></span>
+                <label>
+                    <div class="mb-2">
+                        Created Date
+                    </div>
+                    <span asp-validation-for="@todoTaskModel.CreatedDate" class="text-danger"></span>
+                    <input asp-for="@todoTaskModel.CreatedDate" class="form-control bg-dark text-white" name="CreatedDate" readonly />
+                </label>
+
+
             </div>
 
             <div class="form-group">
-                <label asp-for="@todoTaskModel.TaskDueDate" class="control-label" for="TaskDueDate"></label>
-                @if (Model.AllReadonly)
-                {
-                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control bg-dark text-white" id="TaskDueDate" name="TaskDueDate" readonly value="@dateTimeValue" />
-                }
-                else
-                {
-                    <input asp-for="@todoTaskModel.TaskDueDate" class="form-control bg-dark text-white" id="TaskDueDate" name="TaskDueDate" value="@dateTimeValue" />
-                }
-
-                <span asp-validation-for="@todoTaskModel.TaskDueDate" class="text-danger"></span>
+                <label>
+                    <div class="mb-2">
+                        Due Date
+                    </div>
+                    <span asp-validation-for="@todoTaskModel.TaskDueDate" class="text-danger"></span>
+                    @if (Model.AllReadonly)
+                    {
+                        <input asp-for="@todoTaskModel.TaskDueDate" class="form-control bg-dark text-white" id="TaskDueDate" name="TaskDueDate" readonly value="@dateTimeValue" />
+                    }
+                    else
+                    {
+                        <input asp-for="@todoTaskModel.TaskDueDate" class="form-control bg-dark text-white" id="TaskDueDate" name="TaskDueDate" value="@dateTimeValue" />
+                    }
+                </label>
             </div>
 
             <div class="form-group">
-                <label asp-for="@todoTaskModel.AssigneeId" class="control-label" for="AssigneeId"></label>
-                <input asp-for="@todoTaskModel.AssigneeId" class="form-control bg-dark text-white" id="AssigneeId" name="AssigneeId" readonly />
-                <span asp-validation-for="@todoTaskModel.AssigneeId" class="text-danger"></span>
+                <label>
+                    <div class="mb-2">
+                        Assignee Id
+                    </div>
+                    <span asp-validation-for="@todoTaskModel.AssigneeId" class="text-danger"></span>
+                    <input asp-for="@todoTaskModel.AssigneeId" class="form-control bg-dark text-white" id="AssigneeId" name="AssigneeId" readonly />
+                </label>
             </div>
 
             @if (Model.IncludeTagsForm)

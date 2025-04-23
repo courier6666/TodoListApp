@@ -11,47 +11,56 @@
         <form asp-action="@Model.Action" asp-controller="TodoList" asp-route-id="@todoListModel.Id" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="@returnUrl" name="returnUrl" value="@returnUrl" />
-            <input type="hidden" asp-for="@todoListModel.AuthorId" name="AuthorId" value="@todoListModel.AuthorId"/>
+            <input type="hidden" asp-for="@todoListModel.AuthorId" name="AuthorId" value="@todoListModel.AuthorId" />
 
             @if ((todoListModel.Id ?? 0) != 0)
             {
                 <div class="mb-3">
-                    <label asp-for="@todoListModel.Id" class="form-label" for="Id" id="Id"></label>
-                    <input asp-for="@todoListModel.Id" class="form-control bg-dark text-white" readonly id="Id" name="Id" />
+                    <label>
+                        <div class="mb-2">Id</div>
+                        <input asp-for="@todoListModel.Id" class="form-control bg-dark text-white" readonly id="Id" name="Id" />
+                    </label>
+
                 </div>
             }
 
             <div class="mb-3">
-                <label asp-for="@todoListModel.Title" class="form-label" for="Title"></label>
-                @if (Model.AllReadonly)
-                {
-                    <input asp-for="@todoListModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" readonly />
-                }
-                else
-                {
-                    <input asp-for="@todoListModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" />
-                }
+                <label>
+                    <div class="mb-2">Title</div>
+                    @if (Model.AllReadonly)
+                    {
+                        <input asp-for="@todoListModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" readonly />
+                    }
+                    else
+                    {
+                        <input asp-for="@todoListModel.Title" class="form-control bg-dark text-white" id="Title" name="Title" />
+                    }
+                </label>
+
                 <span asp-validation-for="@todoListModel.Title" class="text-danger small"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="@todoListModel.Description" class="form-label" for="Description"></label>
-                @if (Model.AllReadonly)
-                {
-                    <textarea asp-for="@todoListModel.Description" id="Description" name="Description"
-                              oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
-                              class="form-control bg-dark text-white rounded-3 border-2 p-2"
-                              placeholder="Write a comment..." maxlength="2024"
-                              rows="1" style="resize: none; overflow: hidden;"></textarea>
-                }
-                else
-                {
-                    <textarea asp-for="@todoListModel.Description" id="Description" name="Description"
-                              oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
-                              class="form-control bg-dark text-white rounded-3 border-2 p-2"
-                              placeholder="Write a comment..." maxlength="2024"
-                              rows="1" style="resize: none; overflow: hidden;"></textarea>
-                }
+                <label>
+                    <div class="mb-2">Description</div>
+                    @if (Model.AllReadonly)
+                    {
+                        <textarea asp-for="@todoListModel.Description" id="Description" name="Description"
+                                  oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
+                                  class="form-control bg-dark text-white rounded-3 border-2 p-2"
+                                  placeholder="Write a comment..." maxlength="2024"
+                                  rows="1" style="resize: none; overflow: hidden;"></textarea>
+                    }
+                    else
+                    {
+                        <textarea asp-for="@todoListModel.Description" id="Description" name="Description"
+                                  oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'
+                                  class="form-control bg-dark text-white rounded-3 border-2 p-2"
+                                  placeholder="Write a comment..." maxlength="2024"
+                                  rows="1" style="resize: none; overflow: hidden;"></textarea>
+                    }
+                </label>
+
                 <span asp-validation-for="@todoListModel.Description" class="text-danger small"></span>
             </div>
 
