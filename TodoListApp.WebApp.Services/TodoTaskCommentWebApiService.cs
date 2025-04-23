@@ -172,7 +172,7 @@ namespace TodoListApp.WebApp.Services
         /// <exception cref="InvalidOperationException">Thrown when the API response cannot be deserialized.</exception>
         public async Task<Result<PagingInfo<TodoTaskComment>>> GetAllCommentsForTaskPaginatedAsync(long todoTaskId, int page, int pageLength, CancellationToken? token = null)
         {
-ParamValidation.ValidatePagingParams(page, pageLength);
+            ParamValidation.ValidatePagingParams(page, pageLength);
 
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{TasksApiBaseResourceUrl}/{todoTaskId}/comments?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);

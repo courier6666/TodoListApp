@@ -15,7 +15,7 @@ public static class SeedRoles
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="app"/> is null.</exception>
     public static async Task SeedRolesAsync(IApplicationBuilder app)
     {
-        ArgumentNullException.ThrowIfNull(app);
+        ValidateApp(app);
 
         using var scope = app.ApplicationServices.CreateScope();
         using var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<long>>>();
@@ -29,5 +29,10 @@ public static class SeedRoles
                 _ = await roleManager.CreateAsync(new IdentityRole<long>(role));
             }
         }
+    }
+
+    private static void ValidateApp(IApplicationBuilder app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
     }
 }

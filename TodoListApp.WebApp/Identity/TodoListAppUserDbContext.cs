@@ -32,8 +32,10 @@ namespace TodoListApp.WebApp.Identity
             // Ensure the builder is not null
             ArgumentNullException.ThrowIfNull(builder);
 
+            Assembly? assembly = Assembly.GetAssembly(typeof(TodoListAppUserDbContext));
+
             // Apply configurations from the assembly containing this DbContext class
-            _ = builder.ApplyConfigurationsFromAssembly(Assembly.GetAssembly(typeof(TodoListAppUserDbContext))!);
+            _ = builder.ApplyConfigurationsFromAssembly(assembly!);
         }
     }
 }

@@ -48,7 +48,7 @@ public class TodoTaskCommentController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddComment(long taskId, [FromForm] TodoTaskCommentModel todoTaskCommentModel, [FromForm] Uri? returnUrl)
     {
-        ArgumentNullException.ThrowIfNull(todoTaskCommentModel);
+        ParamValidation.ValidateModelNotNull(todoTaskCommentModel);
 
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
 
@@ -138,7 +138,7 @@ public class TodoTaskCommentController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditComment(long id, [FromForm] TodoTaskCommentModel todoTaskCommentModel, [FromForm] Uri? returnUrl)
     {
-        ArgumentNullException.ThrowIfNull(todoTaskCommentModel);
+        ParamValidation.ValidateModelNotNull(todoTaskCommentModel);
 
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
 

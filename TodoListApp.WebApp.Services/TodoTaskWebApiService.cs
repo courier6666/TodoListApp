@@ -349,7 +349,7 @@ public class TodoTaskWebApiService : ITodoTaskWebApiService
     /// <exception cref="ArgumentOutOfRangeException">Thrown if the page or pageLength is less than or equal to zero.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllFilteredAssignedTasksPaginatedAsync(long assigneedId, TodoTaskFilter? todoTaskFilter, int page, int pageLength, CancellationToken? token = null)
     {
-ParamValidation.ValidatePagingParams(page, pageLength);
+        ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/assigned/{assigneedId}?{GetQueryStringFromTodoTaskFilter(todoTaskFilter, false)}&page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -421,7 +421,7 @@ ParamValidation.ValidatePagingParams(page, pageLength);
     /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAtPageAsync(int page, int pageLength, CancellationToken? token = null)
     {
-ParamValidation.ValidatePagingParams(page, pageLength);
+        ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
@@ -572,7 +572,7 @@ ParamValidation.ValidatePagingParams(page, pageLength);
     /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTitlePaginatedAsync(string title, int page, int pageLength, CancellationToken? token = null)
     {
-ParamValidation.ValidatePagingParams(page, pageLength);
+        ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}?page={page}&pageLength={pageLength}{(!string.IsNullOrWhiteSpace(title) ? "&title=" + title : string.Empty)}"), token ?? CancellationToken.None);

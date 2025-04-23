@@ -1,6 +1,5 @@
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.Models;
-using TodoListApp.WebApp.Services.MappingExtensions;
 
 namespace TodoListApp.WebApp.MappingExtension
 {

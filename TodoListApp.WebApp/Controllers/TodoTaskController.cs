@@ -187,7 +187,7 @@ public class TodoTaskController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] ICollection<TodoTaskTagModel>? tagsAdded = null, [FromForm] Uri? returnUrl = null)
     {
-        ArgumentNullException.ThrowIfNull(todoTaskModel);
+        ParamValidation.ValidateModelNotNull(todoTaskModel);
 
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
 

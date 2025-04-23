@@ -25,7 +25,7 @@ namespace TodoListApp.WebApp.Middleware
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
         public async Task InvokeAsync(HttpContext context)
         {
-            ArgumentNullException.ThrowIfNull(context);
+            ValidateHttpContext(context);
 
             // Get the JWT token from the cookies
             var accessToken = context.Request.Cookies["jwt"];
@@ -39,22 +39,10 @@ namespace TodoListApp.WebApp.Middleware
             // Call the next middleware in the pipeline
             await this.next(context);
         }
-    }
 
-    /// <summary>
-    /// Extension methods for <see cref="IApplicationBuilder"/> to use the <see cref="JwtTokenCookieRetrievalMiddleware"/>.
-    /// </summary>
-    public static class JwtTokenCookieRetrievalMiddlewareExtensions
-    {
-        /// <summary>
-        /// Adds the <see cref="JwtTokenCookieRetrievalMiddleware"/> to the application's request pipeline.
-        /// </summary>
-        /// <param name="applicationBuilder">The application builder to configure the middleware.</param>
-        /// <returns>The updated <see cref="IApplicationBuilder"/> instance.</returns>
-        public static IApplicationBuilder UseJwtTokenRetrievalMiddleware(this IApplicationBuilder applicationBuilder)
+        private static void ValidateHttpContext(HttpContext context)
         {
-            _ = applicationBuilder.UseMiddleware<JwtTokenCookieRetrievalMiddleware>();
-            return applicationBuilder;
+            ArgumentNullException.ThrowIfNull(context);
         }
     }
 }

@@ -154,6 +154,7 @@ public class TodoListController : Controller
     [HttpPost]
     [Route("Create")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([FromForm] TodoListModel todoListModel, [FromQuery] Uri? returnUrl)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -232,7 +233,7 @@ public class TodoListController : Controller
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
 
-        ArgumentNullException.ThrowIfNull(todoListModel);
+        ParamValidation.ValidateModelNotNull(todoListModel);
 
         if (todoListModel.Id == null)
         {

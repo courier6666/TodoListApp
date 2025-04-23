@@ -3,12 +3,12 @@ using TodoListApp.WebApi.Models;
 namespace TodoListApp.WebApp.ViewModel
 {
     /// <summary>
-    /// View model for editing or displaying a todo list with related metadata.
+    /// View model for editing or displaying a to-do list with related metadata.
     /// </summary>
     public class TodoListEditorViewModel
     {
         /// <summary>
-        /// Gets or sets the todo list model being edited or displayed.
+        /// Gets or sets the to-do list model being edited or displayed.
         /// </summary>
         public TodoListModel TodoList { get; set; } = default!;
 

@@ -1,11 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.DatabaseAccess;
-using TodoListApp.DatabaseAccess.Entities;
 using TodoListApp.SharedFeatures.Paging;
 using TodoListApp.WebApi.Services.Interfaces;
 using TodoListApp.WebApi.Services.MappingExtensions;
@@ -42,7 +36,7 @@ namespace TodoListApp.WebApi.Services
         {
             ValidateTodoTaskComment(entity, this.dbContext.TodoTasks.Find(entity?.TaskId) == null);
 
-            var newEntity = entity.MapToTodoTaskCommentEntity();
+            var newEntity = entity!.MapToTodoTaskCommentEntity();
             _ = this.dbContext.Add(newEntity);
         }
 
@@ -58,7 +52,7 @@ namespace TodoListApp.WebApi.Services
         {
             ValidateTodoTaskComment(entity, (await this.dbContext.TodoTasks.FindAsync(entity?.TaskId)) == null);
 
-            var newEntity = entity.MapToTodoTaskCommentEntity();
+            var newEntity = entity!.MapToTodoTaskCommentEntity();
             _ = await this.dbContext.AddAsync(newEntity, token ?? CancellationToken.None);
         }
 

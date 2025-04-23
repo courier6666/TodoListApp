@@ -80,7 +80,7 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SignIn([FromForm] UserSignInModel userSignInModel)
     {
-        ArgumentNullException.ThrowIfNull(userSignInModel);
+        ParamValidation.ValidateModelNotNull(userSignInModel);
 
         if (!this.ModelState.IsValid)
         {
@@ -132,7 +132,7 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SignUp([FromForm] UserRegistrationModel userRegistrationModel)
     {
-        ArgumentNullException.ThrowIfNull(userRegistrationModel);
+        ParamValidation.ValidateModelNotNull(userRegistrationModel);
 
         if (!this.ModelState.IsValid)
         {
@@ -205,7 +205,7 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordModel forgotPasswordModel)
     {
-        ArgumentNullException.ThrowIfNull(forgotPasswordModel);
+        ParamValidation.ValidateModelNotNull(forgotPasswordModel);
 
         if (!this.ModelState.IsValid)
         {
@@ -268,7 +268,7 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResetPassword(ResetPasswordModel resetPasswordModel)
     {
-        ArgumentNullException.ThrowIfNull(resetPasswordModel);
+        ParamValidation.ValidateModelNotNull(resetPasswordModel);
 
         if (!this.ModelState.IsValid)
         {

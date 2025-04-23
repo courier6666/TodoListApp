@@ -6,7 +6,7 @@
     var hasNextPage = Model.PagingInfo?.HasNextPage ?? true;
 }
 
-<button id="tagsButton" class="nav-link" style="cursor: pointer;" onclick="onTagsDropdownButtonClick()">Tags</button>
+<button id="tagsButton" class="btn btn-dark bg-transparent" onclick="onTagsDropdownButtonClick()">Tags</button>
 <div id="tagsDropdown" class="d-none position-absolute bg-dark text-light overflow-auto" style="min-width: 200px; max-height: 250px; z-index: 2;"
      data-page=@currentPage data-page-size=@pageSize data-has-next-page=@hasNextPage>
 

@@ -11,6 +11,7 @@ using TodoListApp.WebApp.Services.MappingExtensions;
 using TodoListApp.WebApp.Services.Validation;
 
 namespace TodoListApp.WebApp.Services;
+
 /// <summary>
 /// Provides methods to search for to-do tasks by tag through a Web API.
 /// </summary>
@@ -76,7 +77,7 @@ public class TodoTaskSearchByTagWebApiService : ITodoTaskSearchByTagWebApiServic
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> or <paramref name="pageLength"/> is less than or equal to zero.</exception>
     public async Task<Result<PagingInfo<TodoTask>>> GetAllTodoTasksByTagIdPaginatedAsync(long todoTaskTagId, int page, int pageLength, CancellationToken? token = null)
     {
-ParamValidation.ValidatePagingParams(page, pageLength);
+        ParamValidation.ValidatePagingParams(page, pageLength);
 
         using HttpResponseMessage response =
             await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/by-tag-id/{todoTaskTagId}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);

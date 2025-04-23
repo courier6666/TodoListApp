@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using TodoListApp.WebApp.Authorization.Constants;
 using TodoListApp.WebApp.Authorization.Handlers;
 using TodoListApp.WebApp.Authorization.Requirements;

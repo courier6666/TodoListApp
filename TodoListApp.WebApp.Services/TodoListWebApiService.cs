@@ -581,7 +581,7 @@ namespace TodoListApp.WebApp.Services
         /// <exception cref="InvalidOperationException">Thrown if the API response cannot be deserialized.</exception>
         public async Task<Result<PagingInfo<TodoList>>> GetAllOfUserByIdPaginatedAsync(long userId, int page, int pageLength, CancellationToken? token = null)
         {
-ParamValidation.ValidatePagingParams(page, pageLength);
+            ParamValidation.ValidatePagingParams(page, pageLength);
 
             using HttpResponseMessage response =
                 await this.httpClient.GetAsync(new Uri($"{this.httpClient.BaseAddress}{BaseResourceUrl}/of-user/{userId}?page={page}&pageLength={pageLength}"), token ?? CancellationToken.None);
