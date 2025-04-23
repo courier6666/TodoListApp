@@ -34,8 +34,13 @@ public static class ClaimsPrincipalExtensions
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="principal"/> is <c>null</c>.</exception>
     public static bool IsUserAuthenticated(this ClaimsPrincipal principal)
     {
-        ArgumentNullException.ThrowIfNull(principal);
+        ValidateNotNull(principal);
 
         return principal.Identity!.IsAuthenticated;
+    }
+
+    private static void ValidateNotNull<T>(T? value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
     }
 }

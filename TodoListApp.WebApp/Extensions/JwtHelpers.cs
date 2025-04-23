@@ -19,8 +19,7 @@ public static class JwtHelpers
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="user"/> or <paramref name="userManager"/> is <c>null</c>.</exception>
     public static ICollection<Claim> GetClaims(this AppUser user, UserManager<AppUser> userManager)
     {
-        ArgumentNullException.ThrowIfNull(user);
-        ArgumentNullException.ThrowIfNull(userManager);
+        ValidateUserAndUserManager(user, userManager);
 
         List<Claim> claims = new List<Claim>()
         {
@@ -35,5 +34,11 @@ public static class JwtHelpers
         }
 
         return claims;
+    }
+
+    private static void ValidateUserAndUserManager(AppUser user, UserManager<AppUser> userManager)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        ArgumentNullException.ThrowIfNull(userManager);
     }
 }

@@ -7,9 +7,9 @@
     string statusAction = default!;
     string statusActionLabel = default!;
 
-    string borderForTaskCard;
-    string badgeColor;
-    string badgeLabel;
+    string borderForTaskCard = "border-secondary";
+    string badgeColor = "bg-secondary";
+    string badgeLabel = "Not Started";
 
     var todoTaskModel = Model.todoTaskModel;
 
@@ -29,11 +29,6 @@
             borderForTaskCard = "border-success";
             badgeColor = "bg-success";
             badgeLabel = "Completed";
-            break;
-        default:
-            borderForTaskCard = "border-secondary";
-            badgeColor = "bg-secondary";
-            badgeLabel = "Not Started";
             break;
     }
 

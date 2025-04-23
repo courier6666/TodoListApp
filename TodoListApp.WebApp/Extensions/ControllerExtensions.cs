@@ -15,7 +15,7 @@ public static class ControllerExtensions
     /// <exception cref="ArgumentNullException">Thrown if <paramref name="controller"/> is <c>null</c>.</exception>
     public static IEnumerable<string> GetModelStateErrors(this Controller controller)
     {
-        ArgumentNullException.ThrowIfNull(controller);
+        ValidateNotNull(controller);
 
         return controller.ModelState
             .Where(ms => ms.Value!.Errors.Any())
@@ -30,5 +30,10 @@ public static class ControllerExtensions
     public static string GetReturnUrlFromUri(this Uri? uri)
     {
         return uri?.ToString() ?? "/";
+    }
+
+    private static void ValidateNotNull<T>(T? value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
     }
 }

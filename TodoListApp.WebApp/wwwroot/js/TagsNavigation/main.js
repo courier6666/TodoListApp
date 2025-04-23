@@ -43,8 +43,8 @@ function onTagsPageLoading(dropdown) {
 window.onclick = function (event) {
     if (event.target.id != 'tagsButton') {
         let tagsDropdown = document.getElementById("tagsDropdown");
-        document.getElementById("tagsDropdown").classList.remove("d-block");
-        document.getElementById("tagsDropdown").classList.add("d-none");
+        tagsDropdown.classList.remove("d-block");
+        tagsDropdown.classList.add("d-none");
     }
 }
 

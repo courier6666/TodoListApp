@@ -39,10 +39,9 @@
     string statusAction = default!;
     string statusActionLabel = default!;
 
-    string borderForTaskCard;
-    string badgeColor;
-    string badgeLabel;
-
+    string borderForTaskCard = "border-secondary";
+    string badgeColor = "bg-secondary";
+    string badgeLabel = "Not Started";
 
     switch (todoTaskModel.StatusId)
     {
@@ -60,11 +59,6 @@
             borderForTaskCard = "border-success";
             badgeColor = "bg-success";
             badgeLabel = "Completed";
-            break;
-        default:
-            borderForTaskCard = "border-secondary";
-            badgeColor = "bg-secondary";
-            badgeLabel = "Not Started";
             break;
     }
 

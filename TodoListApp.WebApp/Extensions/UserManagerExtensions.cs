@@ -19,7 +19,7 @@ public static class UserManagerExtensions
     /// <returns>The full name of the user, or "[Not found]" if the user is not found.</returns>
     public static async Task<string> GetFullNameOfUserByIdAsync(this UserManager<AppUser> userManager, long userId)
     {
-        ArgumentNullException.ThrowIfNull(userManager);
+        ValidateUserManager(userManager);
 
         return (await userManager.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId))?.FullName ?? "[Not found]";
     }
@@ -32,7 +32,7 @@ public static class UserManagerExtensions
     /// <returns>A dictionary mapping user IDs to their full names, with "[Not found]" for any user ID that does not exist.</returns>
     public static async Task<Dictionary<long, string>> GetFullNamesOfUsersByIds(this UserManager<AppUser> userManager, IEnumerable<long> userIds)
     {
-        ArgumentNullException.ThrowIfNull(userManager);
+        ValidateUserManager(userManager);
 
         HashSet<long> uniqueIds = userIds.ToHashSet();
 
@@ -65,7 +65,7 @@ public static class UserManagerExtensions
     /// <returns>An <see cref="AppUserModel"/> representing the user details, or <c>null</c> if no user is found.</returns>
     public static async Task<AppUserModel?> GetUserById(this UserManager<AppUser> userManager, long id)
     {
-        ArgumentNullException.ThrowIfNull(userManager);
+        ValidateUserManager(userManager);
 
         return await userManager.Users.AsNoTracking().Select(u => new AppUserModel()
         {
@@ -86,7 +86,7 @@ public static class UserManagerExtensions
     /// <returns>A <see cref="PagingInfo{AppUserModel}"/> containing the paged list of users.</returns>
     public static async Task<PagingInfo<AppUserModel>> GetUsersByUserNamePagedAsync(this UserManager<AppUser> userManager, int pageLength, int page, string userName)
     {
-        ArgumentNullException.ThrowIfNull(userManager);
+        ValidateUserManager(userManager);
 
         var usersQuery = userManager.Users.AsNoTracking().Select(u => new AppUserModel()
         {
@@ -116,7 +116,7 @@ public static class UserManagerExtensions
     /// <returns>A <see cref="PagingInfo{AppUserModel}"/> containing the paged list of users.</returns>
     public static async Task<PagingInfo<AppUserModel>> GetUsersByUserNameAndByUserIdsPagedAsync(this UserManager<AppUser> userManager, int pageLength, int page, string userName, long[] userIds)
     {
-        ArgumentNullException.ThrowIfNull(userManager);
+        ValidateUserManager(userManager);
 
         var usersQuery = userManager.Users.AsNoTracking().Select(u => new AppUserModel()
         {
@@ -146,7 +146,7 @@ public static class UserManagerExtensions
     /// <returns>A <see cref="PagingInfo{AppUserModel}"/> containing the paged list of users.</returns>
     public static async Task<PagingInfo<AppUserModel>> GetUsersByUserNameAndExcludeUsersByUserIdsPagedAsync(this UserManager<AppUser> userManager, int pageLength, int page, string userName, long[] userIds)
     {
-        ArgumentNullException.ThrowIfNull(userManager);
+        ValidateUserManager(userManager);
 
         var usersQuery = userManager.Users.AsNoTracking().Select(u => new AppUserModel()
         {
@@ -163,5 +163,10 @@ public static class UserManagerExtensions
             ToListAsync();
 
         return new PagingInfo<AppUserModel>(users, usersCount, page, pageLength);
+    }
+
+    private static void ValidateUserManager(UserManager<AppUser> userManager)
+    {
+        ArgumentNullException.ThrowIfNull(userManager);
     }
 }

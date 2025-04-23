@@ -43,7 +43,9 @@
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="TodoTask" asp-action="Assigned">Assigned Tasks</a></li>
                         }
-                        @await Component.InvokeAsync("TagsNavigation")
+                        <li class="nav-item position-relative">
+                            @await Component.InvokeAsync("TagsNavigation")
+                        </li>
                     </ul>
                     <form class="d-flex mx-auto me-2" method="get" asp-action="Index" asp-controller="TodoTask">
                         <div class="input-group rounded-pill " id="searchBarGroup">

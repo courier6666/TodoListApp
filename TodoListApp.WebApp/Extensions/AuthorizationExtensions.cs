@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using TodoListApp.WebApp.Authorization.Constants;
 using TodoListApp.WebApp.Authorization.Handlers;
 using TodoListApp.WebApp.Authorization.Requirements;
@@ -16,7 +17,7 @@ public static class AuthorizationExtensions
     /// <param name="services">The <see cref="IServiceCollection"/> used to register services.</param>
     public static void AddTodoListWebAppAuthorization(this IServiceCollection services)
     {
-        ArgumentNullException.ThrowIfNull(services);
+        ValidateNotNull(services);
 
         _ = services.AddAuthorization(options =>
         {
@@ -87,7 +88,7 @@ public static class AuthorizationExtensions
         params string[] policiesWithResource)
         where TResource : class
     {
-        ArgumentNullException.ThrowIfNull(httpContext);
+        ValidateNotNull(httpContext);
 
         var authorizationResults = policiesWithResource?
             .Select(p => authService.AuthorizeAsync(httpContext.User, resource, p).Result)
@@ -97,5 +98,10 @@ public static class AuthorizationExtensions
         authorizationResults.Add(await authService.AuthorizeAsync(httpContext.User, Policies.MustBeAdmin));
 
         return authorizationResults.Any(r => r.Succeeded);
+    }
+
+    private static void ValidateNotNull<T>(T? value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
     }
 }

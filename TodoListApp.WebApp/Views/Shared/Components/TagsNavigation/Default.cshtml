@@ -6,24 +6,22 @@
     var hasNextPage = Model.PagingInfo?.HasNextPage ?? true;
 }
 
-<li class="nav-item position-relative">
-    <a id="tagsButton" class="nav-link" style="cursor: pointer;" onclick="onTagsDropdownButtonClick()">Tags</a>
-    <div id="tagsDropdown" class="d-none position-absolute bg-dark text-light overflow-auto" style="min-width: 200px; max-height: 250px; z-index: 2;"
-        data-page=@currentPage data-page-size=@pageSize data-has-next-page=@hasNextPage>
+<button id="tagsButton" class="nav-link" style="cursor: pointer;" onclick="onTagsDropdownButtonClick()">Tags</button>
+<div id="tagsDropdown" class="d-none position-absolute bg-dark text-light overflow-auto" style="min-width: 200px; max-height: 250px; z-index: 2;"
+     data-page=@currentPage data-page-size=@pageSize data-has-next-page=@hasNextPage>
 
-        @if(Model.Loaded)
+    @if (Model.Loaded)
+    {
+        @foreach (var tag in Model.Tags?.Select(t => t.TagName) ?? Enumerable.Empty<string>())
         {
-            @foreach (var tag in Model.Tags?.Select(t => t.TagName) ?? Enumerable.Empty<string>())
-            {
-                <a class="nav-link" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>@tag</a>
-            }
+            <a class="nav-link" asp-controller="TodoTask" asp-action="Index" asp-route-prompt='@("#" + tag)'>@tag</a>
         }
-        else
-        {
-            <span>Failed to load tags!</span>
-        }
+    }
+    else
+    {
+        <span>Failed to load tags!</span>
+    }
 
-    </div>
-</li>
+</div>
 
 <script src="~/js/TagsNavigation/main.js"></script>
