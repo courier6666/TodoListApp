@@ -50,6 +50,7 @@ public class TodoListController : Controller
     /// </summary>
     /// <param name="page">The page number to retrieve (defaults to 1).</param>
     /// <returns>The view displaying a paged list of to-do lists.</returns>
+    [HttpGet]
     public async Task<IActionResult> Index([FromQuery] int page = 1)
     {
         if (!this.ModelState.IsValid)
@@ -128,6 +129,7 @@ public class TodoListController : Controller
         });
     }
 
+    [HttpGet]
     [Route("Create")]
     [Authorize]
     public async Task<IActionResult> Create(Uri? returnUrl)

@@ -30,6 +30,7 @@ public class HomeController : Controller
     /// Handles error responses by returning the error view along with diagnostic information.
     /// </summary>
     /// <returns>The view displaying error information including the current request ID.</returns>
+    [HttpGet]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

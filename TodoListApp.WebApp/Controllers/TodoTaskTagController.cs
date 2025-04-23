@@ -90,6 +90,7 @@ namespace TodoListApp.WebApp.Controllers
         /// <returns>Redirects to the return URL or an error message if the operation fails.</returns>
         [HttpPost("/TodoTask/AddExistingTag")]
         [Authorize]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddExistingTagToTask([FromForm] long taskId, [FromForm] long tagId, [FromForm] Uri? returnUrl)
         {
             var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -119,6 +120,7 @@ namespace TodoListApp.WebApp.Controllers
         /// <returns>Redirects to the return URL or an error message if the operation fails.</returns>
         [HttpPost("/TodoTask/RemoveTag")]
         [Authorize]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveTagFromTask([FromForm] long taskId, [FromForm] long tagId, [FromForm] Uri? returnUrl)
         {
             var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -190,6 +192,7 @@ namespace TodoListApp.WebApp.Controllers
         /// <returns>Redirects to the return URL or displays an error message if the operation fails.</returns>
         [HttpPost("/TodoTask/AddNewTag")]
         [Authorize]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddNewTagToTaskRequest([FromForm] long taskId, [FromForm] TodoTaskTagModel tagModel, [FromForm] Uri? returnUrl)
         {
             var returnUrlRes = returnUrl.GetReturnUrlFromUri();

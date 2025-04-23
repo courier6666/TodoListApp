@@ -51,6 +51,7 @@ public class AccountController : Controller
     /// Signs the user out by removing the JWT cookie and logs the user out action.
     /// </summary>
     /// <returns>A redirection to the "SignIn" action.</returns>
+    [HttpGet]
     [Authorize]
     public new async Task<IActionResult> SignOut()
     {

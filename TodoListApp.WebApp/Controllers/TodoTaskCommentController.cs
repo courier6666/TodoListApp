@@ -45,6 +45,7 @@ public class TodoTaskCommentController : Controller
     [HttpPost]
     [Route("/TodoTask/{taskId:long}/AddComment")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddComment(long taskId, [FromForm] TodoTaskCommentModel todoTaskCommentModel, [FromForm] Uri? returnUrl)
     {
         ArgumentNullException.ThrowIfNull(todoTaskCommentModel);
@@ -134,6 +135,7 @@ public class TodoTaskCommentController : Controller
     [HttpPost]
     [Route("/TodoTaskComment/Edit/{id:long}")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditComment(long id, [FromForm] TodoTaskCommentModel todoTaskCommentModel, [FromForm] Uri? returnUrl)
     {
         ArgumentNullException.ThrowIfNull(todoTaskCommentModel);

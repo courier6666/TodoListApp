@@ -184,6 +184,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("/TodoList/{id:long}/AddTodoTask")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddTodoTask(long id, [FromForm] TodoTaskModel todoTaskModel, [FromForm] ICollection<TodoTaskTagModel>? tagsAdded = null, [FromForm] Uri? returnUrl = null)
     {
         ArgumentNullException.ThrowIfNull(todoTaskModel);
@@ -274,6 +275,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("Delete/{id:long}")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteRequest(long id, [FromForm] Uri? returnUrl)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -530,6 +532,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("Assigned/{taskId:long}/Start")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> StartAssignedTask(long taskId, [FromForm] Uri? returnUrl = null)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -552,6 +555,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("Assigned/{taskId:long}/Complete")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> CompleteAssignedTask(long taskId, [FromForm] Uri? returnUrl = null)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -585,6 +589,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("Assigned/{taskId:long}/Resume")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ResumeAssignedTask(long taskId, [FromForm] Uri? returnUrl)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
@@ -701,6 +706,7 @@ public class TodoTaskController : Controller
     [HttpPost]
     [Route("{taskId:long}/Assignee")]
     [Authorize]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetAssignee(long taskId, [FromForm] long? assigneeId = null, [FromForm] Uri? returnUrl = null)
     {
         var returnUrlRes = returnUrl.GetReturnUrlFromUri();
